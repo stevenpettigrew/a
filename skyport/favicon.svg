@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <clipPath id="rounded">
+      <rect x="2" y="2" width="60" height="60" rx="14"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#rounded)">
+    <rect x="2" y="2" width="60" height="60" fill="url(#sky)"/>
+    <!-- Runway strip -->
+    <polygon points="4,52 60,52 62,62 2,62" fill="#1e293b"/>
+    <rect x="11" y="56" width="6" height="2" rx="1" fill="#facc15"/>
+    <rect x="21" y="56" width="6" height="2" rx="1" fill="#facc15"/>
+    <rect x="31" y="56" width="6" height="2" rx="1" fill="#facc15"/>
+    <rect x="41" y="56" width="6" height="2" rx="1" fill="#facc15"/>
+    <rect x="51" y="56" width="6" height="2" rx="1" fill="#facc15"/>
+    <!-- Soft cloud -->
+    <g fill="#ffffff" fill-opacity="0.28">
+      <circle cx="13" cy="45" r="6"/>
+      <circle cx="20" cy="43" r="7"/>
+      <circle cx="27" cy="46" r="5"/>
+    </g>
+    <!-- Airplane rotated up-right -->
+    <g transform="translate(32 29) rotate(-35)">
+      <!-- Wings -->
+      <polygon points="5,-2 -5,-19 -9,-19 -4,-2 -4,2 -9,19 -5,19 5,2" fill="#e0f2fe"/>
+      <!-- Orange Tail -->
+      <polygon points="-13,-1 -19,-9 -22,-9 -18,0 -22,9 -19,9 -13,1" fill="#f97316"/>
+      <!-- Fuselage -->
+      <rect x="-20" y="-3.5" width="38" height="7" rx="3.5" fill="#ffffff"/>
+      <ellipse cx="16" cy="0" rx="5" ry="3.5" fill="#ffffff"/>
+      <!-- Yellow stripe -->
+      <rect x="-15" y="-0.9" width="26" height="1.8" rx="0.9" fill="#facc15"/>
+      <!-- Cockpit -->
+      <path d="M13,-2.3 A3.5,2.3 0 0,1 18.5,0 A3.5,2.3 0 0,1 13,2.3 Z" fill="#0ea5e9"/>
+    </g>
+  </g>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+</svg>
