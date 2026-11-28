@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SkyPort Kids — Junior Airport Control</title>
+  <style>
+    /* =========================================================================
+       BASE & TABLET TOUCH OPTIMIZATION (Zero external dependencies)
+       ========================================================================= */
+    :root {
+      --sky-dark: #0369a1;
+      --sky-main: #0ea5e9;
+      --sky-light: #e0f2fe;
+      --grass-1: #4ade80;
+      --grass-2: #22c55e;
+      --asphalt: #334155;
+      --asphalt-dark: #1e293b;
+      --taxi-yellow: #facc15;
+      --panel-bg: #ffffff;
+      --bg-app: #f0f9ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #cbd5e1;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 4px 12px rgba(15, 23, 42, 0.10);
+      --font-main: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-main);
+      background: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: var(--font-main);
+      cursor: pointer;
+      border: none;
+      outline: none;
+      min-height: 48px;
+      font-weight: 800;
+      transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* =========================================================================
+       TOP HEADER BAR
+       ========================================================================= */
+    .header {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: #facc15;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 3px 0 #ca8a04;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.1;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .stat-pill .stat-val {
+      background: #ffffff;
+      color: #0369a1;
+      padding: 1px 8px;
+      border-radius: 999px;
+      min-width: 26px;
+      text-align: center;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-summon {
+      background: #22c55e;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 0 16px;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 #15803d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-toggle {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 14px;
+      padding: 0 12px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-toggle.active {
+      background: #facc15;
+      color: #422006;
+      border-color: #fef08a;
+      box-shadow: 0 3px 0 #ca8a04;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE (3-Column Landscape Tablet Grid)
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px 1fr 310px;
+      gap: 12px;
+      padding: 12px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      border: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #f1f5f9;
+      background: #f8fafc;
+    }
+
+    .badge-count {
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 0.85rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       LEFT PANEL: APPROACH RADAR / ARRIVALS
+       ========================================================================= */
+    .radar-header {
+      background: #0f172a;
+      color: #4ade80;
+      border-bottom: 2px solid #1e293b;
+    }
+
+    .radar-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-right: 6px;
+      animation: pulse-green 1.5s infinite;
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .arrivals-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .arrival-card {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    .arrival-card.selected {
+      border-color: #0ea5e9;
+      background: #f0f9ff;
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.25), 0 4px 0 #0284c7;
+      transform: translateY(-2px);
+    }
+
+    .arrival-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .flight-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 4px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .arrival-origin {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .arrival-hint {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0284c7;
+      margin-top: 6px;
+    }
+
+    .quick-gates {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-quick-gate {
+      min-height: 42px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      background: #22c55e;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    .btn-quick-gate:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      box-shadow: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: #64748b;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .empty-state .big-emoji {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    /* =========================================================================
+       CENTER PANEL: VISUAL AIRPORT MAP
+       ========================================================================= */
+    .map-panel {
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .status-banner {
+      background: #fef9c3;
+      border-bottom: 2px solid #fde047;
+      color: #854d0e;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .airport-canvas-wrap {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #86efac 0%, #4ade80 65%, #22c55e 100%);
+      overflow: hidden;
+      min-height: 390px;
+    }
+
+    /* Runway Area */
+    .runway-zone {
+      position: absolute;
+      top: 7%;
+      left: 4%;
+      right: 4%;
+      height: 22%;
+      background: #1e293b;
+      border-radius: 12px;
+      border: 3px solid #475569;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+
+    .runway-centerline {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 50%;
+      height: 0;
+      border-top: 4px dashed #f8fafc;
+      transform: translateY(-50%);
+      opacity: 0.85;
+    }
+
+    .runway-num {
+      color: #f8fafc;
+      font-weight: 900;
+      font-size: 0.95rem;
+      opacity: 0.8;
+      letter-spacing: 1px;
+      z-index: 2;
+    }
+
+    .runway-lights {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .runway-lights.top { top: 4px; }
+    .runway-lights.bottom { bottom: 4px; }
+
+    .r-light {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 6px #facc15;
+      animation: blink-light 1.8s infinite;
+    }
+
+    .r-light:nth-child(even) {
+      animation-delay: 0.9s;
+    }
+
+    @keyframes blink-light {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .runway-status-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    .rw-clear { background: #16a34a; color: #ffffff; }
+    .rw-landing { background: #eab308; color: #422006; }
+    .rw-takeoff { background: #f97316; color: #ffffff; }
+
+    /* Taxiways */
+    .taxiway-h {
+      position: absolute;
+      top: 41%;
+      left: 11%;
+      right: 11%;
+      height: 11%;
+      background: #475569;
+      border-radius: 10px;
+      box-shadow: inset 0 0 6px rgba(0,0,0,0.25);
+    }
+
+    .taxiway-h::after {
+      content: "";
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 50%;
+      border-top: 3px dashed var(--taxi-yellow);
+      transform: translateY(-50%);
+    }
+
+    /* Connectors from Runway to Taxiway */
+    .taxi-conn {
+      position: absolute;
+      top: 28%;
+      width: 7%;
+      height: 15%;
+      background: #475569;
+    }
+
+    .taxi-conn.left { left: 13%; }
+    .taxi-conn.right { left: 73%; }
+
+    .taxi-conn::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 3px dashed var(--taxi-yellow);
+      transform: translateX(-50%);
+    }
+
+    .hold-label {
+      position: absolute;
+      top: 31%;
+      left: 4%;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fde047;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    /* Terminal Building & 4 Gates */
+    .terminal-building {
+      position: absolute;
+      bottom: 0;
+      left: 4%;
+      right: 4%;
+      height: 15%;
+      background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+      border-top: 5px solid #0284c7;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #334155;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      box-shadow: 0 -4px 10px rgba(0,0,0,0.12);
+    }
+
+    .gates-row {
+      position: absolute;
+      top: 54%;
+      bottom: 15%;
+      left: 4%;
+      right: 4%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .gate-slot {
+      position: relative;
+      background: rgba(51, 65, 85, 0.88);
+      border: 3px solid #94a3b8;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .gate-slot:active {
+      transform: scale(0.97);
+    }
+
+    .gate-slot.selected-gate {
+      border-color: #facc15;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.55);
+      background: rgba(30, 41, 59, 0.96);
+    }
+
+    .gate-slot.assignable {
+      border-color: #4ade80;
+      background: rgba(22, 163, 74, 0.35);
+      animation: gate-pulse 1.1s infinite;
+    }
+
+    @keyframes gate-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.8); }
+      50% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0.1); }
+    }
+
+    .gate-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+
+    .gate-1 .gate-title { background: #ef4444; }
+    .gate-2 .gate-title { background: #0ea5e9; }
+    .gate-3 .gate-title { background: #f59e0b; }
+    .gate-4 .gate-title { background: #10b981; }
+
+    .gate-center-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .gate-empty-label {
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .gate-slot.assignable .gate-empty-label {
+      color: #ffffff;
+      background: #16a34a;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+    }
+
+    .gate-flight-tag {
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .gate-status-mini {
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #0f172a;
+      text-transform: uppercase;
+    }
+
+    .gate-status-mini.ready {
+      background: #4ade80;
+      color: #052e16;
+    }
+
+    .gate-status-mini.waiting {
+      background: #fde047;
+      color: #422006;
+    }
+
+    .gate-services-mini {
+      display: flex;
+      gap: 4px;
+      z-index: 3;
+    }
+
+    .mini-svc {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      position: relative;
+    }
+
+    .mini-svc.active {
+      background: #fef08a;
+      border-color: #eab308;
+      animation: bounce-truck 0.6s infinite alternate;
+    }
+
+    .mini-svc.done {
+      background: #22c55e;
+      border-color: #86efac;
+    }
+
+    @keyframes bounce-truck {
+      from { transform: translateY(0); }
+      to { transform: translateY(-3px); }
+    }
+
+    /* Animated Plane Layer */
+    .plane-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .map-plane {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      margin-left: -27px;
+      margin-top: -27px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: left, top, transform;
+      filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.35));
+    }
+
+    .map-plane-tag {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      border: 1.5px solid #ffffff;
+    }
+
+    /* =========================================================================
+       RIGHT PANEL: GATE & GROUND OPERATIONS CONTROL
+       ========================================================================= */
+    .ops-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ops-plane-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ops-section-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #475569;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .service-btn-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .service-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .service-card.done {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    .service-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .service-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .service-emoji {
+      font-size: 1.4rem;
+    }
+
+    .btn-dispatch {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: #ffffff;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    .btn-fuel { background: #f97316; box-shadow: 0 3px 0 #c2410c; }
+    .btn-bags { background: #3b82f6; box-shadow: 0 3px 0 #1d4ed8; }
+    .btn-catering { background: #a855f7; box-shadow: 0 3px 0 #7e22ce; }
+
+    .btn-dispatch.working {
+      background: #eab308;
+      color: #422006;
+      box-shadow: none;
+    }
+
+    .btn-dispatch.completed {
+      background: #16a34a;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .fill-fuel { background: linear-gradient(90deg, #fb923c, #f97316); }
+    .fill-bags { background: linear-gradient(90deg, #60a5fa, #2563eb); }
+    .fill-catering { background: linear-gradient(90deg, #c084fc, #9333ea); }
+    .fill-done { background: #22c55e; }
+
+    /* Destination Grid */
+    .dest-section {
+      border-top: 2px dashed #e2e8f0;
+      padding-top: 10px;
+    }
+
+    .dest-locked-note {
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .btn-dest {
+      min-height: 46px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 6px;
+    }
+
+    .btn-dest.picked {
+      background: #0ea5e9;
+      border-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+
+    .btn-takeoff {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 1rem;
+      box-shadow: 0 4px 0 #15803d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-takeoff.ready-pulse {
+      animation: takeoff-glow 1.3s infinite;
+    }
+
+    @keyframes takeoff-glow {
+      0%, 100% { box-shadow: 0 4px 0 #15803d, 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      50% { box-shadow: 0 4px 0 #15803d, 0 0 0 10px rgba(34, 197, 94, 0); }
+    }
+
+    /* =========================================================================
+       BOTTOM PANEL: FLIGHT BOARD & DEPARTED LOG
+       ========================================================================= */
+    .board-container {
+      padding: 0 12px 12px 12px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .board-panel {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      border: 2px solid #1e293b;
+    }
+
+    .board-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e293b;
+      padding: 6px 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-tab {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: #334155;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+    }
+
+    .btn-tab.active {
+      background: #facc15;
+      color: #422006;
+    }
+
+    .board-scroll {
+      max-height: 155px;
+      overflow-y: auto;
+      padding: 8px 12px;
+    }
+
+    .flight-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .flight-table th {
+      text-align: left;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .flight-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #1e293b;
+      font-weight: 700;
+    }
+
+    .flight-table tr.clickable-row {
+      cursor: pointer;
+    }
+
+    .flight-table tr.clickable-row:active {
+      background: #1e293b;
+    }
+
+    .phase-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .ph-approaching { background: #38bdf8; color: #082f49; }
+    .ph-landing { background: #facc15; color: #422006; }
+    .ph-servicing { background: #fb923c; color: #431407; }
+    .ph-ready { background: #4ade80; color: #052e16; }
+    .ph-taxi { background: #c084fc; color: #3b0764; }
+    .ph-departed { background: #10b981; color: #ffffff; }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (7" - 10" Tablets & Portrait)
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 230px 1fr 270px;
+        gap: 10px;
+        padding: 10px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr 1fr;
+      }
+      .map-panel {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+      .airport-canvas-wrap {
+        min-height: 330px;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        justify-content: center;
+      }
+      .gates-row {
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP HEADER BAR
+       ======================================================================= -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">✈️</div>
+      <div class="brand-text">
+        <h1>SkyPort Kids</h1>
+        <span>Junior Airport Control</span>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill">🛬 Landed <span class="stat-val" id="stat-landed">0</span></div>
+      <div class="stat-pill">🛫 Departed <span class="stat-val" id="stat-departed">0</span></div>
+      <div class="stat-pill">⭐ Turnarounds <span class="stat-val" id="stat-turnarounds">0</span></div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-summon" id="btn-summon">➕ Incoming Plane</button>
+      <button class="btn-toggle active" id="btn-auto">📡 Auto-Traffic: ON</button>
+      <button class="btn-toggle active" id="btn-sound">🔊 Sound: ON</button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN 3-COLUMN WORKSPACE
+       ======================================================================= -->
+  <main class="workspace">
+
+    <!-- 1. LEFT PANEL: APPROACH RADAR / ARRIVALS -->
+    <section class="panel">
+      <div class="panel-header radar-header">
+        <span><span class="radar-dot"></span>Approach Radar</span>
+        <span class="badge-count" id="arrivals-count">0</span>
+      </div>
+      <div class="arrivals-list" id="arrivals-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 2. CENTER PANEL: VISUAL AIRPORT MAP -->
+    <section class="panel map-panel">
+      <div class="status-banner" id="status-banner">
+        <span>🗼</span>
+        <span id="status-text">Welcome to SkyPort Kids! Tap an incoming plane to clear it to land!</span>
+      </div>
+
+      <div class="airport-canvas-wrap" id="airport-map">
+        <!-- Runway Strip -->
+        <div class="runway-zone">
+          <div class="runway-status-badge rw-clear" id="runway-badge">🟢 RUNWAY CLEAR</div>
+          <div class="runway-lights top">
+            <span class="r-light"></span><span class="r-light"></span><span class="r-light"></span>
+            <span class="r-light"></span><span class="r-light"></span><span class="r-light"></span>
+            <span class="r-light"></span><span class="r-light"></span>
+          </div>
+          <span class="runway-num">09L</span>
+          <div class="runway-centerline"></div>
+          <span class="runway-num">27R</span>
+          <div class="runway-lights bottom">
+            <span class="r-light"></span><span class="r-light"></span><span class="r-light"></span>
+            <span class="r-light"></span><span class="r-light"></span><span class="r-light"></span>
+            <span class="r-light"></span><span class="r-light"></span>
+          </div>
+        </div>
+
+        <!-- Taxiway & Connectors -->
+        <div class="taxi-conn left"></div>
+        <div class="taxi-conn right"></div>
+        <div class="hold-label">HOLD POINT</div>
+        <div class="taxiway-h"></div>
+
+        <!-- 4 Terminal Gates -->
+        <div class="gates-row" id="gates-row">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Terminal Building -->
+        <div class="terminal-building">🏢 SKYPORT MAIN TERMINAL 🏢</div>
+
+        <!-- Animated Airplanes Layer -->
+        <div class="plane-layer" id="plane-layer"></div>
+      </div>
+    </section>
+
+    <!-- 3. RIGHT PANEL: GATE & GROUND OPERATIONS CONTROL -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>🛠️ Ground Operations</span>
+        <span class="badge-count" id="ops-gate-badge">No Gate</span>
+      </div>
+      <div class="ops-content" id="ops-content">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       BOTTOM PANEL: LIVE FLIGHT BOARD & DEPARTED LOG
+       ======================================================================= -->
+  <section class="board-container">
+    <div class="board-panel">
+      <div class="board-tabs">
+        <div class="tab-group">
+          <button class="btn-tab active" id="tab-live">📋 Live Flight Board</button>
+          <button class="btn-tab" id="tab-log">🌍 Departed Log (<span id="log-count">0</span>)</button>
+        </div>
+        <span style="font-size: 0.78rem; color: #94a3b8; font-weight: 700;">
+          Tip: Tap any parked flight to manage its ground crew!
+        </span>
+      </div>
+      <div class="board-scroll" id="board-scroll">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       APPLICATION LOGIC (Vanilla JS + Synthesized Web Audio API)
+       ======================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------------------------------------------------------------------
+         1. GAME DATA CONSTANTS
+         --------------------------------------------------------------------- */
+      const AIRLINES = [
+        { name: 'SkyKids',   code: 'SK', color: '#ef4444', accent: '#fca5a5' },
+        { name: 'SunJet',    code: 'SJ', color: '#f59e0b', accent: '#fde68a' },
+        { name: 'OceanAir',  code: 'OA', color: '#0ea5e9', accent: '#bae6fd' },
+        { name: 'StarFly',   code: 'SF', color: '#8b5cf6', accent: '#ddd6fe' },
+        { name: 'KiwiHop',   code: 'KH', color: '#10b981', accent: '#a7f3d0' },
+        { name: 'BerryWing', code: 'BW', color: '#ec4899', accent: '#fbcfe8' }
+      ];
+
+      const DESTINATIONS = [
+        { name: 'Tokyo',    emoji: '🗼' },
+        { name: 'Paris',    emoji: '🥐' },
+        { name: 'New York', emoji: '🗽' },
+        { name: 'London',   emoji: '🎡' },
+        { name: 'Sydney',   emoji: '🦘' },
+        { name: 'Cairo',    emoji: '🐪' },
+        { name: 'Honolulu', emoji: '🌺' },
+        { name: 'Rio',      emoji: '🌴' }
+      ];
+
+      const EXTRA_ORIGINS = [
+        { name: 'Toronto',  emoji: '🍁' },
+        { name: 'Rome',     emoji: '🍕' },
+        { name: 'Mexico',   emoji: '🌮' },
+        { name: 'Iceland',  emoji: '❄️' }
+      ];
+
+      const ALL_ORIGINS = [...DESTINATIONS, ...EXTRA_ORIGINS];
+
+      // Percentage coordinates (x, y) on the airport map
+      const GATE_COORDS = {
+        1: { x: 16, y: 69 },
+        2: { x: 38.5, y: 69 },
+        3: { x: 61.5, y: 69 },
+        4: { x: 84, y: 69 }
+      };
+
+      const RUNWAY_Y = 18;
+      const TAXIWAY_Y = 46;
+      const HOLD_X = 16.5;
+      const HOLD_Y = 36;
+      const EXIT_X = 76.5;
+
+      /* ---------------------------------------------------------------------
+         2. SYNTHESIZED SOUND ENGINE (Web Audio API - Zero External Files)
+         --------------------------------------------------------------------- */
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            return this.ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        tone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        }
+
+        playTap() {
+          this.tone(520, 0.07, 'triangle', 0.1);
+        }
+
+        playArrivalPing() {
+          this.tone(660, 0.16, 'sine', 0.13, 0);
+          this.tone(880, 0.24, 'sine', 0.13, 0.14);
+        }
+
+        playClearLand() {
+          this.tone(523.25, 0.12, 'triangle', 0.13, 0);
+          this.tone(659.25, 0.12, 'triangle', 0.13, 0.1);
+          this.tone(783.99, 0.2, 'triangle', 0.13, 0.2);
+        }
+
+        playServiceStart() {
+          this.tone(440, 0.08, 'square', 0.07, 0);
+          this.tone(554, 0.1, 'square', 0.07, 0.08);
+        }
+
+        playServiceDone() {
+          this.tone(523.25, 0.12, 'sine', 0.14, 0);
+          this.tone(659.25, 0.12, 'sine', 0.14, 0.09);
+          this.tone(783.99, 0.22, 'sine', 0.14, 0.18);
+        }
+
+        playAllReady() {
+          this.tone(523.25, 0.1, 'triangle', 0.15, 0);
+          this.tone(659.25, 0.1, 'triangle', 0.15, 0.09);
+          this.tone(783.99, 0.1, 'triangle', 0.15, 0.18);
+          this.tone(1046.5, 0.3, 'triangle', 0.16, 0.27);
+        }
+
+        playWhoosh(rising = true) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const duration = 1.1;
+            const bufferSize = ctx.sampleRate * duration;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            const now = ctx.currentTime;
+            filter.frequency.setValueAtTime(rising ? 260 : 950, now);
+            filter.frequency.exponentialRampToValueAtTime(rising ? 1400 : 220, now + duration);
+            filter.Q.value = 1.8;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            noise.start(now);
+            noise.stop(now + duration);
+          } catch (e) {}
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      /* ---------------------------------------------------------------------
+         3. INLINE SVG PLANE GENERATOR
+         --------------------------------------------------------------------- */
+      function createPlaneSVG(color, accent, size = 48) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+            <!-- Main Wings -->
+            <path d="M26 28 L4 39 L4 45 L26 39 Z" fill="${color}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M38 28 L60 39 L60 45 L38 39 Z" fill="${color}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Tail Fins -->
+            <path d="M28 50 L18 58 L18 61 L29 57 Z" fill="${color}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M36 50 L46 58 L46 61 L35 57 Z" fill="${color}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Fuselage -->
+            <path d="M32 4 C37 4 39 14 39 28 L37 56 C36 60 28 60 27 56 L25 28 C25 14 27 4 32 4 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+            <!-- Airline Stripe -->
+            <path d="M32 6 C35 6 36.5 14 36.5 28 L35 55 L29 55 L27.5 28 C27.5 14 29 6 32 6 Z" fill="${accent}" opacity="0.55"/>
+            <!-- Cockpit Windows -->
+            <path d="M28 14 Q32 10 36 14 L35 18 Q32 15 29 18 Z" fill="#0f172a"/>
+            <!-- Tail Center Accent -->
+            <rect x="30.5" y="47" width="3" height="10" rx="1.5" fill="${color}"/>
+          </svg>
+        `;
+      }
+
+      /* ---------------------------------------------------------------------
+         4. APPLICATION STATE
+         --------------------------------------------------------------------- */
+      const state = {
+        nextFlightSeq: 101,
+        flights: [],          // All active flights
+        departedLog: [],      // Completed flights
+        gates: {
+          1: null,            // flight.id or null
+          2: null,
+          3: null,
+          4: null
+        },
+        selectedArrivalId: null,
+        selectedGateNum: null,
+        runwayStatus: 'CLEAR', // 'CLEAR' | 'LANDING' | 'TAKEOFF'
+        runwayOccupantId: null,
+        autoTraffic: true,
+        activeTab: 'live',     // 'live' | 'log'
+        stats: {
+          landed: 0,
+          departed: 0,
+          turnarounds: 0
+        }
+      };
+
+      /* ---------------------------------------------------------------------
+         5. DOM REFERENCES
+         --------------------------------------------------------------------- */
+      const el = {
+        statLanded: document.getElementById('stat-landed'),
+        statDeparted: document.getElementById('stat-departed'),
+        statTurnarounds: document.getElementById('stat-turnarounds'),
+        btnSummon: document.getElementById('btn-summon'),
+        btnAuto: document.getElementById('btn-auto'),
+        btnSound: document.getElementById('btn-sound'),
+        arrivalsCount: document.getElementById('arrivals-count'),
+        arrivalsList: document.getElementById('arrivals-list'),
+        statusText: document.getElementById('status-text'),
+        runwayBadge: document.getElementById('runway-badge'),
+        gatesRow: document.getElementById('gates-row'),
+        planeLayer: document.getElementById('plane-layer'),
+        opsGateBadge: document.getElementById('ops-gate-badge'),
+        opsContent: document.getElementById('ops-content'),
+        tabLive: document.getElementById('tab-live'),
+        tabLog: document.getElementById('tab-log'),
+        logCount: document.getElementById('log-count'),
+        boardScroll: document.getElementById('board-scroll')
+      };
+
+      /* ---------------------------------------------------------------------
+         6. HELPER FUNCTIONS
+         --------------------------------------------------------------------- */
+      function getFlight(id) {
+        return state.flights.find(f => f.id === id) || null;
+      }
+
+      function setStatusMessage(msg) {
+        el.statusText.textContent = msg;
+      }
+
+      function randomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function formatTimeNow() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function createFlightObj() {
+        const airline = randomItem(AIRLINES);
+        const origin = randomItem(ALL_ORIGINS);
+        const num = state.nextFlightSeq++;
+        const id = `${airline.code}-${num}`;
+        return {
+          id,
+          airline,
+          origin,
+          destination: null,
+          gateNum: null,
+          phase: 'APPROACHING',
+          // Phases: APPROACHING, LANDING_WAIT, LANDING, TAXI_IN, AT_GATE, READY, TAXI_OUT, TAKEOFF_WAIT, TAKING_OFF
+          queueTime: 0,
+          services: {
+            fuel:     { status: 'idle', progress: 0 },
+            bags:     { status: 'idle', progress: 0 },
+            catering: { status: 'idle', progress: 0 }
+          },
+          // Visual animation state
+          vis: {
+            visible: false,
+            x: -10,
+            y: RUNWAY_Y,
+            angle: 90, // 0 = Up, 90 = Right, 180 = Down, 270 = Left
+            scale: 1,
+            waypoints: [],
+            domEl: null
+          }
+        };
+      }
+
+      /* ---------------------------------------------------------------------
+         7. FLIGHT SPAWNING & GATE ASSIGNMENT
+         --------------------------------------------------------------------- */
+      function spawnIncomingFlight(silent = false) {
+        const approachingCount = state.flights.filter(f => f.phase === 'APPROACHING').length;
+        if (approachingCount >= 6) {
+          if (!silent) {
+            setStatusMessage('Approach radar is full! Clear a plane to land at an empty gate first.');
+          }
+          return null;
+        }
+        const flight = createFlightObj();
+        state.flights.push(flight);
+        if (!silent) {
+          sfx.playArrivalPing();
+          setStatusMessage(`New arrival! Flight ${flight.id} from ${flight.origin.name} is waiting to land.`);
+        }
+        renderAll();
+        return flight;
+      }
+
+      function selectArrival(flightId) {
+        sfx.playTap();
+        if (state.selectedArrivalId === flightId) {
+          state.selectedArrivalId = null;
+        } else {
+          state.selectedArrivalId = flightId;
+          const f = getFlight(flightId);
+          if (f) {
+            setStatusMessage(`Flight ${f.id} selected! Tap any glowing green Gate to clear it to land.`);
+          }
+        }
+        renderAll();
+      }
+
+      function assignArrivalToGate(flightId, gateNum) {
+        const flight = getFlight(flightId);
+        if (!flight || flight.phase !== 'APPROACHING') return;
+        if (state.gates[gateNum] !== null) {
+          setStatusMessage(`Gate ${gateNum} is busy! Pick an empty gate.`);
+          return;
+        }
+
+        // Reserve gate immediately
+        state.gates[gateNum] = flight.id;
+        flight.gateNum = gateNum;
+        flight.phase = 'LANDING_WAIT';
+        flight.queueTime = performance.now();
+        state.selectedArrivalId = null;
+
+        sfx.playClearLand();
+        setStatusMessage(`Flight ${flight.id} cleared to land at Gate ${gateNum}!`);
+        processRunwayQueue();
+        renderAll();
+      }
+
+      /* ---------------------------------------------------------------------
+         8. RUNWAY QUEUE & WAYPOINT ANIMATION ENGINE
+         --------------------------------------------------------------------- */
+      function processRunwayQueue() {
+        if (state.runwayOccupantId !== null) return;
+
+        // Find all flights waiting for runway (landing or takeoff) sorted by queueTime
+        const waiting = state.flights
+          .filter(f => f.phase === 'LANDING_WAIT' || f.phase === 'TAKEOFF_WAIT')
+          .sort((a, b) => a.queueTime - b.queueTime);
+
+        if (waiting.length === 0) {
+          state.runwayStatus = 'CLEAR';
+          updateRunwayBadge();
+          return;
+        }
+
+        const nextFlight = waiting[0];
+        state.runwayOccupantId = nextFlight.id;
+
+        if (nextFlight.phase === 'LANDING_WAIT') {
+          startLandingSequence(nextFlight);
+        } else if (nextFlight.phase === 'TAKEOFF_WAIT') {
+          startTakeoffSequence(nextFlight);
+        }
+      }
+
+      function startLandingSequence(flight) {
+        flight.phase = 'LANDING';
+        state.runwayStatus = 'LANDING';
+        updateRunwayBadge();
+        sfx.playWhoosh(false);
+
+        const gatePos = GATE_COORDS[flight.gateNum];
+        flight.vis.visible = true;
+        flight.vis.x = -8;
+        flight.vis.y = RUNWAY_Y;
+        flight.vis.angle = 90;
+        flight.vis.scale = 1.35;
+
+        flight.vis.waypoints = [
+          // Touchdown on runway
+          { x: 18, y: RUNWAY_Y, scale: 1.0, duration: 1100, angle: 90 },
+          // Rollout to runway exit
+          { x: EXIT_X, y: RUNWAY_Y, scale: 1.0, duration: 1500, angle: 90 },
+          // Exit runway onto taxiway -> Free the runway!
+          {
+            x: EXIT_X, y: TAXIWAY_Y, scale: 1.0, duration: 850, angle: 180,
+            onDone: () => {
+              flight.phase = 'TAXI_IN';
+              if (state.runwayOccupantId === flight.id) {
+                state.runwayOccupantId = null;
+                processRunwayQueue();
+              }
+              renderBoard();
+            }
+          },
+          // Taxi horizontally to gate column
+          {
+            x: gatePos.x, y: TAXIWAY_Y, scale: 1.0,
+            duration: Math.max(500, Math.abs(EXIT_X - gatePos.x) * 24),
+            angle: gatePos.x < EXIT_X ? 270 : 90
+          },
+          // Turn into the gate (nose down toward terminal)
+          {
+            x: gatePos.x, y: gatePos.y, scale: 0.96, duration: 800, angle: 180,
+            onDone: () => {
+              flight.phase = 'AT_GATE';
+              state.stats.landed++;
+              sfx.playArrivalPing();
+              setStatusMessage(`Flight ${flight.id} parked at Gate ${flight.gateNum}! Tap Gate ${flight.gateNum} to start Fuel, Bags & Catering.`);
+              // Auto-select gate if no gate is currently selected
+              if (state.selectedGateNum === null) {
+                state.selectedGateNum = flight.gateNum;
+              }
+              renderAll();
+            }
+          }
+        ];
+
+        ensurePlaneDOM(flight);
+        renderAll();
+      }
+
+      function startPushbackSequence(flight) {
+        if (!flight || flight.phase !== 'READY' || !flight.destination) return;
+        flight.phase = 'TAXI_OUT';
+        const gatePos = GATE_COORDS[flight.gateNum];
+
+        // Free the gate as soon as the plane pushes back onto the taxiway!
+        const leavingGate = flight.gateNum;
+        sfx.playTap();
+        setStatusMessage(`Flight ${flight.id} pushing back from Gate ${leavingGate} for ${flight.destination.emoji} ${flight.destination.name}!`);
+
+        flight.vis.waypoints = [
+          // Pushback tail-first onto taxiway (keep nose at 180deg)
+          {
+            x: gatePos.x, y: TAXIWAY_Y, scale: 1.0, duration: 900, angle: 180,
+            onDone: () => {
+              if (state.gates[leavingGate] === flight.id) {
+                state.gates[leavingGate] = null;
+                if (state.selectedGateNum === leavingGate) {
+                  state.selectedGateNum = null;
+                }
+              }
+              flight.gateNum = null;
+              renderAll();
+            }
+          },
+          // Taxi left to Hold Point column
+          {
+            x: HOLD_X, y: TAXIWAY_Y, scale: 1.0,
+            duration: Math.max(450, Math.abs(gatePos.x - HOLD_X) * 24),
+            angle: gatePos.x > HOLD_X ? 270 : 90
+          },
+          // Pull up to Hold Point
+          {
+            x: HOLD_X, y: HOLD_Y, scale: 1.0, duration: 500, angle: 0,
+            onDone: () => {
+              flight.phase = 'TAKEOFF_WAIT';
+              flight.queueTime = performance.now();
+              if (state.runwayOccupantId !== null) {
+                setStatusMessage(`Flight ${flight.id} is waiting at the Hold Point for a clear runway...`);
+              }
+              processRunwayQueue();
+              renderAll();
+            }
+          }
+        ];
+
+        renderAll();
+      }
+
+      function startTakeoffSequence(flight) {
+        flight.phase = 'TAKING_OFF';
+        state.runwayStatus = 'TAKEOFF';
+        updateRunwayBadge();
+        sfx.playWhoosh(true);
+        setStatusMessage(`🛫 Flight ${flight.id} is taking off to ${flight.destination.emoji} ${flight.destination.name}!`);
+
+        flight.vis.waypoints = [
+          // Enter runway
+          { x: HOLD_X, y: RUNWAY_Y, scale: 1.0, duration: 650, angle: 0 },
+          // Accelerate along runway
+          { x: 72, y: RUNWAY_Y, scale: 1.04, duration: 1500, angle: 90 },
+          // Liftoff & climb away!
+          {
+            x: 112, y: RUNWAY_Y - 5, scale: 1.45, duration: 1100, angle: 82,
+            onDone: () => {
+              completeDeparture(flight);
+            }
+          }
+        ];
+
+        renderAll();
+      }
+
+      function completeDeparture(flight) {
+        // Remove DOM element
+        if (flight.vis.domEl && flight.vis.domEl.parentNode) {
+          flight.vis.domEl.parentNode.removeChild(flight.vis.domEl);
+        }
+
+        // Update stats & log
+        state.stats.departed++;
+        state.stats.turnarounds++;
+        state.departedLog.unshift({
+          id: flight.id,
+          airline: flight.airline,
+          origin: flight.origin,
+          destination: flight.destination,
+          time: formatTimeNow()
+        });
+        if (state.departedLog.length > 30) state.departedLog.pop();
+
+        // Remove from active flights
+        state.flights = state.flights.filter(f => f.id !== flight.id);
+
+        // Free runway
+        if (state.runwayOccupantId === flight.id) {
+          state.runwayOccupantId = null;
+        }
+
+        sfx.playAllReady();
+        setStatusMessage(`🎉 Great job! Flight ${flight.id} departed for ${flight.destination.emoji} ${flight.destination.name}!`);
+
+        processRunwayQueue();
+        renderAll();
+      }
+
+      function ensurePlaneDOM(flight) {
+        if (!flight.vis.domEl) {
+          const div = document.createElement('div');
+          div.className = 'map-plane';
+          div.innerHTML = `
+            <span class="map-plane-tag" style="background:${flight.airline.color}">${flight.id}</span>
+            <div class="plane-rotator">${createPlaneSVG(flight.airline.color, flight.airline.accent, 50)}</div>
+          `;
+          el.planeLayer.appendChild(div);
+          flight.vis.domEl = div;
+        }
+        updatePlaneDOM(flight);
+      }
+
+      function updatePlaneDOM(flight) {
+        if (!flight.vis.domEl) return;
+        const dom = flight.vis.domEl;
+        dom.style.display = flight.vis.visible ? 'flex' : 'none';
+        dom.style.left = `${flight.vis.x}%`;
+        dom.style.top = `${flight.vis.y}%`;
+        const rot = dom.querySelector('.plane-rotator');
+        if (rot) {
+          rot.style.transform = `rotate(${flight.vis.angle}deg) scale(${flight.vis.scale})`;
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         9. GROUND OPERATIONS (Fuel, Bags, Catering + Destination Picker)
+         --------------------------------------------------------------------- */
+      function selectGate(gateNum) {
+        // If an arrival is currently selected and this gate is empty -> assign it!
+        if (state.selectedArrivalId && state.gates[gateNum] === null) {
+          assignArrivalToGate(state.selectedArrivalId, gateNum);
+          return;
+        }
+
+        sfx.playTap();
+        const flightId = state.gates[gateNum];
+        if (!flightId) {
+          state.selectedGateNum = null;
+          setStatusMessage(`Gate ${gateNum} is empty. Select an incoming plane on the left to land it here!`);
+        } else {
+          state.selectedGateNum = gateNum;
+          const f = getFlight(flightId);
+          if (f && f.phase === 'AT_GATE') {
+            setStatusMessage(`Managing Gate ${gateNum} (${f.id}). Tap Fuel, Bags, and Catering!`);
+          } else if (f && f.phase === 'READY') {
+            setStatusMessage(`Flight ${f.id} is serviced! Pick a destination and tap Takeoff!`);
+          }
+        }
+        renderAll();
+      }
+
+      function dispatchService(flightId, serviceKey) {
+        const flight = getFlight(flightId);
+        if (!flight || flight.phase !== 'AT_GATE') return;
+        const svc = flight.services[serviceKey];
+        if (!svc || svc.status !== 'idle') return;
+
+        svc.status = 'active';
+        svc.progress = 0;
+        sfx.playServiceStart();
+
+        const labels = {
+          fuel: '⛽ Fuel Truck dispatched!',
+          bags: '🧳 Baggage Cart loading bags!',
+          catering: '🍔 Catering Truck delivering snacks!'
+        };
+        setStatusMessage(`${flight.id}: ${labels[serviceKey]}`);
+        renderAll();
+      }
+
+      function pickDestination(flightId, destName) {
+        const flight = getFlight(flightId);
+        if (!flight || flight.phase !== 'READY') return;
+        const dest = DESTINATIONS.find(d => d.name === destName);
+        if (!dest) return;
+
+        flight.destination = dest;
+        sfx.playTap();
+        setStatusMessage(`Destination set to ${dest.emoji} ${dest.name}! Now tap "Pushback & Clear for Takeoff!"`);
+        renderOpsPanel();
+      }
+
+      /* ---------------------------------------------------------------------
+         10. MAIN ANIMATION & SIMULATION LOOP (requestAnimationFrame)
+         --------------------------------------------------------------------- */
+      let lastFrameTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(100, now - lastFrameTime); // cap dt for tab switches
+        lastFrameTime = now;
+
+        let needsOpsRefresh = false;
+        let needsFullRefresh = false;
+
+        for (let i = 0; i < state.flights.length; i++) {
+          const f = state.flights[i];
+
+          // A. Advance plane waypoint animation
+          if (f.vis.visible && f.vis.waypoints.length > 0) {
+            const wp = f.vis.waypoints[0];
+            if (!wp.started) {
+              wp.started = true;
+              wp.startX = f.vis.x;
+              wp.startY = f.vis.y;
+              wp.startScale = f.vis.scale;
+              wp.elapsed = 0;
+              if (typeof wp.angle === 'number') {
+                f.vis.angle = wp.angle;
+              }
+            }
+            wp.elapsed += dt;
+            const t = Math.min(1, wp.elapsed / wp.duration);
+            // Smooth ease-in-out
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+            f.vis.x = wp.startX + (wp.x - wp.startX) * ease;
+            f.vis.y = wp.startY + (wp.y - wp.startY) * ease;
+            f.vis.scale = wp.startScale + (wp.scale - wp.startScale) * ease;
+            updatePlaneDOM(f);
+
+            if (t >= 1) {
+              f.vis.waypoints.shift();
+              if (typeof wp.onDone === 'function') {
+                wp.onDone();
+              }
+            }
+          }
+
+          // B. Advance active ground services (Fuel, Bags, Catering)
+          if (f.phase === 'AT_GATE') {
+            const svcKeys = ['fuel', 'bags', 'catering'];
+            const speeds = { fuel: 26, bags: 22, catering: 30 }; // % per second (~3.5s to 4.5s)
+            let anyActive = false;
+
+            for (const key of svcKeys) {
+              const svc = f.services[key];
+              if (svc.status === 'active') {
+                anyActive = true;
+                svc.progress = Math.min(100, svc.progress + (speeds[key] * dt) / 1000);
+                if (svc.progress >= 100) {
+                  svc.status = 'done';
+                  svc.progress = 100;
+                  sfx.playServiceDone();
+                  const doneNames = { fuel: 'Fueling', bags: 'Baggage loading', catering: 'Catering' };
+                  setStatusMessage(`✅ ${f.id}: ${doneNames[key]} complete!`);
+                  needsFullRefresh = true;
+                } else {
+                  needsOpsRefresh = true;
+                }
+              }
+            }
+
+            // Check if all 3 ground operations are done
+            if (
+              f.services.fuel.status === 'done' &&
+              f.services.bags.status === 'done' &&
+              f.services.catering.status === 'done'
+            ) {
+              f.phase = 'READY';
+              sfx.playAllReady();
+              setStatusMessage(`🌟 Flight ${f.id} is 100% ready! Choose a destination and clear for takeoff!`);
+              needsFullRefresh = true;
+            }
+          }
+        }
+
+        if (needsFullRefresh) {
+          renderAll();
+        } else if (needsOpsRefresh) {
+          updateActiveProgressBars();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Fast DOM progress bar update without rebuilding buttons mid-tap
+      function updateActiveProgressBars() {
+        if (state.selectedGateNum === null) return;
+        const fid = state.gates[state.selectedGateNum];
+        const f = getFlight(fid);
+        if (!f) return;
+        ['fuel', 'bags', 'catering'].forEach(key => {
+          const bar = document.getElementById(`prog-${key}`);
+          const pct = document.getElementById(`pct-${key}`);
+          if (bar) bar.style.width = `${Math.round(f.services[key].progress)}%`;
+          if (pct) pct.textContent = `${Math.round(f.services[key].progress)}%`;
+        });
+      }
+
+      /* ---------------------------------------------------------------------
+         11. RENDER FUNCTIONS
+         --------------------------------------------------------------------- */
+      function renderAll() {
+        renderStats();
+        updateRunwayBadge();
+        renderArrivals();
+        renderGates();
+        renderOpsPanel();
+        renderBoard();
+      }
+
+      function renderStats() {
+        el.statLanded.textContent = state.stats.landed;
+        el.statDeparted.textContent = state.stats.departed;
+        el.statTurnarounds.textContent = state.stats.turnarounds;
+        el.logCount.textContent = state.departedLog.length;
+      }
+
+      function updateRunwayBadge() {
+        el.runwayBadge.className = 'runway-status-badge';
+        if (state.runwayStatus === 'CLEAR') {
+          el.runwayBadge.classList.add('rw-clear');
+          el.runwayBadge.textContent = '🟢 RUNWAY CLEAR';
+        } else if (state.runwayStatus === 'LANDING') {
+          el.runwayBadge.classList.add('rw-landing');
+          el.runwayBadge.textContent = '🟡 LANDING IN PROGRESS';
+        } else {
+          el.runwayBadge.classList.add('rw-takeoff');
+          el.runwayBadge.textContent = '🟠 TAKEOFF IN PROGRESS';
+        }
+      }
+
+      function renderArrivals() {
+        const approaching = state.flights.filter(f => f.phase === 'APPROACHING');
+        el.arrivalsCount.textContent = approaching.length;
+
+        if (approaching.length === 0) {
+          el.arrivalsList.innerHTML = `
+            <div class="empty-state">
+              <span class="big-emoji">🌤️</span>
+              Skies are clear!<br>Tap <strong>➕ Incoming Plane</strong> above to summon a flight.
+            </div>
+          `;
+          return;
+        }
+
+        el.arrivalsList.innerHTML = approaching.map(f => {
+          const isSelected = state.selectedArrivalId === f.id;
+          let quickButtonsHtml = '';
+          if (isSelected) {
+            quickButtonsHtml = `
+              <div class="arrival-hint">Clear to Land at:</div>
+              <div class="quick-gates">
+                ${[1, 2, 3, 4].map(g => {
+                  const busy = state.gates[g] !== null;
+                  return `<button class="btn-quick-gate" data-quick-flight="${f.id}" data-quick-gate="${g}" ${busy ? 'disabled' : ''}>G${g}</button>`;
+                }).join('')}
+              </div>
+            `;
+          } else {
+            quickButtonsHtml = `<div class="arrival-hint">👆 Tap to assign a Gate</div>`;
+          }
+
+          return `
+            <div class="arrival-card ${isSelected ? 'selected' : ''}" data-arrival-id="${f.id}">
+              <div class="arrival-top">
+                <span class="flight-badge" style="background:${f.airline.color}">
+                  ✈️ ${f.id}
+                </span>
+                ${createPlaneSVG(f.airline.color, f.airline.accent, 30)}
+              </div>
+              <div class="arrival-origin">From ${f.origin.emoji} ${f.origin.name}</div>
+              ${quickButtonsHtml}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderGates() {
+        const hasSelectedArrival = Boolean(state.selectedArrivalId);
+
+        el.gatesRow.innerHTML = [1, 2, 3, 4].map(gNum => {
+          const fid = state.gates[gNum];
+          const flight = fid ? getFlight(fid) : null;
+          const isSelectedGate = state.selectedGateNum === gNum;
+          const isAssignable = hasSelectedArrival && !flight;
+
+          let centerHtml = '';
+          let servicesHtml = '';
+
+          if (!flight) {
+            centerHtml = `<div class="gate-empty-label">${isAssignable ? 'TAP TO LAND!' : 'OPEN'}</div>`;
+          } else {
+            let statusLabel = 'INBOUND';
+            let statusCls = '';
+            if (flight.phase === 'AT_GATE') { statusLabel = 'SERVICING'; }
+            else if (flight.phase === 'READY') { statusLabel = 'READY!'; statusCls = 'ready'; }
+            else if (flight.phase === 'LANDING_WAIT') { statusLabel = 'HOLDING'; statusCls = 'waiting'; }
+            else if (flight.phase === 'LANDING' || flight.phase === 'TAXI_IN') { statusLabel = 'ARRIVING'; statusCls = 'waiting'; }
+
+            centerHtml = `
+              <div class="gate-flight-tag" style="background:${flight.airline.color}">${flight.id}</div>
+              <div class="gate-status-mini ${statusCls}">${statusLabel}</div>
+            `;
+
+            if (flight.phase === 'AT_GATE' || flight.phase === 'READY') {
+              const s = flight.services;
+              servicesHtml = `
+                <div class="gate-services-mini">
+                  <div class="mini-svc ${s.fuel.status}" title="Fuel">${s.fuel.status === 'done' ? '✅' : '⛽'}</div>
+                  <div class="mini-svc ${s.bags.status}" title="Bags">${s.bags.status === 'done' ? '✅' : '🧳'}</div>
+                  <div class="mini-svc ${s.catering.status}" title="Catering">${s.catering.status === 'done' ? '✅' : '🍔'}</div>
+                </div>
+              `;
+            }
+          }
+
+          return `
+            <div class="gate-slot gate-${gNum} ${isSelectedGate ? 'selected-gate' : ''} ${isAssignable ? 'assignable' : ''}" data-gate-num="${gNum}">
+              <div class="gate-title">GATE ${gNum}</div>
+              <div class="gate-center-info">${centerHtml}</div>
+              ${servicesHtml || '<div style="height:24px"></div>'}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderOpsPanel() {
+        const gNum = state.selectedGateNum;
+        if (!gNum || !state.gates[gNum]) {
+          el.opsGateBadge.textContent = 'No Gate';
+          el.opsContent.innerHTML = `
+            <div class="empty-state" style="margin-top:20px;">
+              <span class="big-emoji">🚧</span>
+              Tap any parked plane at <strong>Gate 1–4</strong> on the map to manage Fuel, Bags, Catering, and Takeoff!
+            </div>
+          `;
+          return;
+        }
+
+        const flight = getFlight(state.gates[gNum]);
+        if (!flight) return;
+
+        el.opsGateBadge.textContent = `Gate ${gNum}`;
+
+        // If plane is still landing or taxiing in
+        if (flight.phase !== 'AT_GATE' && flight.phase !== 'READY') {
+          el.opsContent.innerHTML = `
+            <div class="ops-plane-card">
+              <div>
+                <span class="flight-badge" style="background:${flight.airline.color}">✈️ ${flight.id}</span>
+                <div style="font-size:0.82rem; color:#475569; font-weight:700; margin-top:4px;">
+                  From ${flight.origin.emoji} ${flight.origin.name}
+                </div>
+              </div>
+              ${createPlaneSVG(flight.airline.color, flight.airline.accent, 42)}
+            </div>
+            <div class="empty-state">
+              <span class="big-emoji">🛬</span>
+              Plane is on its way to Gate ${gNum}!<br>Ground crew is standing by...
+            </div>
+          `;
+          return;
+        }
+
+        const isReady = flight.phase === 'READY';
+        const svcMeta = [
+          { key: 'fuel',     name: 'Fuel Truck',    emoji: '⛽', btnCls: 'btn-fuel',     fillCls: 'fill-fuel',     verb: 'Fueling...' },
+          { key: 'bags',     name: 'Baggage Cart',  emoji: '🧳', btnCls: 'btn-bags',     fillCls: 'fill-bags',     verb: 'Loading...' },
+          { key: 'catering', name: 'Catering Crew', emoji: '🍔', btnCls: 'btn-catering', fillCls: 'fill-catering', verb: 'Stocking...' }
+        ];
+
+        const servicesHtml = svcMeta.map(m => {
+          const s = flight.services[m.key];
+          let btnLabel = 'Dispatch';
+          let extraCls = m.btnCls;
+          let disabled = '';
+          if (s.status === 'active') {
+            btnLabel = m.verb;
+            extraCls = 'working';
+            disabled = 'disabled';
+          } else if (s.status === 'done') {
+            btnLabel = '✅ Done';
+            extraCls = 'completed';
+            disabled = 'disabled';
+          }
+
+          return `
+            <div class="service-card ${s.status === 'done' ? 'done' : ''}">
+              <div class="service-row">
+                <div class="service-info">
+                  <span class="service-emoji">${m.emoji}</span>
+                  <div>
+                    <div>${m.name}</div>
+                    <div style="font-size:0.75rem; color:#64748b;" id="pct-${m.key}">${Math.round(s.progress)}%</div>
+                  </div>
+                </div>
+                <button class="btn-dispatch ${extraCls}" data-svc-flight="${flight.id}" data-svc-key="${m.key}" ${disabled}>
+                  ${btnLabel}
+                </button>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${s.status === 'done' ? 'fill-done' : m.fillCls}" id="prog-${m.key}" style="width:${Math.round(s.progress)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const destButtonsHtml = DESTINATIONS.map(d => {
+          const isPicked = flight.destination && flight.destination.name === d.name;
+          return `
+            <button class="btn-dest ${isPicked ? 'picked' : ''}"
+              data-dest-flight="${flight.id}"
+              data-dest-name="${d.name}"
+              ${isReady ? '' : 'disabled'}>
+              <span>${d.emoji}</span><span>${d.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        const canTakeoff = isReady && Boolean(flight.destination);
+
+        el.opsContent.innerHTML = `
+          <div class="ops-plane-card">
+            <div>
+              <span class="flight-badge" style="background:${flight.airline.color}">✈️ ${flight.id}</span>
+              <div style="font-size:0.82rem; color:#475569; font-weight:700; margin-top:4px;">
+                Arrived from ${flight.origin.emoji} ${flight.origin.name}
+              </div>
+            </div>
+            ${createPlaneSVG(flight.airline.color, flight.airline.accent, 42)}
+          </div>
+
+          <div>
+            <div class="ops-section-title">
+              <span>1. Turnaround Crew</span>
+              <span>${isReady ? '✅ All Done!' : 'Tap to send'}</span>
+            </div>
+            <div class="service-btn-wrap">
+              ${servicesHtml}
+            </div>
+          </div>
+
+          <div class="dest-section">
+            <div class="ops-section-title">
+              <span>2. Pick Destination</span>
+              <span>${flight.destination ? flight.destination.emoji + ' ' + flight.destination.name : ''}</span>
+            </div>
+            ${!isReady ? `<div class="dest-locked-note">🔒 Finish Fuel, Bags & Catering first!</div>` : ''}
+            <div class="dest-grid">
+              ${destButtonsHtml}
+            </div>
+            <button class="btn-takeoff ${canTakeoff ? 'ready-pulse' : ''}"
+              data-takeoff-flight="${flight.id}"
+              ${canTakeoff ? '' : 'disabled'}>
+              🛫 Pushback & Clear for Takeoff!
+            </button>
+          </div>
+        `;
+      }
+
+      function renderBoard() {
+        el.tabLive.classList.toggle('active', state.activeTab === 'live');
+        el.tabLog.classList.toggle('active', state.activeTab === 'log');
+
+        if (state.activeTab === 'live') {
+          if (state.flights.length === 0) {
+            el.boardScroll.innerHTML = `<div style="padding:16px; text-align:center; color:#94a3b8; font-weight:700;">No active flights right now. Tap "➕ Incoming Plane" to start!</div>`;
+            return;
+          }
+
+          const phaseMap = {
+            APPROACHING:  { text: 'Approaching', cls: 'ph-approaching' },
+            LANDING_WAIT: { text: 'Waiting to Land', cls: 'ph-landing' },
+            LANDING:      { text: 'Landing', cls: 'ph-landing' },
+            TAXI_IN:      { text: 'Taxiing to Gate', cls: 'ph-taxi' },
+            AT_GATE:      { text: 'At Gate (Servicing)', cls: 'ph-servicing' },
+            READY:        { text: 'Ready for Takeoff', cls: 'ph-ready' },
+            TAXI_OUT:     { text: 'Pushing Back', cls: 'ph-taxi' },
+            TAKEOFF_WAIT: { text: 'Waiting for Runway', cls: 'ph-landing' },
+            TAKING_OFF:   { text: 'Taking Off!', cls: 'ph-departed' }
+          };
+
+          el.boardScroll.innerHTML = `
+            <table class="flight-table">
+              <thead>
+                <tr>
+                  <th>Flight</th>
+                  <th>Origin</th>
+                  <th>Gate</th>
+                  <th>Status</th>
+                  <th>Destination</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.flights.map(f => {
+                  const p = phaseMap[f.phase] || { text: f.phase, cls: 'ph-taxi' };
+                  const destStr = f.destination ? `${f.destination.emoji} ${f.destination.name}` : '—';
+                  const gateStr = f.gateNum ? `Gate ${f.gateNum}` : '—';
+                  return `
+                    <tr class="clickable-row" data-board-flight="${f.id}">
+                      <td><span class="flight-badge" style="background:${f.airline.color}; font-size:0.78rem; padding:2px 8px;">${f.id}</span></td>
+                      <td>${f.origin.emoji} ${f.origin.name}</td>
+                      <td>${gateStr}</td>
+                      <td><span class="phase-pill ${p.cls}">${p.text}</span></td>
+                      <td>${destStr}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          if (state.departedLog.length === 0) {
+            el.boardScroll.innerHTML = `<div style="padding:16px; text-align:center; color:#94a3b8; font-weight:700;">No departed flights yet. Service a plane at the gate and send it off!</div>`;
+            return;
+          }
+
+          el.boardScroll.innerHTML = `
+            <table class="flight-table">
+              <thead>
+                <tr>
+                  <th>Flight</th>
+                  <th>Arrived From</th>
+                  <th>Departed To</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.departedLog.map(item => `
+                  <tr>
+                    <td><span class="flight-badge" style="background:${item.airline.color}; font-size:0.78rem; padding:2px 8px;">${item.id}</span></td>
+                    <td>${item.origin.emoji} ${item.origin.name}</td>
+                    <td>${item.destination.emoji} ${item.destination.name}</td>
+                    <td><span class="phase-pill ph-departed">✈️ Departed</span></td>
+                    <td style="color:#94a3b8;">${item.time}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         12. EVENT LISTENERS (Delegated for Touch & Click Reliability)
+         --------------------------------------------------------------------- */
+      el.btnSummon.addEventListener('click', () => {
+        spawnIncomingFlight(false);
+      });
+
+      el.btnAuto.addEventListener('click', () => {
+        state.autoTraffic = !state.autoTraffic;
+        sfx.playTap();
+        el.btnAuto.classList.toggle('active', state.autoTraffic);
+        el.btnAuto.textContent = state.autoTraffic ? '📡 Auto-Traffic: ON' : '📡 Auto-Traffic: OFF';
+        setStatusMessage(state.autoTraffic ? 'Auto-Traffic turned ON! New planes will arrive automatically.' : 'Auto-Traffic paused. Tap "➕ Incoming Plane" whenever you want a new plane!');
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        el.btnSound.classList.toggle('active', sfx.enabled);
+        el.btnSound.textContent = sfx.enabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        if (sfx.enabled) sfx.playTap();
+      });
+
+      // Approach Radar clicks
+      el.arrivalsList.addEventListener('click', (e) => {
+        const quickBtn = e.target.closest('[data-quick-gate]');
+        if (quickBtn) {
+          e.stopPropagation();
+          assignArrivalToGate(quickBtn.dataset.quickFlight, Number(quickBtn.dataset.quickGate));
+          return;
+        }
+        const card = e.target.closest('[data-arrival-id]');
+        if (card) {
+          selectArrival(card.dataset.arrivalId);
+        }
+      });
+
+      // Gates clicks on Map
+      el.gatesRow.addEventListener('click', (e) => {
+        const gateEl = e.target.closest('[data-gate-num]');
+        if (gateEl) {
+          selectGate(Number(gateEl.dataset.gateNum));
+        }
+      });
+
+      // Ground Ops panel clicks
+      el.opsContent.addEventListener('click', (e) => {
+        const svcBtn = e.target.closest('[data-svc-key]');
+        if (svcBtn) {
+          dispatchService(svcBtn.dataset.svcFlight, svcBtn.dataset.svcKey);
+          return;
+        }
+        const destBtn = e.target.closest('[data-dest-name]');
+        if (destBtn) {
+          pickDestination(destBtn.dataset.destFlight, destBtn.dataset.destName);
+          return;
+        }
+        const takeoffBtn = e.target.closest('[data-takeoff-flight]');
+        if (takeoffBtn) {
+          const f = getFlight(takeoffBtn.dataset.takeoffFlight);
+          startPushbackSequence(f);
+        }
+      });
+
+      // Bottom Flight Board tabs & row clicks
+      el.tabLive.addEventListener('click', () => {
+        sfx.playTap();
+        state.activeTab = 'live';
+        renderBoard();
+      });
+
+      el.tabLog.addEventListener('click', () => {
+        sfx.playTap();
+        state.activeTab = 'log';
+        renderBoard();
+      });
+
+      el.boardScroll.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-board-flight]');
+        if (!row) return;
+        const f = getFlight(row.dataset.boardFlight);
+        if (!f) return;
+        if (f.phase === 'APPROACHING') {
+          selectArrival(f.id);
+        } else if (f.gateNum) {
+          selectGate(f.gateNum);
+        }
+      });
+
+      /* ---------------------------------------------------------------------
+         13. INITIALIZATION & AUTO-TRAFFIC TIMER
+         --------------------------------------------------------------------- */
+      function initAirport() {
+        // Place 1 plane already parked at Gate 1 so kids can immediately play with ground ops
+        const starterPlane = createFlightObj();
+        starterPlane.gateNum = 1;
+        starterPlane.phase = 'AT_GATE';
+        starterPlane.vis.visible = true;
+        starterPlane.vis.x = GATE_COORDS[1].x;
+        starterPlane.vis.y = GATE_COORDS[1].y;
+        starterPlane.vis.angle = 180;
+        starterPlane.vis.scale = 0.96;
+
+        state.flights.push(starterPlane);
+        state.gates[1] = starterPlane.id;
+        state.selectedGateNum = 1;
+        ensurePlaneDOM(starterPlane);
+
+        // Spawn 2 incoming planes on the Approach Radar
+        spawnIncomingFlight(true);
+        spawnIncomingFlight(true);
+
+        setStatusMessage(`Welcome! Tap Fuel, Bags & Catering for Gate 1 (${starterPlane.id}), or clear an incoming plane to land!`);
+        renderAll();
+
+        // Auto-traffic loop: spawns a new incoming plane every 16s when enabled & space available
+        setInterval(() => {
+          if (!state.autoTraffic) return;
+          const approachingCount = state.flights.filter(f => f.phase === 'APPROACHING').length;
+          if (approachingCount < 3 && state.flights.length < 7) {
+            spawnIncomingFlight(false);
+          }
+        }, 16000);
+
+        // Start animation loop
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('load', initAirport);
+    })();
+  </script>
+</body>
+</html>
