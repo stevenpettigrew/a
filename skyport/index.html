@@ -1515,7 +1515,7 @@
         state.flights.push(flight);
         if (!silent) {
           sfx.playArrivalPing();
-          setStatusMessage(`New arrival! Flight ${flight.id} from ${flight.origin.name} is waiting to land.`);
+          setStatusMessage(`New arrival! ${flight.airline} flight ${flight.id} from ${flight.origin.name} is waiting to land.`);
         }
         renderAll();
         return flight;
@@ -1740,7 +1740,7 @@
         }
 
         sfx.playAllReady();
-        setStatusMessage(`🎉 Great job! Flight ${flight.id} departed for ${flight.destination.emoji} ${flight.destination.name}!`);
+        setStatusMessage(`🎉 Great job! ${flight.id} flight ${flight.id} departed for ${flight.destination.emoji} ${flight.destination.name}!`);
 
         processRunwayQueue();
         renderAll();
