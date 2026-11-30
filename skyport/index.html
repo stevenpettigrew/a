@@ -1515,7 +1515,7 @@
         state.flights.push(flight);
         if (!silent) {
           sfx.playArrivalPing();
-          setStatusMessage(`New arrival! ${flight.airline.name} flight ${flight.id} from ${flight.origin.name} is waiting to land.`);
+          setStatusMessage(`New arrival! Flight ${flight.id} from ${flight.origin.name} is waiting to land.`);
         }
         renderAll();
         return flight;
@@ -1529,7 +1529,7 @@
           state.selectedArrivalId = flightId;
           const f = getFlight(flightId);
           if (f) {
-            setStatusMessage(`${flight.airline.name} flight ${f.id} selected! Tap any glowing green Gate to clear it to land.`);
+            setStatusMessage(`Flight ${f.id} selected! Tap any glowing green Gate to clear it to land.`);
           }
         }
         renderAll();
@@ -1551,7 +1551,7 @@
         state.selectedArrivalId = null;
 
         sfx.playClearLand();
-        setStatusMessage(`${flight.airline.name} flight ${flight.id} cleared to land at Gate ${gateNum}!`);
+        setStatusMessage(`Flight ${flight.id} cleared to land at Gate ${gateNum}!`);
         processRunwayQueue();
         renderAll();
       }
@@ -1626,7 +1626,7 @@
               flight.phase = 'AT_GATE';
               state.stats.landed++;
               sfx.playArrivalPing();
-              setStatusMessage(`${flight.airline.name} flight ${flight.id} parked at Gate ${flight.gateNum}! Tap Gate ${flight.gateNum} to start Fuel, Bags & Catering.`);
+              setStatusMessage(`Flight ${flight.id} parked at Gate ${flight.gateNum}! Tap Gate ${flight.gateNum} to start Fuel, Bags & Catering.`);
               // Auto-select gate if no gate is currently selected
               if (state.selectedGateNum === null) {
                 state.selectedGateNum = flight.gateNum;
@@ -1648,7 +1648,7 @@
         // Free the gate as soon as the plane pushes back onto the taxiway!
         const leavingGate = flight.gateNum;
         sfx.playTap();
-        setStatusMessage(`${flight.airline.name} flight ${flight.id} pushing back from Gate ${leavingGate} for ${flight.destination.emoji} ${flight.destination.name}!`);
+        setStatusMessage(`Flight ${flight.id} pushing back from Gate ${leavingGate} for ${flight.destination.emoji} ${flight.destination.name}!`);
 
         flight.vis.waypoints = [
           // Pushback tail-first onto taxiway (keep nose at 180deg)
@@ -1694,7 +1694,7 @@
         state.runwayStatus = 'TAKEOFF';
         updateRunwayBadge();
         sfx.playWhoosh(true);
-        setStatusMessage(`🛫 ${flight.airline.name} flight ${flight.id} is taking off to ${flight.destination.emoji} ${flight.destination.name}!`);
+        setStatusMessage(`🛫 Flight ${flight.id} is taking off to ${flight.destination.emoji} ${flight.destination.name}!`);
 
         flight.vis.waypoints = [
           // Enter runway
@@ -1740,7 +1740,7 @@
         }
 
         sfx.playAllReady();
-        setStatusMessage(`🎉 Great job! ${flight.airline.name} flight ${flight.id} departed for ${flight.destination.emoji} ${flight.destination.name}!`);
+        setStatusMessage(`🎉 Great job! Flight ${flight.id} departed for ${flight.destination.emoji} ${flight.destination.name}!`);
 
         processRunwayQueue();
         renderAll();
@@ -1793,7 +1793,7 @@
           if (f && f.phase === 'AT_GATE') {
             setStatusMessage(`Managing Gate ${gateNum} (${f.id}). Tap Fuel, Bags, and Catering!`);
           } else if (f && f.phase === 'READY') {
-            setStatusMessage(`${flight.airline.name} flight ${f.id} is serviced! Pick a destination and tap Takeoff!`);
+            setStatusMessage(`Flight ${f.id} is serviced! Pick a destination and tap Takeoff!`);
           }
         }
         renderAll();
@@ -1908,7 +1908,7 @@
             ) {
               f.phase = 'READY';
               sfx.playAllReady();
-              setStatusMessage(`🌟 ${flight.airline.name} flight ${f.id} is 100% ready! Choose a destination and clear for takeoff!`);
+              setStatusMessage(`🌟 Flight ${f.id} is 100% ready! Choose a destination and clear for takeoff!`);
               needsFullRefresh = true;
             }
           }
