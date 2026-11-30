@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizon — Household Wealth Projection</title>
+  <!-- Editorial Fonts: Newsreader (Display/Serif) & Inter (UI/Tabular Sans) with graceful fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Light Minimalist Editorial Luxury
+       ========================================================================= */
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F4F2EC;
+      --ink-primary: #161614;
+      --ink-muted: #6B6860;
+      --border-hair: #E5E2DC;
+      --border-strong: #CFCBC2;
+      --accent-sage: #2C3E35;
+      --accent-sage-hover: #213029;
+      --accent-sage-tint: #EFF3F0;
+      --accent-sage-border: #C9D3CC;
+      --series-bronze: #8C6D46;
+      --series-bronze-tint: #F6F0E7;
+      --series-bronze-border: #DFD2BE;
+      --series-slate: #5B6D78;
+      --series-taupe: #A89F91;
+      --danger: #8F3A32;
+      --danger-tint: #FBF1F0;
+      --radius: 4px;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* =========================================================================
+       RESET & BASE TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .eyebrow-sage {
+      color: var(--accent-sage);
+    }
+
+    .serif-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    /* =========================================================================
+       MASTHEAD / TOP BAR
+       ========================================================================= */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(250, 249, 246, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .masthead-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--series-taupe);
+      transition: background-color 0.2s ease;
+    }
+
+    .status-dot.saved {
+      background-color: var(--accent-sage);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       BUTTONS & INPUT CONTROLS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      padding: 9px 14px;
+      min-height: 36px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-hair);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background-color: var(--bg-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-sage);
+      border-color: var(--accent-sage);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-sage-hover);
+      border-color: var(--accent-sage-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-lg {
+      padding: 13px 26px;
+      min-height: 44px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .btn-danger-ghost {
+      color: var(--danger);
+      border-color: var(--border-hair);
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background-color: var(--danger-tint);
+      border-color: #E4C3BF;
+    }
+
+    .select-control {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      padding: 7px 28px 7px 11px;
+      min-height: 36px;
+      min-width: 175px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .select-control:focus {
+      border-color: var(--accent-sage);
+    }
+
+    /* =========================================================================
+       MAIN CONTAINER & EDITORIAL SECTIONS
+       ========================================================================= */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .section-index {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--accent-sage);
+      line-height: 1;
+      opacity: 0.85;
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 400;
+      color: var(--ink-primary);
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 4px 0 0;
+    }
+
+    /* =========================================================================
+       SURFACES, GRIDS & FORM FIELDS
+       ========================================================================= */
+    .surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .person-panel {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .panel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix,
+    .input-suffix {
+      position: absolute;
+      font-size: 13px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .input-prefix {
+      left: 11px;
+    }
+
+    .input-suffix {
+      right: 11px;
+    }
+
+    .field-input {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      min-height: 38px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-input.has-prefix {
+      padding-left: 24px;
+    }
+
+    .field-input.has-suffix {
+      padding-right: 28px;
+    }
+
+    .field-input:focus {
+      background-color: var(--bg-surface);
+      border-color: var(--accent-sage);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .global-settings-bar {
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--ink-primary);
+      user-select: none;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-sage);
+      cursor: pointer;
+    }
+
+    .inline-year-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inline-year-control input {
+      width: 92px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       ACCOUNT ASSUMPTIONS TABLE (SECTION 02)
+       ========================================================================= */
+    .account-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .account-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .account-table th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      padding: 0 6px 10px;
+      border-bottom: 1px solid var(--border-hair);
+      white-space: nowrap;
+    }
+
+    .account-table th:first-child {
+      padding-left: 0;
+    }
+
+    .account-table th:last-child {
+      padding-right: 0;
+    }
+
+    .account-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border-hair);
+      vertical-align: middle;
+    }
+
+    .account-table td:first-child {
+      padding-left: 0;
+      white-space: nowrap;
+    }
+
+    .account-table td:last-child {
+      padding-right: 0;
+    }
+
+    .account-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .acc-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .acc-input {
+      width: 100%;
+      min-width: 84px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      padding: 7px 9px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .acc-input:focus {
+      background-color: var(--bg-surface);
+      border-color: var(--accent-sage);
+    }
+
+    .acc-input-rate {
+      min-width: 68px;
+    }
+
+    .c529-subrow {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .c529-age-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .c529-age-input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .c529-age-input-group input {
+      width: 78px;
+      background-color: var(--bg-surface);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .c529-editorial-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .validation-banner {
+      display: none;
+      background-color: var(--danger-tint);
+      border: 1px solid #E4C3BF;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .validation-banner.visible {
+      display: block;
+    }
+
+    .validation-banner ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    /* =========================================================================
+       SECTION 03: KPI STRIP & SVG CHART
+       ========================================================================= */
+    .kpi-card {
+      overflow: hidden;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .kpi-cell {
+      padding: 24px 26px;
+      border-right: 1px solid var(--border-hair);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-value {
+      font-family: var(--font-serif);
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .kpi-529-bar {
+      border-top: 1px solid var(--border-hair);
+      background-color: var(--bg-canvas);
+      padding: 13px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .kpi-529-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .kpi-529-total {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    /* Chart Panel */
+    .chart-card {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .segmented-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 7px 13px;
+      border: none;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-sage);
+      color: #FFFFFF;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 1px;
+    }
+
+    .legend-swatch.area {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      min-width: 215px;
+      max-width: 270px;
+      background-color: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(22, 22, 20, 0.08);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      font-size: 12px;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .tooltip-year {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .tooltip-ages {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2.5px 0;
+    }
+
+    .tooltip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-muted);
+    }
+
+    .tooltip-val {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .tooltip-divider {
+      border-top: 1px solid var(--border-hair);
+      margin-top: 5px;
+      padding-top: 5px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       SECTION 04: ANNUAL LEDGER TABLE & EXPORT
+       ========================================================================= */
+    .ledger-toolbar {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-hair);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .ledger-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+    }
+
+    .ledger-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+      padding: 12px 14px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .ledger-table thead th.col-left {
+      text-align: left;
+    }
+
+    .ledger-table thead th.col-center {
+      text-align: center;
+    }
+
+    .ledger-table thead th.col-sage {
+      color: var(--accent-sage);
+    }
+
+    .ledger-table thead th.col-ink {
+      color: var(--ink-primary);
+    }
+
+    .ledger-table tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-hair);
+      text-align: right;
+      white-space: nowrap;
+      color: var(--ink-muted);
+      background-color: var(--bg-surface);
+    }
+
+    .ledger-table tbody tr:hover td {
+      background-color: var(--bg-canvas);
+    }
+
+    .ledger-table tbody tr.row-base td {
+      background-color: var(--bg-subtle);
+    }
+
+    .ledger-table tbody tr.row-milestone td {
+      background-color: var(--accent-sage-tint);
+    }
+
+    .ledger-table tbody td.col-left {
+      text-align: left;
+      color: var(--ink-primary);
+    }
+
+    .ledger-table tbody td.col-center {
+      text-align: center;
+      color: var(--ink-primary);
+    }
+
+    .ledger-table tbody td.col-sage {
+      color: var(--accent-sage);
+      font-weight: 500;
+    }
+
+    .ledger-table tbody td.col-bronze {
+      color: var(--series-bronze);
+      font-weight: 500;
+    }
+
+    .ledger-table tbody td.col-ink {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .ledger-table tbody td.col-combined {
+      color: var(--ink-primary);
+      font-weight: 600;
+      background-color: var(--bg-canvas);
+    }
+
+    /* Sticky Calendar Year Column */
+    .ledger-table th.sticky-year,
+    .ledger-table td.sticky-year {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      border-right: 1px solid var(--border-hair);
+    }
+
+    .ledger-table thead th.sticky-year {
+      z-index: 25;
+      background-color: var(--bg-canvas);
+    }
+
+    /* Inline Status Badges */
+    .badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-radius: 3px;
+      vertical-align: middle;
+    }
+
+    .badge-sage {
+      background-color: var(--accent-sage-tint);
+      color: var(--accent-sage);
+      border: 1px solid var(--accent-sage-border);
+    }
+
+    .badge-muted {
+      background-color: var(--bg-subtle);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-hair);
+    }
+
+    .badge-bronze {
+      background-color: var(--series-bronze-tint);
+      color: var(--series-bronze);
+      border: 1px solid var(--series-bronze-border);
+    }
+
+    /* =========================================================================
+       MODAL & TOAST NOTIFICATION (ZERO alert() / confirm())
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(22, 22, 20, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(22, 22, 20, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .toast-region {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      padding: 11px 16px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(22, 22, 20, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 340px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer-note {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      border-top: 1px solid var(--border-hair);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border-hair);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+      .masthead-inner {
+        padding: 14px 16px;
+      }
+      .container {
+        padding: 24px 16px 64px;
+        gap: 40px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hair);
+      }
+      .kpi-cell:last-child {
+        border-bottom: none;
+      }
+      .person-panel,
+      .chart-card {
+        padding: 18px 16px;
+      }
+      .section-index {
+        font-size: 26px;
+      }
+      .section-heading {
+        font-size: 23px;
+      }
+      .kpi-value {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       MASTHEAD / PERSISTENCE & SCENARIO CONTROLS
+       ========================================================================= -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <h1 class="brand-title">Horizon &mdash; Household Wealth Projection</h1>
+        <div class="brand-meta">
+          <span class="status-pill" aria-live="polite">
+            <span id="storage-dot" class="status-dot"></span>
+            <span id="storage-status-text">Initializing workspace&hellip;</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select id="scenario-select" class="select-control" aria-label="Recall saved scenario">
+          <option value="">Saved Scenarios (0)</option>
+        </select>
+        <button id="btn-save-inputs" type="button" class="btn">Save Inputs</button>
+        <button id="btn-save-as" type="button" class="btn">Save As Scenario</button>
+        <button id="btn-delete-scenario" type="button" class="btn btn-danger-ghost" disabled>Delete</button>
+        <button id="btn-reset-defaults" type="button" class="btn">Reset Defaults</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Validation Error Banner -->
+    <div id="validation-banner" class="validation-banner" role="alert">
+      <strong>Please review the following inputs before calculating:</strong>
+      <ul id="validation-list"></ul>
+    </div>
+
+    <!-- =======================================================================
+         SECTION 01: HOUSEHOLD & COMPENSATION
+         ======================================================================= -->
+    <section class="section-block" aria-labelledby="sec-01-title">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-index">01</span>
+          <div>
+            <p class="eyebrow eyebrow-sage">Principals &amp; Earnings Trajectory</p>
+            <h2 id="sec-01-title" class="section-heading">Household &amp; Compensation</h2>
+          </div>
+        </div>
+        <p class="section-subtitle">Base salary compounds annually; RSU grants vest evenly over 3 years (1/3 per year) while age &le; 65.</p>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Person 1 Compensation Panel -->
+        <div class="surface person-panel">
+          <div class="panel-top">
+            <div class="panel-badge">
+              <span class="swatch" style="background-color: var(--series-slate);"></span>
+              <span class="eyebrow">Principal One</span>
+            </div>
+            <span id="p1-retire-hint" class="field-hint tabular">Retires at age 65</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="p1-name">Name</label>
+              <input id="p1-name" type="text" class="field-input" maxlength="40" />
+            </div>
+            <div class="field">
+              <label for="p1-age">Current Age (Years)</label>
+              <input id="p1-age" type="number" min="18" max="65" step="1" class="field-input tabular" />
+            </div>
+            <div class="field">
+              <label for="p1-salary">Base Cash Salary</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input id="p1-salary" type="number" min="0" step="1000" class="field-input has-prefix tabular" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="p1-growth">Annual Salary Growth</label>
+              <div class="input-wrap">
+                <input id="p1-growth" type="number" min="-20" max="50" step="0.1" class="field-input has-suffix tabular" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p1-bonus">Cash Bonus (% of Base)</label>
+              <div class="input-wrap">
+                <input id="p1-bonus" type="number" min="0" max="300" step="0.5" class="field-input has-suffix tabular" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p1-rsu">Annual RSU Grant (% of Base)</label>
+              <div class="input-wrap">
+                <input id="p1-rsu" type="number" min="0" max="300" step="0.5" class="field-input has-suffix tabular" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Person 2 Compensation Panel -->
+        <div class="surface person-panel">
+          <div class="panel-top">
+            <div class="panel-badge">
+              <span class="swatch" style="background-color: var(--series-bronze);"></span>
+              <span class="eyebrow">Principal Two</span>
+            </div>
+            <span id="p2-retire-hint" class="field-hint tabular">Retires at age 65</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="p2-name">Name</label>
+              <input id="p2-name" type="text" class="field-input" maxlength="40" />
+            </div>
+            <div class="field">
+              <label for="p2-age">Current Age (Years)</label>
+              <input id="p2-age" type="number" min="18" max="65" step="1" class="field-input tabular" />
+            </div>
+            <div class="field">
+              <label for="p2-salary">Base Cash Salary</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input id="p2-salary" type="number" min="0" step="1000" class="field-input has-prefix tabular" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="p2-growth">Annual Salary Growth</label>
+              <div class="input-wrap">
+                <input id="p2-growth" type="number" min="-20" max="50" step="0.1" class="field-input has-suffix tabular" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p2-bonus">Cash Bonus (% of Base)</label>
+              <div class="input-wrap">
+                <input id="p2-bonus" type="number" min="0" max="300" step="0.5" class="field-input has-suffix tabular" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="p2-rsu">Annual RSU Grant (% of Base)</label>
+              <div class="input-wrap">
+                <input id="p2-rsu" type="number" min="0" max="300" step="0.5" class="field-input has-suffix tabular" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Projection Settings Bar -->
+      <div class="surface global-settings-bar">
+        <label class="toggle-label" for="auto-invest-rsu">
+          <input id="auto-invest-rsu" type="checkbox" checked />
+          <span>Auto-reinvest vested RSUs directly into each person&rsquo;s Brokerage account</span>
+        </label>
+
+        <div class="inline-year-control">
+          <label for="start-year" class="eyebrow">Base Calendar Year</label>
+          <input id="start-year" type="number" min="2000" max="2100" step="1" class="field-input tabular" />
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 02: CAPITAL ACCOUNTS & RETURN ASSUMPTIONS
+         ======================================================================= -->
+    <section class="section-block" aria-labelledby="sec-02-title">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-index">02</span>
+          <div>
+            <p class="eyebrow eyebrow-sage">Balance Sheet &amp; Education Funding</p>
+            <h2 id="sec-02-title" class="section-heading">Capital Accounts &amp; Return Assumptions</h2>
+          </div>
+        </div>
+        <p class="section-subtitle">Configure starting balances, annual contributions, and expected annual return rates for all four accounts.</p>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Person 1 Accounts -->
+        <div class="surface person-panel">
+          <div class="panel-top">
+            <div class="panel-badge">
+              <span class="swatch" style="background-color: var(--series-slate);"></span>
+              <span id="p1-accounts-heading" class="eyebrow">Person 1 &mdash; Accounts</span>
+            </div>
+            <span class="field-hint">End-of-year compounding</span>
+          </div>
+
+          <div class="account-table-wrap">
+            <table class="account-table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Starting Bal ($)</th>
+                  <th>Annual Contrib ($)</th>
+                  <th>Return (%)</th>
+                </tr>
+              </thead>
+              <tbody id="p1-accounts-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="c529-subrow">
+            <div class="c529-age-row">
+              <div class="c529-age-input-group">
+                <label for="p1-c529-child-age" class="eyebrow">529 Child Current Age (Yrs)</label>
+                <input id="p1-c529-child-age" type="number" min="0" max="40" step="1" class="acc-input tabular" />
+              </div>
+              <span class="badge badge-bronze">Ages 18&ndash;21 Drawdown</span>
+            </div>
+            <p class="c529-editorial-note">
+              Contributions stop at child age 17; draws down up to $120,000/yr across ages 18&ndash;21 (floored at $0); any residual balance continues compounding.
+            </p>
+          </div>
+        </div>
+
+        <!-- Person 2 Accounts -->
+        <div class="surface person-panel">
+          <div class="panel-top">
+            <div class="panel-badge">
+              <span class="swatch" style="background-color: var(--series-bronze);"></span>
+              <span id="p2-accounts-heading" class="eyebrow">Person 2 &mdash; Accounts</span>
+            </div>
+            <span class="field-hint">End-of-year compounding</span>
+          </div>
+
+          <div class="account-table-wrap">
+            <table class="account-table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Starting Bal ($)</th>
+                  <th>Annual Contrib ($)</th>
+                  <th>Return (%)</th>
+                </tr>
+              </thead>
+              <tbody id="p2-accounts-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="c529-subrow">
+            <div class="c529-age-row">
+              <div class="c529-age-input-group">
+                <label for="p2-c529-child-age" class="eyebrow">529 Child Current Age (Yrs)</label>
+                <input id="p2-c529-child-age" type="number" min="0" max="40" step="1" class="acc-input tabular" />
+              </div>
+              <span class="badge badge-bronze">Ages 18&ndash;21 Drawdown</span>
+            </div>
+            <p class="c529-editorial-note">
+              Contributions stop at child age 17; draws down up to $120,000/yr across ages 18&ndash;21 (floored at $0); any residual balance continues compounding.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Calculate CTA -->
+      <div class="action-bar">
+        <p class="section-subtitle" style="margin: 0;">
+          When the first principal exceeds age 65, their earnings and contributions pause while existing balances compound until both reach age 65.
+        </p>
+        <button id="btn-calculate" type="button" class="btn btn-primary btn-lg">Calculate Projection</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 03: EXECUTIVE SUMMARY & TRAJECTORY
+         ======================================================================= -->
+    <section id="section-results" class="section-block" aria-labelledby="sec-03-title">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-index">03</span>
+          <div>
+            <p class="eyebrow eyebrow-sage">Projected Terminal Wealth</p>
+            <h2 id="sec-03-title" class="section-heading">Executive Summary &amp; Trajectory</h2>
+          </div>
+        </div>
+        <p class="section-subtitle">Hover or drag across the trajectory curve to inspect exact annual balances.</p>
+      </div>
+
+      <!-- 4-Column KPI Strip + 529 Summary Bar -->
+      <div class="surface kpi-card">
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <p class="eyebrow eyebrow-sage">Combined Final Net Worth</p>
+            <div id="kpi-combined-nw" class="kpi-value tabular">$0</div>
+            <div id="kpi-combined-sub" class="kpi-sub">End of projection &mdash;</div>
+          </div>
+          <div class="kpi-cell">
+            <p id="kpi-p1-label" class="eyebrow">Person 1 Final Net Worth</p>
+            <div id="kpi-p1-nw" class="kpi-value tabular">$0</div>
+            <div id="kpi-p1-sub" class="kpi-sub">Age 65 milestone &mdash;</div>
+          </div>
+          <div class="kpi-cell">
+            <p id="kpi-p2-label" class="eyebrow">Person 2 Final Net Worth</p>
+            <div id="kpi-p2-nw" class="kpi-value tabular">$0</div>
+            <div id="kpi-p2-sub" class="kpi-sub">Age 65 milestone &mdash;</div>
+          </div>
+          <div class="kpi-cell">
+            <p class="eyebrow">Horizon Years &amp; End Year</p>
+            <div id="kpi-horizon" class="kpi-value tabular">0 yrs</div>
+            <div id="kpi-horizon-sub" class="kpi-sub">Through &mdash;</div>
+          </div>
+        </div>
+
+        <div class="kpi-529-bar">
+          <div class="panel-badge">
+            <span class="swatch" style="background-color: var(--series-bronze);"></span>
+            <span class="eyebrow">Total 529 College Drawdowns (Ages 18&ndash;21)</span>
+          </div>
+          <div class="kpi-529-metrics tabular">
+            <span id="kpi-529-p1" style="color: var(--ink-muted);">Person 1: $0</span>
+            <span id="kpi-529-p2" style="color: var(--ink-muted);">Person 2: $0</span>
+            <span id="kpi-529-total" class="kpi-529-total">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Inline SVG Net Worth Chart -->
+      <div class="surface chart-card">
+        <div class="chart-header">
+          <div>
+            <p class="eyebrow">Net Worth Over Time</p>
+            <h3 id="chart-title" class="serif-title" style="font-size: 20px; margin-top: 2px;">Net Worth Trajectory by Principal</h3>
+          </div>
+
+          <div class="segmented-tabs" role="tablist" aria-label="Chart display mode">
+            <button type="button" class="tab-btn active" data-chart-mode="person" role="tab" aria-selected="true">Net Worth by Person</button>
+            <button type="button" class="tab-btn" data-chart-mode="account" role="tab" aria-selected="false">Combined by Account</button>
+          </div>
+        </div>
+
+        <div id="chart-legend" class="chart-legend"></div>
+
+        <div id="chart-stage" class="chart-stage">
+          <svg id="trajectory-svg" class="chart-svg" viewBox="0 0 960 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Net worth projection over time chart"></svg>
+          <div id="chart-tooltip" class="chart-tooltip tabular" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 04: ANNUAL LEDGER & EXPORT
+         ======================================================================= -->
+    <section class="section-block" aria-labelledby="sec-04-title">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-index">04</span>
+          <div>
+            <p class="eyebrow eyebrow-sage">Year-by-Year Schedule</p>
+            <h2 id="sec-04-title" class="section-heading">Annual Ledger &amp; Export</h2>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button id="btn-export-csv" type="button" class="btn">Export CSV</button>
+          <button id="btn-export-json" type="button" class="btn">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="surface" style="overflow: hidden;">
+        <div class="ledger-toolbar">
+          <div class="segmented-tabs" role="tablist" aria-label="Ledger column filters">
+            <button type="button" class="tab-btn active" data-table-view="accounts" role="tab" aria-selected="true">Accounts &amp; Net Worth</button>
+            <button type="button" class="tab-btn" data-table-view="all" role="tab" aria-selected="false">All Data</button>
+            <button type="button" class="tab-btn" data-table-view="earnings" role="tab" aria-selected="false">Earnings &amp; RSUs</button>
+            <button type="button" class="tab-btn" data-table-view="education" role="tab" aria-selected="false">529 &amp; Education</button>
+          </div>
+          <span class="field-hint">All values in USD &middot; End-of-year balances</span>
+        </div>
+
+        <div class="ledger-scroll">
+          <table class="ledger-table tabular">
+            <thead id="ledger-thead"></thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer-note">
+    <span>Horizon Wealth Projector &mdash; Private Household Modeling Workspace</span>
+    <span>Inputs are stored locally in your browser via localStorage. For illustrative planning purposes only.</span>
+  </footer>
+
+  <!-- =========================================================================
+       SAVE AS SCENARIO MODAL
+       ========================================================================= -->
+  <div id="scenario-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div>
+        <p class="eyebrow eyebrow-sage">Scenario Archive</p>
+        <h3 id="modal-title" class="serif-title" style="font-size: 22px; margin-top: 4px;">Save Named Scenario</h3>
+      </div>
+      <p class="c529-editorial-note">Store the current household inputs in browser storage so you can compare or edit this plan later.</p>
+      <div class="field">
+        <label for="scenario-name-input">Scenario Name</label>
+        <input id="scenario-name-input" type="text" class="field-input" placeholder="e.g., Base Case 2026, Conservative Growth" maxlength="60" />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn">Cancel</button>
+        <button id="btn-modal-confirm" type="button" class="btn btn-primary">Save Scenario</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT (SELF-CONTAINED, ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // 1. CONSTANTS, DEFAULTS & STORAGE KEYS
+      // -----------------------------------------------------------------------
+      const STORAGE_DRAFT_KEY = 'horizon_wealth_draft_v3';
+      const STORAGE_SCENARIOS_KEY = 'horizon_wealth_scenarios_v3';
+      const RETIREMENT_AGE = 65;
+      const C529_STOP_AGE = 17;
+      const C529_DRAW_START = 18;
+      const C529_DRAW_END = 21;
+      const C529_ANNUAL_DRAW = 120000;
+
+      const ACCOUNT_DEFS = [
+        { key: 'savings',   label: 'Savings',   color: '#A89F91' },
+        { key: 'k401',      label: '401(k)',    color: '#2C3E35' },
+        { key: 'brokerage', label: 'Brokerage', color: '#5B6D78' },
+        { key: 'c529',      label: '529',       color: '#8C6D46' }
+      ];
+
+      function getDefaultConfig() {
+        return {
+          startYear: new Date().getFullYear(),
+          autoInvestRsu: true,
+          p1: {
+            name: 'Person 1',
+            age: 38,
+            salary: 210000,
+            growth: 3.5,
+            bonus: 18,
+            rsu: 25,
+            accounts: {
+              savings:   { start: 65000,  contrib: 10000, rate: 4.0 },
+              k401:      { start: 310000, contrib: 23500, rate: 7.0 },
+              brokerage: { start: 185000, contrib: 24000, rate: 7.2 },
+              c529:      { start: 28000,  contrib: 5000,  rate: 6.2, childAge: 5 }
+            }
+          },
+          p2: {
+            name: 'Person 2',
+            age: 35,
+            salary: 175000,
+            growth: 4.0,
+            bonus: 12,
+            rsu: 15,
+            accounts: {
+              savings:   { start: 45000,  contrib: 8000,  rate: 4.0 },
+              k401:      { start: 220000, contrib: 23500, rate: 7.0 },
+              brokerage: { start: 120000, contrib: 18000, rate: 7.2 },
+              c529:      { start: 20000,  contrib: 4000,  rate: 6.2, childAge: 8 }
+            }
+          }
+        };
+      }
+
+      // Safely merge any stored/older config object with defaults so missing fields never cause NaN
+      function mergeConfigWithDefaults(raw) {
+        const def = getDefaultConfig();
+        if (!raw || typeof raw !== 'object') return def;
+
+        function safeNum(val, fallback) {
+          if (val === '' || val === null || val === undefined) return fallback;
+          const n = Number(val);
+          return Number.isFinite(n) ? n : fallback;
+        }
+
+        function mergePerson(rawP, defP) {
+          const p = (rawP && typeof rawP === 'object') ? rawP : {};
+          const rawAccs = (p.accounts && typeof p.accounts === 'object') ? p.accounts : {};
+          const mergedAccs = {};
+
+          ACCOUNT_DEFS.forEach((acc) => {
+            const rA = (rawAccs[acc.key] && typeof rawAccs[acc.key] === 'object') ? rawAccs[acc.key] : {};
+            const dA = defP.accounts[acc.key];
+            mergedAccs[acc.key] = {
+              start: safeNum(rA.start, dA.start),
+              contrib: safeNum(rA.contrib, dA.contrib),
+              rate: safeNum(rA.rate, dA.rate)
+            };
+            if (acc.key === 'c529') {
+              mergedAccs[acc.key].childAge = safeNum(rA.childAge, dA.childAge);
+            }
+          });
+
+          return {
+            name: (typeof p.name === 'string' && p.name.trim()) ? p.name.trim() : defP.name,
+            age: safeNum(p.age, defP.age),
+            salary: safeNum(p.salary, defP.salary),
+            growth: safeNum(p.growth, defP.growth),
+            bonus: safeNum(p.bonus, defP.bonus),
+            rsu: safeNum(p.rsu, defP.rsu),
+            accounts: mergedAccs
+          };
+        }
+
+        return {
+          startYear: safeNum(raw.startYear, def.startYear),
+          autoInvestRsu: raw.autoInvestRsu !== undefined ? Boolean(raw.autoInvestRsu) : def.autoInvestRsu,
+          p1: mergePerson(raw.p1, def.p1),
+          p2: mergePerson(raw.p2, def.p2)
+        };
+      }
+
+      // Application State
+      let currentProjection = null;
+      let chartMode = 'person';   // 'person' | 'account'
+      let tableView = 'accounts'; // 'accounts' | 'all' | 'earnings' | 'education'
+      let activeScenarioName = '';
+      let autoSaveTimer = null;
+
+      // -----------------------------------------------------------------------
+      // 2. FORMATTING & UI UTILITIES
+      // -----------------------------------------------------------------------
+      const currencyFormatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      });
+
+      function fmtCurrency(val) {
+        if (!Number.isFinite(val)) return '$0';
+        return currencyFormatter.format(Math.round(val));
+      }
+
+      function fmtCompactCurrency(val) {
+        if (!Number.isFinite(val)) return '$0';
+        const abs = Math.abs(val);
+        const sign = val < 0 ? '-' : '';
+        if (abs >= 1e6) {
+          const m = abs / 1e6;
+          return `${sign}$${m >= 10 ? m.toFixed(1) : m.toFixed(2)}M`;
+        }
+        if (abs >= 1e3) {
+          return `${sign}$${Math.round(abs / 1e3)}k`;
+        }
+        return `${sign}$${Math.round(abs)}`;
+      }
+
+      function fmtTime(dateObj) {
+        return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        const region = document.getElementById('toast-region');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        region.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      function setStorageStatus(text, isSaved) {
+        const dot = document.getElementById('storage-dot');
+        const label = document.getElementById('storage-status-text');
+        if (label) label.textContent = text;
+        if (dot) dot.classList.toggle('saved', Boolean(isSaved));
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. LOCAL STORAGE PERSISTENCE (RESILIENT)
+      // -----------------------------------------------------------------------
+      function readStorage(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function getSavedScenarios() {
+        const data = readStorage(STORAGE_SCENARIOS_KEY, {});
+        return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+      }
+
+      function saveDraft(config, statusPrefix) {
+        const now = new Date();
+        const ok = writeStorage(STORAGE_DRAFT_KEY, {
+          savedAt: now.toISOString(),
+          activeScenarioName,
+          config
+        });
+        if (ok) {
+          const prefix = statusPrefix || 'Auto-saved';
+          setStorageStatus(`${prefix} · ${fmtTime(now)}`, true);
+        } else {
+          setStorageStatus('Browser storage unavailable', false);
+        }
+      }
+
+      function loadInitialConfig() {
+        // Also gracefully migrate older v2 drafts if v3 does not exist yet
+        const draft = readStorage(STORAGE_DRAFT_KEY, null) || readStorage('horizon_advisory_draft_v2', null);
+        if (draft && draft.config) {
+          activeScenarioName = typeof draft.activeScenarioName === 'string' ? draft.activeScenarioName : '';
+          const timeStr = draft.savedAt ? fmtTime(new Date(draft.savedAt)) : '';
+          setStorageStatus(timeStr ? `Restored · ${timeStr}` : 'Restored from browser', true);
+          return mergeConfigWithDefaults(draft.config);
+        }
+        setStorageStatus('Default sample loaded', false);
+        return getDefaultConfig();
+      }
+
+      function renderScenarioDropdown() {
+        const select = document.getElementById('scenario-select');
+        const deleteBtn = document.getElementById('btn-delete-scenario');
+        const scenarios = getSavedScenarios();
+        const names = Object.keys(scenarios).sort((a, b) => a.localeCompare(b));
+
+        select.innerHTML = '';
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = names.length > 0 ? `Saved Scenarios (${names.length})` : 'Saved Scenarios (0)';
+        select.appendChild(placeholder);
+
+        names.forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          if (name === activeScenarioName) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        deleteBtn.disabled = !activeScenarioName || !scenarios[activeScenarioName];
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. FORM RENDERING, READING & VALIDATION
+      // -----------------------------------------------------------------------
+      function buildAccountTables() {
+        ['p1', 'p2'].forEach((prefix) => {
+          const tbody = document.getElementById(`${prefix}-accounts-tbody`);
+          tbody.innerHTML = '';
+
+          ACCOUNT_DEFS.forEach((acc) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>
+                <div class="acc-name-cell">
+                  <span class="swatch" style="background-color: ${acc.color};"></span>
+                  <span>${acc.label}</span>
+                </div>
+              </td>
+              <td>
+                <input id="${prefix}-${acc.key}-start" type="number" min="0" step="1000" class="acc-input tabular" aria-label="${prefix} ${acc.label} Starting Balance" />
+              </td>
+              <td>
+                <input id="${prefix}-${acc.key}-contrib" type="number" min="0" step="500" class="acc-input tabular" aria-label="${prefix} ${acc.label} Annual Contribution" />
+              </td>
+              <td>
+                <input id="${prefix}-${acc.key}-rate" type="number" min="-50" max="50" step="0.1" class="acc-input acc-input-rate tabular" aria-label="${prefix} ${acc.label} Return Rate" />
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        });
+      }
+
+      function populateForm(config) {
+        document.getElementById('start-year').value = config.startYear;
+        document.getElementById('auto-invest-rsu').checked = Boolean(config.autoInvestRsu);
+
+        ['p1', 'p2'].forEach((prefix) => {
+          const p = config[prefix];
+          document.getElementById(`${prefix}-name`).value = p.name;
+          document.getElementById(`${prefix}-age`).value = p.age;
+          document.getElementById(`${prefix}-salary`).value = p.salary;
+          document.getElementById(`${prefix}-growth`).value = p.growth;
+          document.getElementById(`${prefix}-bonus`).value = p.bonus;
+          document.getElementById(`${prefix}-rsu`).value = p.rsu;
+
+          ACCOUNT_DEFS.forEach((acc) => {
+            document.getElementById(`${prefix}-${acc.key}-start`).value = p.accounts[acc.key].start;
+            document.getElementById(`${prefix}-${acc.key}-contrib`).value = p.accounts[acc.key].contrib;
+            document.getElementById(`${prefix}-${acc.key}-rate`).value = p.accounts[acc.key].rate;
+          });
+          document.getElementById(`${prefix}-c529-child-age`).value = p.accounts.c529.childAge;
+        });
+
+        syncHeadings();
+      }
+
+      function syncHeadings() {
+        const p1Name = document.getElementById('p1-name').value.trim() || 'Person 1';
+        const p2Name = document.getElementById('p2-name').value.trim() || 'Person 2';
+        document.getElementById('p1-accounts-heading').textContent = `${p1Name} — Accounts`;
+        document.getElementById('p2-accounts-heading').textContent = `${p2Name} — Accounts`;
+
+        const p1Age = Number(document.getElementById('p1-age').value);
+        const p2Age = Number(document.getElementById('p2-age').value);
+        document.getElementById('p1-retire-hint').textContent = Number.isFinite(p1Age)
+          ? `${Math.max(0, RETIREMENT_AGE - p1Age)} yrs to age 65`
+          : 'Retires at age 65';
+        document.getElementById('p2-retire-hint').textContent = Number.isFinite(p2Age)
+          ? `${Math.max(0, RETIREMENT_AGE - p2Age)} yrs to age 65`
+          : 'Retires at age 65';
+      }
+
+      function readRawConfigFromForm() {
+        function readPerson(prefix, fallbackName) {
+          const accounts = {};
+          ACCOUNT_DEFS.forEach((acc) => {
+            accounts[acc.key] = {
+              start: Number(document.getElementById(`${prefix}-${acc.key}-start`).value) || 0,
+              contrib: Number(document.getElementById(`${prefix}-${acc.key}-contrib`).value) || 0,
+              rate: Number(document.getElementById(`${prefix}-${acc.key}-rate`).value) || 0
+            };
+          });
+          accounts.c529.childAge = Number(document.getElementById(`${prefix}-c529-child-age`).value) || 0;
+
+          return {
+            name: document.getElementById(`${prefix}-name`).value.trim() || fallbackName,
+            age: Number(document.getElementById(`${prefix}-age`).value) || 35,
+            salary: Number(document.getElementById(`${prefix}-salary`).value) || 0,
+            growth: Number(document.getElementById(`${prefix}-growth`).value) || 0,
+            bonus: Number(document.getElementById(`${prefix}-bonus`).value) || 0,
+            rsu: Number(document.getElementById(`${prefix}-rsu`).value) || 0,
+            accounts
+          };
+        }
+
+        return {
+          startYear: Number(document.getElementById('start-year').value) || new Date().getFullYear(),
+          autoInvestRsu: document.getElementById('auto-invest-rsu').checked,
+          p1: readPerson('p1', 'Person 1'),
+          p2: readPerson('p2', 'Person 2')
+        };
+      }
+
+      function validateAndCollectConfig() {
+        const errors = [];
+
+        function parseNum(id) {
+          const raw = document.getElementById(id).value;
+          if (raw === '' || raw === null) return NaN;
+          return Number(raw);
+        }
+
+        const startYear = parseNum('start-year');
+        if (!Number.isInteger(startYear) || startYear < 2000 || startYear > 2100) {
+          errors.push('Base Calendar Year must be a whole year between 2000 and 2100.');
+        }
+
+        function validatePerson(prefix, fallbackName) {
+          const name = document.getElementById(`${prefix}-name`).value.trim() || fallbackName;
+          const age = parseNum(`${prefix}-age`);
+          const salary = parseNum(`${prefix}-salary`);
+          const growth = parseNum(`${prefix}-growth`);
+          const bonus = parseNum(`${prefix}-bonus`);
+          const rsu = parseNum(`${prefix}-rsu`);
+
+          if (!Number.isInteger(age) || age < 18 || age > 65) {
+            errors.push(`${name}: Current Age must be a whole number between 18 and 65.`);
+          }
+          if (!Number.isFinite(salary) || salary < 0) {
+            errors.push(`${name}: Base Cash Salary must be 0 or greater.`);
+          }
+          if (!Number.isFinite(growth) || growth < -20 || growth > 50) {
+            errors.push(`${name}: Annual Salary Growth must be between -20% and 50%.`);
+          }
+          if (!Number.isFinite(bonus) || bonus < 0 || bonus > 300) {
+            errors.push(`${name}: Cash Bonus % must be between 0% and 300%.`);
+          }
+          if (!Number.isFinite(rsu) || rsu < 0 || rsu > 300) {
+            errors.push(`${name}: Annual RSU Grant % must be between 0% and 300%.`);
+          }
+
+          const accounts = {};
+          ACCOUNT_DEFS.forEach((acc) => {
+            const start = parseNum(`${prefix}-${acc.key}-start`);
+            const contrib = parseNum(`${prefix}-${acc.key}-contrib`);
+            const rate = parseNum(`${prefix}-${acc.key}-rate`);
+
+            if (!Number.isFinite(start) || start < 0) {
+              errors.push(`${name} (${acc.label}): Starting Balance must be 0 or greater.`);
+            }
+            if (!Number.isFinite(contrib) || contrib < 0) {
+              errors.push(`${name} (${acc.label}): Annual Contribution must be 0 or greater.`);
+            }
+            if (!Number.isFinite(rate) || rate < -50 || rate > 50) {
+              errors.push(`${name} (${acc.label}): Return Rate must be between -50% and 50%.`);
+            }
+            accounts[acc.key] = { start, contrib, rate };
+          });
+
+          const childAge = parseNum(`${prefix}-c529-child-age`);
+          if (!Number.isInteger(childAge) || childAge < 0 || childAge > 40) {
+            errors.push(`${name} (529): Child Current Age must be a whole number between 0 and 40.`);
+          }
+          accounts.c529.childAge = childAge;
+
+          return { name, age, salary, growth, bonus, rsu, accounts };
+        }
+
+        const p1 = validatePerson('p1', 'Person 1');
+        const p2 = validatePerson('p2', 'Person 2');
+
+        const banner = document.getElementById('validation-banner');
+        const list = document.getElementById('validation-list');
+
+        if (errors.length > 0) {
+          list.innerHTML = errors.map((e) => `<li>${escapeHtml(e)}</li>`).join('');
+          banner.classList.add('visible');
+          banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return null;
+        }
+
+        banner.classList.remove('visible');
+        return {
+          startYear,
+          autoInvestRsu: document.getElementById('auto-invest-rsu').checked,
+          p1,
+          p2
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. FINANCIAL PROJECTION ENGINE
+      // -----------------------------------------------------------------------
+      function runProjection(config) {
+        const rows = [];
+
+        function createPersonState(pCfg) {
+          return {
+            cfg: pCfg,
+            age: pCfg.age,
+            childAge: pCfg.accounts.c529.childAge,
+            currentSalary: pCfg.salary,
+            vestSchedule: {}, // stepIdx -> vested RSU dollars from active 3-year grants
+            balances: {
+              savings: pCfg.accounts.savings.start,
+              k401: pCfg.accounts.k401.start,
+              brokerage: pCfg.accounts.brokerage.start,
+              c529: pCfg.accounts.c529.start
+            },
+            total529Drawdown: 0,
+            retireYear: pCfg.age >= RETIREMENT_AGE ? config.startYear : null
+          };
+        }
+
+        function sumBalances(b) {
+          return b.savings + b.k401 + b.brokerage + b.c529;
+        }
+
+        const s1 = createPersonState(config.p1);
+        const s2 = createPersonState(config.p2);
+
+        // Year 0: Starting Balance Sheet Snapshot
+        const p1StartNw = sumBalances(s1.balances);
+        const p2StartNw = sumBalances(s2.balances);
+
+        rows.push({
+          step: 0,
+          year: config.startYear,
+          isStart: true,
+          p1Age: s1.age,
+          p2Age: s2.age,
+          p1ChildAge: s1.childAge,
+          p2ChildAge: s2.childAge,
+          p1Status: s1.age <= RETIREMENT_AGE ? 'Working' : 'Retired',
+          p2Status: s2.age <= RETIREMENT_AGE ? 'Working' : 'Retired',
+          p1Milestone65: s1.age === RETIREMENT_AGE,
+          p2Milestone65: s2.age === RETIREMENT_AGE,
+          p1: {
+            baseSalary: 0,
+            bonus: 0,
+            rsuGrant: 0,
+            vestedRsu: 0,
+            totalComp: 0,
+            c529Drawdown: 0,
+            c529Stop: s1.childAge === C529_STOP_AGE,
+            c529DrawActive: false,
+            balances: { ...s1.balances },
+            netWorth: p1StartNw
+          },
+          p2: {
+            baseSalary: 0,
+            bonus: 0,
+            rsuGrant: 0,
+            vestedRsu: 0,
+            totalComp: 0,
+            c529Drawdown: 0,
+            c529Stop: s2.childAge === C529_STOP_AGE,
+            c529DrawActive: false,
+            balances: { ...s2.balances },
+            netWorth: p2StartNw
+          },
+          combinedNetWorth: p1StartNw + p2StartNw,
+          combinedComp: 0,
+          combined529Drawdown: 0
+        });
+
+        function advancePersonOneYear(state, stepIdx, autoInvestRsu) {
+          state.age += 1;
+          state.childAge += 1;
+
+          // Working while age <= 65; once age > 65, earnings & contributions = $0 (growth only)
+          const isWorking = state.age <= RETIREMENT_AGE;
+
+          let baseSalary = 0;
+          let bonus = 0;
+          let rsuGrant = 0;
+          let vestedRsu = 0;
+          let totalComp = 0;
+
+          if (isWorking) {
+            state.currentSalary = state.currentSalary * (1 + state.cfg.growth / 100);
+            baseSalary = state.currentSalary;
+            bonus = baseSalary * (state.cfg.bonus / 100);
+            rsuGrant = baseSalary * (state.cfg.rsu / 100);
+
+            // 3-year even vesting schedule: 1/3 in grant year, 1/3 in year+1, 1/3 in year+2
+            const tranche = rsuGrant / 3;
+            state.vestSchedule[stepIdx] = (state.vestSchedule[stepIdx] || 0) + tranche;
+            state.vestSchedule[stepIdx + 1] = (state.vestSchedule[stepIdx + 1] || 0) + tranche;
+            state.vestSchedule[stepIdx + 2] = (state.vestSchedule[stepIdx + 2] || 0) + tranche;
+
+            vestedRsu = state.vestSchedule[stepIdx] || 0;
+            totalComp = baseSalary + bonus + vestedRsu;
+          }
+
+          let c529Drawdown = 0;
+          const c529Stop = state.childAge === C529_STOP_AGE;
+          const c529DrawActive = state.childAge >= C529_DRAW_START && state.childAge <= C529_DRAW_END;
+
+          const nextBalances = {};
+          ACCOUNT_DEFS.forEach((acc) => {
+            const key = acc.key;
+            const prevBal = state.balances[key];
+            const r = state.cfg.accounts[key].rate / 100;
+
+            if (key === 'c529') {
+              // 529 Lifecycle Rules:
+              // - Child age < 17: compound at r, add contribution if parent <= 65
+              // - Child age == 17: contributions stop ($0), compound at r
+              // - Child ages 18–21: compound at r, then draw down min(grownBal, $120,000), floored at $0 (even if parent > 65)
+              // - Child age >= 22: no contributions, no drawdowns; residual balance continues compounding at r
+              const grownBal = prevBal * (1 + r);
+              if (state.childAge < C529_STOP_AGE) {
+                const contrib = isWorking ? state.cfg.accounts.c529.contrib : 0;
+                nextBalances.c529 = grownBal + contrib;
+              } else if (c529DrawActive) {
+                c529Drawdown = Math.min(Math.max(0, grownBal), C529_ANNUAL_DRAW);
+                nextBalances.c529 = Math.max(0, grownBal - c529Drawdown);
+                state.total529Drawdown += c529Drawdown;
+              } else {
+                nextBalances.c529 = grownBal;
+              }
+            } else {
+              let contrib = 0;
+              if (isWorking) {
+                contrib = state.cfg.accounts[key].contrib;
+                if (key === 'brokerage' && autoInvestRsu) {
+                  contrib += vestedRsu;
+                }
+              }
+              nextBalances[key] = prevBal * (1 + r) + contrib;
+            }
+          });
+
+          state.balances = nextBalances;
+          const netWorth = sumBalances(state.balances);
+
+          if (state.age === RETIREMENT_AGE && state.retireYear === null) {
+            state.retireYear = config.startYear + stepIdx;
+          }
+
+          return {
+            status: isWorking ? 'Working' : 'Retired',
+            milestone65: state.age === RETIREMENT_AGE,
+            data: {
+              baseSalary,
+              bonus,
+              rsuGrant,
+              vestedRsu,
+              totalComp,
+              c529Drawdown,
+              c529Stop,
+              c529DrawActive,
+              balances: { ...state.balances },
+              netWorth
+            }
+          };
+        }
+
+        // Advance annually until BOTH people reach age 65
+        let step = 0;
+        while ((s1.age < RETIREMENT_AGE || s2.age < RETIREMENT_AGE) && step < 100) {
+          step += 1;
+          const year = config.startYear + step;
+          const res1 = advancePersonOneYear(s1, step, config.autoInvestRsu);
+          const res2 = advancePersonOneYear(s2, step, config.autoInvestRsu);
+
+          rows.push({
+            step,
+            year,
+            isStart: false,
+            p1Age: s1.age,
+            p2Age: s2.age,
+            p1ChildAge: s1.childAge,
+            p2ChildAge: s2.childAge,
+            p1Status: res1.status,
+            p2Status: res2.status,
+            p1Milestone65: res1.milestone65,
+            p2Milestone65: res2.milestone65,
+            p1: res1.data,
+            p2: res2.data,
+            combinedNetWorth: res1.data.netWorth + res2.data.netWorth,
+            combinedComp: res1.data.totalComp + res2.data.totalComp,
+            combined529Drawdown: res1.data.c529Drawdown + res2.data.c529Drawdown
+          });
+        }
+
+        const finalRow = rows[rows.length - 1];
+        return {
+          config,
+          rows,
+          summary: {
+            totalYearsProjected: step,
+            finalYear: finalRow.year,
+            finalCombinedNetWorth: finalRow.combinedNetWorth,
+            p1FinalNetWorth: finalRow.p1.netWorth,
+            p2FinalNetWorth: finalRow.p2.netWorth,
+            p1RetireYear: s1.retireYear,
+            p2RetireYear: s2.retireYear,
+            p1Total529Drawdown: s1.total529Drawdown,
+            p2Total529Drawdown: s2.total529Drawdown,
+            total529Drawdowns: s1.total529Drawdown + s2.total529Drawdown
+          }
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. EXECUTIVE SUMMARY KPI RENDERING
+      // -----------------------------------------------------------------------
+      function renderKPIs() {
+        if (!currentProjection) return;
+        const { config, summary } = currentProjection;
+
+        document.getElementById('kpi-combined-nw').textContent = fmtCurrency(summary.finalCombinedNetWorth);
+        document.getElementById('kpi-combined-sub').textContent = `Projected in ${summary.finalYear}`;
+
+        document.getElementById('kpi-p1-label').textContent = `${config.p1.name} Final Net Worth`;
+        document.getElementById('kpi-p1-nw').textContent = fmtCurrency(summary.p1FinalNetWorth);
+        document.getElementById('kpi-p1-sub').textContent = summary.p1RetireYear
+          ? `Reaches age 65 in ${summary.p1RetireYear}`
+          : 'Age 65 milestone reached';
+
+        document.getElementById('kpi-p2-label').textContent = `${config.p2.name} Final Net Worth`;
+        document.getElementById('kpi-p2-nw').textContent = fmtCurrency(summary.p2FinalNetWorth);
+        document.getElementById('kpi-p2-sub').textContent = summary.p2RetireYear
+          ? `Reaches age 65 in ${summary.p2RetireYear}`
+          : 'Age 65 milestone reached';
+
+        document.getElementById('kpi-horizon').textContent = `${summary.totalYearsProjected} ${summary.totalYearsProjected === 1 ? 'yr' : 'yrs'}`;
+        document.getElementById('kpi-horizon-sub').textContent = `${config.startYear} — ${summary.finalYear}`;
+
+        document.getElementById('kpi-529-p1').textContent = `${config.p1.name}: ${fmtCurrency(summary.p1Total529Drawdown)}`;
+        document.getElementById('kpi-529-p2').textContent = `${config.p2.name}: ${fmtCurrency(summary.p2Total529Drawdown)}`;
+        document.getElementById('kpi-529-total').textContent = fmtCurrency(summary.total529Drawdowns);
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. PURE INLINE INTERACTIVE SVG CHART (ZERO EXTERNAL DEPENDENCIES)
+      // -----------------------------------------------------------------------
+      function renderSVGChart() {
+        if (!currentProjection) return;
+        const { config, rows } = currentProjection;
+        const svg = document.getElementById('trajectory-svg');
+        const legendEl = document.getElementById('chart-legend');
+        const titleEl = document.getElementById('chart-title');
+        const tooltipEl = document.getElementById('chart-tooltip');
+
+        tooltipEl.classList.remove('visible');
+
+        const W = 960;
+        const H = 360;
+        const pad = { top: 22, right: 26, bottom: 44, left: 78 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        // Compute clean max Y scale
+        const rawMax = Math.max(
+          100000,
+          ...rows.map((r) => r.combinedNetWorth)
+        );
+        const magnitude = Math.pow(10, Math.floor(Math.log10(rawMax)));
+        const niceMax = Math.ceil((rawMax * 1.08) / (magnitude / 2)) * (magnitude / 2);
+
+        const n = rows.length;
+        const xForIndex = (i) => (n <= 1 ? pad.left + plotW / 2 : pad.left + (i / (n - 1)) * plotW);
+        const yForValue = (v) => pad.top + plotH - (Math.max(0, v) / niceMax) * plotH;
+
+        let svgParts = [];
+
+        // Subtle horizontal gridlines + Y axis labels (5 ticks)
+        const yTicks = 5;
+        for (let t = 0; t <= yTicks; t++) {
+          const val = (niceMax / yTicks) * t;
+          const y = yForValue(val);
+          svgParts.push(`
+            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}"
+              stroke="${t === 0 ? '#CFCBC2' : '#E5E2DC'}" stroke-width="1" ${t > 0 ? 'stroke-dasharray="3 3"' : ''} />
+            <text x="${pad.left - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end"
+              fill="#6B6860" font-family="Inter, sans-serif" font-size="11">${fmtCompactCurrency(val)}</text>
+          `);
+        }
+
+        // X axis year labels (up to ~10 evenly spaced ticks)
+        const maxXTicks = Math.min(n, 10);
+        const xStep = n <= 1 ? 1 : Math.max(1, Math.ceil((n - 1) / (maxXTicks - 1)));
+        for (let i = 0; i < n; i += xStep) {
+          const x = xForIndex(i);
+          svgParts.push(`
+            <text x="${x.toFixed(1)}" y="${H - 14}" text-anchor="middle"
+              fill="#6B6860" font-family="Inter, sans-serif" font-size="11">${rows[i].year}</text>
+          `);
+        }
+        // Always ensure final year is labeled if not already close
+        if (n > 1 && (n - 1) % xStep !== 0) {
+          const lastX = xForIndex(n - 1);
+          svgParts.push(`
+            <text x="${lastX.toFixed(1)}" y="${H - 14}" text-anchor="middle"
+              fill="#161614" font-family="Inter, sans-serif" font-size="11" font-weight="500">${rows[n - 1].year}</text>
+          `);
+        }
+
+        // Build series geometry
+        if (chartMode === 'person') {
+          titleEl.textContent = 'Net Worth Trajectory by Principal';
+          const series = [
+            { name: 'Combined Household', color: '#2C3E35', width: 2.6, fill: 'rgba(44, 62, 53, 0.07)', getVal: (r) => r.combinedNetWorth },
+            { name: config.p1.name,       color: '#5B6D78', width: 2.0, fill: null, getVal: (r) => r.p1.netWorth },
+            { name: config.p2.name,       color: '#8C6D46', width: 2.0, fill: null, getVal: (r) => r.p2.netWorth }
+          ];
+
+          legendEl.innerHTML = series.map((s) => `
+            <span class="legend-item">
+              <span class="legend-swatch" style="background-color: ${s.color};"></span>
+              <span>${escapeHtml(s.name)}</span>
+            </span>
+          `).join('');
+
+          series.forEach((s) => {
+            const pts = rows.map((r, i) => `${xForIndex(i).toFixed(1)},${yForValue(s.getVal(r)).toFixed(1)}`);
+            if (s.fill && n > 1) {
+              const areaPath = `M ${xForIndex(0).toFixed(1)},${yForValue(0).toFixed(1)} L ${pts.join(' L ')} L ${xForIndex(n - 1).toFixed(1)},${yForValue(0).toFixed(1)} Z`;
+              svgParts.push(`<path d="${areaPath}" fill="${s.fill}" />`);
+            }
+            if (n > 1) {
+              svgParts.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linejoin="round" stroke-linecap="round" />`);
+            }
+            // Endpoint dot
+            const lastIdx = n - 1;
+            svgParts.push(`<circle cx="${xForIndex(lastIdx).toFixed(1)}" cy="${yForValue(s.getVal(rows[lastIdx])).toFixed(1)}" r="3.5" fill="${s.color}" stroke="#FFFFFF" stroke-width="1.5" />`);
+          });
+        } else {
+          titleEl.textContent = 'Combined Net Worth by Account Type';
+          // Stacked area order (bottom to top): Savings, 401(k), Brokerage, 529
+          const stackDefs = [
+            { key: 'savings',   label: 'Savings',   color: '#A89F91', fill: 'rgba(168, 159, 145, 0.34)' },
+            { key: 'k401',      label: '401(k)',    color: '#2C3E35', fill: 'rgba(44, 62, 53, 0.28)' },
+            { key: 'brokerage', label: 'Brokerage', color: '#5B6D78', fill: 'rgba(91, 109, 120, 0.28)' },
+            { key: 'c529',      label: '529',       color: '#8C6D46', fill: 'rgba(140, 109, 70, 0.32)' }
+          ];
+
+          legendEl.innerHTML = stackDefs.map((s) => `
+            <span class="legend-item">
+              <span class="legend-swatch area" style="background-color: ${s.color};"></span>
+              <span>${escapeHtml(s.label)}</span>
+            </span>
+          `).join('');
+
+          // Compute cumulative baselines
+          const cumulative = rows.map(() => 0);
+          stackDefs.forEach((s) => {
+            const lowerPts = [];
+            const upperPts = [];
+            rows.forEach((r, i) => {
+              const val = r.p1.balances[s.key] + r.p2.balances[s.key];
+              const y0 = yForValue(cumulative[i]);
+              cumulative[i] += val;
+              const y1 = yForValue(cumulative[i]);
+              const x = xForIndex(i);
+              lowerPts.push(`${x.toFixed(1)},${y0.toFixed(1)}`);
+              upperPts.push(`${x.toFixed(1)},${y1.toFixed(1)}`);
+            });
+
+            if (n > 1) {
+              const polyPath = `M ${upperPts.join(' L ')} L ${lowerPts.reverse().join(' L ')} Z`;
+              svgParts.push(`<path d="${polyPath}" fill="${s.fill}" />`);
+              svgParts.push(`<polyline points="${upperPts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="1.6" stroke-linejoin="round" />`);
+            }
+          });
+        }
+
+        // Dynamic Hover Crosshair + Highlight Dots Layer
+        svgParts.push(`
+          <g id="svg-hover-group" style="display: none; pointer-events: none;">
+            <line id="svg-crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#2C3E35" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
+            <circle id="svg-dot-0" r="4.5" fill="#2C3E35" stroke="#FFFFFF" stroke-width="2" />
+            <circle id="svg-dot-1" r="4" fill="#5B6D78" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle id="svg-dot-2" r="4" fill="#8C6D46" stroke="#FFFFFF" stroke-width="1.8" />
+          </g>
+          <rect id="svg-hit-area" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor: crosshair;" />
+        `);
+
+        svg.innerHTML = svgParts.join('');
+
+        // Interactive Hover / Touch Tooltip Handler
+        const hitArea = document.getElementById('svg-hit-area');
+        const hoverGroup = document.getElementById('svg-hover-group');
+        const crosshair = document.getElementById('svg-crosshair');
+        const dot0 = document.getElementById('svg-dot-0');
+        const dot1 = document.getElementById('svg-dot-1');
+        const dot2 = document.getElementById('svg-dot-2');
+        const stageEl = document.getElementById('chart-stage');
+
+        function handlePointer(clientX) {
+          const rect = svg.getBoundingClientRect();
+          if (!rect.width) return;
+          const relSvgX = ((clientX - rect.left) / rect.width) * W;
+          const clampedX = Math.max(pad.left, Math.min(pad.left + plotW, relSvgX));
+          const ratio = n <= 1 ? 0 : (clampedX - pad.left) / plotW;
+          const idx = Math.max(0, Math.min(n - 1, Math.round(ratio * (n - 1))));
+          const row = rows[idx];
+          const xPos = xForIndex(idx);
+
+          hoverGroup.style.display = 'block';
+          crosshair.setAttribute('x1', xPos.toFixed(1));
+          crosshair.setAttribute('x2', xPos.toFixed(1));
+
+          if (chartMode === 'person') {
+            dot0.style.display = 'block';
+            dot1.style.display = 'block';
+            dot2.style.display = 'block';
+            dot0.setAttribute('cx', xPos.toFixed(1));
+            dot0.setAttribute('cy', yForValue(row.combinedNetWorth).toFixed(1));
+            dot1.setAttribute('cx', xPos.toFixed(1));
+            dot1.setAttribute('cy', yForValue(row.p1.netWorth).toFixed(1));
+            dot2.setAttribute('cx', xPos.toFixed(1));
+            dot2.setAttribute('cy', yForValue(row.p2.netWorth).toFixed(1));
+
+            tooltipEl.innerHTML = `
+              <div class="tooltip-header">
+                <span class="tooltip-year">${row.year}</span>
+                <span class="tooltip-ages">Ages ${row.p1Age} &amp; ${row.p2Age}</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label"><span class="swatch" style="background:#2C3E35;"></span>Combined</span>
+                <span class="tooltip-val">${fmtCurrency(row.combinedNetWorth)}</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label"><span class="swatch" style="background:#5B6D78;"></span>${escapeHtml(config.p1.name)}</span>
+                <span class="tooltip-val">${fmtCurrency(row.p1.netWorth)}</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label"><span class="swatch" style="background:#8C6D46;"></span>${escapeHtml(config.p2.name)}</span>
+                <span class="tooltip-val">${fmtCurrency(row.p2.netWorth)}</span>
+              </div>
+            `;
+          } else {
+            dot0.style.display = 'block';
+            dot1.style.display = 'none';
+            dot2.style.display = 'none';
+            dot0.setAttribute('cx', xPos.toFixed(1));
+            dot0.setAttribute('cy', yForValue(row.combinedNetWorth).toFixed(1));
+
+            const sav = row.p1.balances.savings + row.p2.balances.savings;
+            const k401 = row.p1.balances.k401 + row.p2.balances.k401;
+            const brok = row.p1.balances.brokerage + row.p2.balances.brokerage;
+            const c529 = row.p1.balances.c529 + row.p2.balances.c529;
+
+            tooltipEl.innerHTML = `
+              <div class="tooltip-header">
+                <span class="tooltip-year">${row.year}</span>
+                <span class="tooltip-ages">Ages ${row.p1Age} &amp; ${row.p2Age}</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label"><span class="swatch" style="background:#2C3E35;"></span>401(k)</span>
+                <span class="tooltip-val">${fmtCurrency(k401)}</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label"><span class="swatch" style="background:#5B6D78;"></span>Brokerage</span>
+                <span class="tooltip-val">${fmtCurrency(brok)}</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label"><span class="swatch" style="background:#A89F91;"></span>Savings</span>
+                <span class="tooltip-val">${fmtCurrency(sav)}</span>
+              </div>
+              <div class="tooltip-row">
+                <span class="tooltip-label"><span class="swatch" style="background:#8C6D46;"></span>529</span>
+                <span class="tooltip-val">${fmtCurrency(c529)}</span>
+              </div>
+              <div class="tooltip-row tooltip-divider">
+                <span class="tooltip-label" style="color:#161614;">Combined Total</span>
+                <span class="tooltip-val">${fmtCurrency(row.combinedNetWorth)}</span>
+              </div>
+            `;
+          }
+
+          // Position tooltip cleanly inside stage bounds
+          const stageRect = stageEl.getBoundingClientRect();
+          const pixelX = (xPos / W) * rect.width;
+          const tipWidth = 235;
+          const placeLeft = pixelX + tipWidth + 24 > stageRect.width;
+          const leftPx = placeLeft ? Math.max(8, pixelX - tipWidth - 16) : Math.min(stageRect.width - tipWidth - 8, pixelX + 16);
+
+          tooltipEl.style.left = `${leftPx}px`;
+          tooltipEl.style.top = '10px';
+          tooltipEl.classList.add('visible');
+        }
+
+        function hideHover() {
+          hoverGroup.style.display = 'none';
+          tooltipEl.classList.remove('visible');
+        }
+
+        hitArea.addEventListener('mousemove', (e) => handlePointer(e.clientX));
+        hitArea.addEventListener('mouseleave', hideHover);
+        hitArea.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+        }, { passive: true });
+        hitArea.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+        }, { passive: true });
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. ANNUAL LEDGER TABLE RENDERING
+      // -----------------------------------------------------------------------
+      function renderTable() {
+        if (!currentProjection) return;
+        const { config, rows } = currentProjection;
+        const p1 = escapeHtml(config.p1.name);
+        const p2 = escapeHtml(config.p2.name);
+
+        const thead = document.getElementById('ledger-thead');
+        const tbody = document.getElementById('ledger-tbody');
+
+        const baseHeaders = [
+          { label: 'Calendar Yr', cls: 'col-left sticky-year' },
+          { label: 'Yr', cls: 'col-center' },
+          { label: `${p1} Age`, cls: 'col-center' },
+          { label: `${p2} Age`, cls: 'col-center' }
+        ];
+
+        const accountHeaders = [
+          { label: `${p1} Savings`, cls: '' },
+          { label: `${p1} 401(k)`, cls: '' },
+          { label: `${p1} Brokerage`, cls: '' },
+          { label: `${p1} 529`, cls: '' },
+          { label: `${p1} Net Worth`, cls: 'col-sage' },
+          { label: `${p2} Savings`, cls: '' },
+          { label: `${p2} 401(k)`, cls: '' },
+          { label: `${p2} Brokerage`, cls: '' },
+          { label: `${p2} 529`, cls: '' },
+          { label: `${p2} Net Worth`, cls: 'col-ink' },
+          { label: 'Combined Net Worth', cls: 'col-ink' }
+        ];
+
+        const earningsHeaders = [
+          { label: `${p1} Base`, cls: '' },
+          { label: `${p1} Bonus`, cls: '' },
+          { label: `${p1} RSU Grant`, cls: '' },
+          { label: `${p1} Vested RSU`, cls: '' },
+          { label: `${p1} Total Earnings`, cls: 'col-sage' },
+          { label: `${p2} Base`, cls: '' },
+          { label: `${p2} Bonus`, cls: '' },
+          { label: `${p2} RSU Grant`, cls: '' },
+          { label: `${p2} Vested RSU`, cls: '' },
+          { label: `${p2} Total Earnings`, cls: 'col-ink' },
+          { label: 'Combined Earnings', cls: 'col-ink' }
+        ];
+
+        const educationHeaders = [
+          { label: `${p1} Child Age`, cls: 'col-center' },
+          { label: `${p1} 529 Draw`, cls: '' },
+          { label: `${p1} 529 Bal`, cls: 'col-sage' },
+          { label: `${p2} Child Age`, cls: 'col-center' },
+          { label: `${p2} 529 Draw`, cls: '' },
+          { label: `${p2} 529 Bal`, cls: 'col-ink' },
+          { label: 'Combined 529 Draw', cls: '' },
+          { label: 'Combined 529 Bal', cls: 'col-ink' }
+        ];
+
+        let headers = [...baseHeaders];
+        if (tableView === 'accounts') {
+          headers = [...baseHeaders, ...accountHeaders];
+        } else if (tableView === 'earnings') {
+          headers = [...baseHeaders, ...earningsHeaders];
+        } else if (tableView === 'education') {
+          headers = [...baseHeaders, ...educationHeaders];
+        } else {
+          headers = [
+            ...baseHeaders,
+            { label: `${p1} Child Age`, cls: 'col-center' },
+            { label: `${p1} 529 Draw`, cls: '' },
+            { label: `${p2} Child Age`, cls: 'col-center' },
+            { label: `${p2} 529 Draw`, cls: '' },
+            ...accountHeaders,
+            ...earningsHeaders
+          ];
+        }
+
+        thead.innerHTML = `<tr>${headers.map((h) => `<th class="${h.cls}">${h.label}</th>`).join('')}</tr>`;
+
+        function formatPersonAge(age, milestone65, status) {
+          if (milestone65) return `${age}<span class="badge badge-sage">Age 65</span>`;
+          if (status === 'Retired') return `${age}<span class="badge badge-muted">Retired</span>`;
+          return String(age);
+        }
+
+        function formatChildAge(age, isStop, isDraw, isStart) {
+          if (!isStart && isDraw) return `${age}<span class="badge badge-bronze">529 Draw</span>`;
+          if (!isStart && isStop) return `${age}<span class="badge badge-muted">529 Stop</span>`;
+          return String(age);
+        }
+
+        const frag = document.createDocumentFragment();
+        rows.forEach((r) => {
+          const tr = document.createElement('tr');
+          if (r.isStart) {
+            tr.className = 'row-base';
+          } else if (r.p1Milestone65 || r.p2Milestone65) {
+            tr.className = 'row-milestone';
+          }
+
+          const fmtEarn = (v) => (r.isStart ? '—' : fmtCurrency(v));
+          const fmtDraw = (v) => (r.isStart || v === 0 ? '—' : `-${fmtCurrency(v)}`);
+          const yearTag = r.isStart ? '<span class="badge badge-muted">Base</span>' : '';
+
+          const cells = [
+            `<td class="col-left sticky-year" style="font-weight:500;">${r.year}${yearTag}</td>`,
+            `<td class="col-center" style="color:var(--ink-muted);">${r.step}</td>`,
+            `<td class="col-center">${formatPersonAge(r.p1Age, r.p1Milestone65, r.p1Status)}</td>`,
+            `<td class="col-center">${formatPersonAge(r.p2Age, r.p2Milestone65, r.p2Status)}</td>`
+          ];
+
+          const accCells = [
+            `<td>${fmtCurrency(r.p1.balances.savings)}</td>`,
+            `<td>${fmtCurrency(r.p1.balances.k401)}</td>`,
+            `<td>${fmtCurrency(r.p1.balances.brokerage)}</td>`,
+            `<td>${fmtCurrency(r.p1.balances.c529)}</td>`,
+            `<td class="col-sage">${fmtCurrency(r.p1.netWorth)}</td>`,
+            `<td>${fmtCurrency(r.p2.balances.savings)}</td>`,
+            `<td>${fmtCurrency(r.p2.balances.k401)}</td>`,
+            `<td>${fmtCurrency(r.p2.balances.brokerage)}</td>`,
+            `<td>${fmtCurrency(r.p2.balances.c529)}</td>`,
+            `<td class="col-ink">${fmtCurrency(r.p2.netWorth)}</td>`,
+            `<td class="col-combined">${fmtCurrency(r.combinedNetWorth)}</td>`
+          ];
+
+          const earnCells = [
+            `<td>${fmtEarn(r.p1.baseSalary)}</td>`,
+            `<td>${fmtEarn(r.p1.bonus)}</td>`,
+            `<td>${fmtEarn(r.p1.rsuGrant)}</td>`,
+            `<td>${fmtEarn(r.p1.vestedRsu)}</td>`,
+            `<td class="col-sage">${fmtEarn(r.p1.totalComp)}</td>`,
+            `<td>${fmtEarn(r.p2.baseSalary)}</td>`,
+            `<td>${fmtEarn(r.p2.bonus)}</td>`,
+            `<td>${fmtEarn(r.p2.rsuGrant)}</td>`,
+            `<td>${fmtEarn(r.p2.vestedRsu)}</td>`,
+            `<td class="col-ink">${fmtEarn(r.p2.totalComp)}</td>`,
+            `<td class="col-combined">${fmtEarn(r.combinedComp)}</td>`
+          ];
+
+          const p1ChildHtml = formatChildAge(r.p1ChildAge, r.p1.c529Stop, r.p1.c529DrawActive, r.isStart);
+          const p2ChildHtml = formatChildAge(r.p2ChildAge, r.p2.c529Stop, r.p2.c529DrawActive, r.isStart);
+
+          if (tableView === 'accounts') {
+            cells.push(...accCells);
+          } else if (tableView === 'earnings') {
+            cells.push(...earnCells);
+          } else if (tableView === 'education') {
+            cells.push(
+              `<td class="col-center">${p1ChildHtml}</td>`,
+              `<td class="${r.p1.c529Drawdown > 0 ? 'col-bronze' : ''}">${fmtDraw(r.p1.c529Drawdown)}</td>`,
+              `<td class="col-sage">${fmtCurrency(r.p1.balances.c529)}</td>`,
+              `<td class="col-center">${p2ChildHtml}</td>`,
+              `<td class="${r.p2.c529Drawdown > 0 ? 'col-bronze' : ''}">${fmtDraw(r.p2.c529Drawdown)}</td>`,
+              `<td class="col-ink">${fmtCurrency(r.p2.balances.c529)}</td>`,
+              `<td class="${r.combined529Drawdown > 0 ? 'col-bronze' : ''}">${fmtDraw(r.combined529Drawdown)}</td>`,
+              `<td class="col-combined">${fmtCurrency(r.p1.balances.c529 + r.p2.balances.c529)}</td>`
+            );
+          } else {
+            cells.push(
+              `<td class="col-center">${p1ChildHtml}</td>`,
+              `<td class="${r.p1.c529Drawdown > 0 ? 'col-bronze' : ''}">${fmtDraw(r.p1.c529Drawdown)}</td>`,
+              `<td class="col-center">${p2ChildHtml}</td>`,
+              `<td class="${r.p2.c529Drawdown > 0 ? 'col-bronze' : ''}">${fmtDraw(r.p2.c529Drawdown)}</td>`,
+              ...accCells,
+              ...earnCells
+            );
+          }
+
+          tr.innerHTML = cells.join('');
+          frag.appendChild(tr);
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. DATA EXPORTS (CSV & JSON)
+      // -----------------------------------------------------------------------
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function csvCell(val) {
+        const s = String(val);
+        return (s.includes(',') || s.includes('"') || s.includes('\n'))
+          ? `"${s.replace(/"/g, '""')}"`
+          : s;
+      }
+
+      function exportCSV() {
+        if (!currentProjection) return;
+        const { config, rows } = currentProjection;
+        const p1 = config.p1.name;
+        const p2 = config.p2.name;
+
+        const headers = [
+          'Year Step', 'Calendar Year',
+          `${p1} Age`, `${p1} Status`, `${p1} Child Age`,
+          `${p2} Age`, `${p2} Status`, `${p2} Child Age`,
+          `${p1} Base Salary`, `${p1} Cash Bonus`, `${p1} RSU Grant`, `${p1} Vested RSUs`, `${p1} Total Earnings`,
+          `${p1} Savings`, `${p1} 401(k)`, `${p1} Brokerage`, `${p1} 529 Drawdown`, `${p1} 529 Balance`, `${p1} Net Worth`,
+          `${p2} Base Salary`, `${p2} Cash Bonus`, `${p2} RSU Grant`, `${p2} Vested RSUs`, `${p2} Total Earnings`,
+          `${p2} Savings`, `${p2} 401(k)`, `${p2} Brokerage`, `${p2} 529 Drawdown`, `${p2} 529 Balance`, `${p2} Net Worth`,
+          'Combined 529 Drawdown', 'Combined Earnings', 'Combined Net Worth'
+        ];
+
+        const lines = [headers.map(csvCell).join(',')];
+        rows.forEach((r) => {
+          const line = [
+            r.step, r.year,
+            r.p1Age, r.p1Status, r.p1ChildAge,
+            r.p2Age, r.p2Status, r.p2ChildAge,
+            Math.round(r.p1.baseSalary), Math.round(r.p1.bonus), Math.round(r.p1.rsuGrant), Math.round(r.p1.vestedRsu), Math.round(r.p1.totalComp),
+            Math.round(r.p1.balances.savings), Math.round(r.p1.balances.k401), Math.round(r.p1.balances.brokerage), Math.round(r.p1.c529Drawdown), Math.round(r.p1.balances.c529), Math.round(r.p1.netWorth),
+            Math.round(r.p2.baseSalary), Math.round(r.p2.bonus), Math.round(r.p2.rsuGrant), Math.round(r.p2.vestedRsu), Math.round(r.p2.totalComp),
+            Math.round(r.p2.balances.savings), Math.round(r.p2.balances.k401), Math.round(r.p2.balances.brokerage), Math.round(r.p2.c529Drawdown), Math.round(r.p2.balances.c529), Math.round(r.p2.netWorth),
+            Math.round(r.combined529Drawdown), Math.round(r.combinedComp), Math.round(r.combinedNetWorth)
+          ];
+          lines.push(line.map(csvCell).join(','));
+        });
+
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadFile(lines.join('\n'), `horizon_projection_${stamp}.csv`, 'text/csv;charset=utf-8;');
+        showToast('Exported annual ledger to CSV.');
+      }
+
+      function exportJSON() {
+        if (!currentProjection) return;
+        const stamp = new Date().toISOString().slice(0, 10);
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          scenario: activeScenarioName || 'Active Draft',
+          ...currentProjection
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `horizon_projection_${stamp}.json`, 'application/json;charset=utf-8;');
+        showToast('Exported full projection dataset to JSON.');
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. ORCHESTRATION & EVENT WIRING
+      // -----------------------------------------------------------------------
+      function executeProjection(shouldScroll) {
+        const config = validateAndCollectConfig();
+        if (!config) return;
+        currentProjection = runProjection(config);
+        renderKPIs();
+        renderSVGChart();
+        renderTable();
+        if (shouldScroll) {
+          document.getElementById('section-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function scheduleAutoSave() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          syncHeadings();
+          saveDraft(readRawConfigFromForm(), 'Auto-saved');
+        }, 350);
+      }
+
+      // Modal Helpers
+      const modalEl = document.getElementById('scenario-modal');
+      const modalInput = document.getElementById('scenario-name-input');
+
+      function openSaveModal() {
+        modalInput.value = activeScenarioName || '';
+        modalEl.classList.add('open');
+        setTimeout(() => modalInput.focus(), 40);
+      }
+
+      function closeSaveModal() {
+        modalEl.classList.remove('open');
+      }
+
+      function confirmSaveScenario() {
+        const name = modalInput.value.trim();
+        if (!name) {
+          modalInput.focus();
+          showToast('Please enter a name for this scenario.');
+          return;
+        }
+        const config = readRawConfigFromForm();
+        const scenarios = getSavedScenarios();
+        scenarios[name] = { savedAt: new Date().toISOString(), config };
+        writeStorage(STORAGE_SCENARIOS_KEY, scenarios);
+        activeScenarioName = name;
+        saveDraft(config, `Saved "${name}"`);
+        renderScenarioDropdown();
+        closeSaveModal();
+        showToast(`Saved scenario "${name}".`);
+      }
+
+      // Wire Inputs Auto-Save
+      document.querySelector('main').addEventListener('input', (e) => {
+        if (e.target.matches('input')) scheduleAutoSave();
+      });
+      document.querySelector('main').addEventListener('change', (e) => {
+        if (e.target.matches('input[type="checkbox"]')) {
+          saveDraft(readRawConfigFromForm(), 'Auto-saved');
+        }
+      });
+
+      // Primary Calculate Button
+      document.getElementById('btn-calculate').addEventListener('click', () => {
+        saveDraft(readRawConfigFromForm(), 'Saved');
+        executeProjection(true);
+      });
+
+      // Top Bar Persistence Controls
+      document.getElementById('btn-save-inputs').addEventListener('click', () => {
+        const config = readRawConfigFromForm();
+        saveDraft(config, 'Saved');
+        if (activeScenarioName) {
+          const scenarios = getSavedScenarios();
+          if (scenarios[activeScenarioName]) {
+            scenarios[activeScenarioName] = { savedAt: new Date().toISOString(), config };
+            writeStorage(STORAGE_SCENARIOS_KEY, scenarios);
+            showToast(`Updated scenario "${activeScenarioName}".`);
+            return;
+          }
+        }
+        showToast('Inputs saved to browser storage.');
+      });
+
+      document.getElementById('btn-save-as').addEventListener('click', openSaveModal);
+      document.getElementById('btn-modal-cancel').addEventListener('click', closeSaveModal);
+      document.getElementById('btn-modal-confirm').addEventListener('click', confirmSaveScenario);
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) closeSaveModal();
+      });
+      modalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') confirmSaveScenario();
+        if (e.key === 'Escape') closeSaveModal();
+      });
+
+      document.getElementById('scenario-select').addEventListener('change', (e) => {
+        const selected = e.target.value;
+        const scenarios = getSavedScenarios();
+        if (selected && scenarios[selected] && scenarios[selected].config) {
+          const merged = mergeConfigWithDefaults(scenarios[selected].config);
+          activeScenarioName = selected;
+          populateForm(merged);
+          saveDraft(merged, `Loaded "${selected}"`);
+          renderScenarioDropdown();
+          executeProjection(false);
+          showToast(`Recalled scenario "${selected}".`);
+        } else {
+          activeScenarioName = '';
+          renderScenarioDropdown();
+        }
+      });
+
+      document.getElementById('btn-delete-scenario').addEventListener('click', () => {
+        if (!activeScenarioName) return;
+        const scenarios = getSavedScenarios();
+        if (!scenarios[activeScenarioName]) return;
+        const deletedName = activeScenarioName;
+        delete scenarios[deletedName];
+        writeStorage(STORAGE_SCENARIOS_KEY, scenarios);
+        activeScenarioName = '';
+        saveDraft(readRawConfigFromForm(), 'Draft saved');
+        renderScenarioDropdown();
+        showToast(`Deleted scenario "${deletedName}".`);
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+        const defaults = getDefaultConfig();
+        activeScenarioName = '';
+        populateForm(defaults);
+        saveDraft(defaults, 'Reset to defaults');
+        renderScenarioDropdown();
+        executeProjection(false);
+        showToast('Restored default household assumptions.');
+      });
+
+      // Chart Mode Tabs
+      document.querySelectorAll('[data-chart-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          chartMode = btn.getAttribute('data-chart-mode');
+          document.querySelectorAll('[data-chart-mode]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          renderSVGChart();
+        });
+      });
+
+      // Ledger Filter Tabs
+      document.querySelectorAll('[data-table-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tableView = btn.getAttribute('data-table-view');
+          document.querySelectorAll('[data-table-view]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          renderTable();
+        });
+      });
+
+      // Export Buttons
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+
+      // -----------------------------------------------------------------------
+      // 11. INITIALIZE IMMEDIATELY ON LOAD
+      // -----------------------------------------------------------------------
+      buildAccountTables();
+      const initialConfig = loadInitialConfig();
+      populateForm(initialConfig);
+      renderScenarioDropdown();
+      executeProjection(false);
+    });
+  </script>
+</body>
+</html>
