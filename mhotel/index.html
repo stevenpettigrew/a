@@ -1,62 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="./favicon.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M Hotel — Grand Concierge Desk</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#090d16">
+  <title>M Hotel — Concierge &amp; Restaurant</title>
+  <!-- Inline SVG Favicon (100% Offline) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23090d16' stroke='%23d4af37' stroke-width='3'/%3E%3Ctext x='32' y='44' text-anchor='middle' fill='%23f5e6b3' font-family='Georgia,serif' font-size='32' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
   <style>
     /* ==========================================================================
        M HOTEL — FIVE-STAR LUXURY OFFLINE STYLESHEET
-       100% self-contained. Zero external fonts, images, or scripts.
-       Optimized for Amazon Fire Kids Tablet touchscreens.
+       Zero external fonts, images, or scripts. Optimized for Fire Tablets.
        ========================================================================== */
     :root {
-      /* Deep Midnight Obsidian & Velvet Navy */
-      --obsidian: #0C111B;
-      --velvet-navy: #131A29;
-      --slate-navy: #1A2336;
-      --card-elevated: #1E2940;
-
-      /* Warm Brushed Champagne Gold */
-      --gold: #D4AF37;
-      --gold-bright: #E6C975;
-      --gold-deep: #9E7B23;
-      --gold-hairline: rgba(212, 175, 55, 0.28);
-      --gold-glow: rgba(212, 175, 55, 0.18);
-
-      /* Typography Colors */
-      --ivory: #F8F5EE;
-      --warm-slate: #A8A295;
-      --muted-ink: #7E796F;
-
-      /* Refined Status Colors */
-      --emerald: #34D399;
-      --emerald-deep: #2E8B57;
-      --emerald-bg: rgba(46, 139, 87, 0.16);
-      --emerald-border: rgba(52, 211, 153, 0.42);
-
-      --ruby: #C2415E;
-      --ruby-bright: #E86A84;
-      --ruby-bg: rgba(159, 32, 66, 0.22);
-      --ruby-border: rgba(232, 106, 132, 0.45);
-
-      /* Luxury Cream Folio */
-      --cream-paper: #FAF6EC;
-      --cream-border: #D9C89E;
-      --ink-dark: #1B1916;
-      --ink-soft: #5C5549;
-
-      /* Font Stacks (Offline Native Serif + Clean Sans) */
-      --font-serif: 'Didot', 'Bodoni MT', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-
-      /* Radii & Depth */
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.42);
-      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72);
+      --bg-deep: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #161f32;
+      --bg-card-hover: #1c2840;
+      --gold-light: #f5e6b3;
+      --gold: #d4af37;
+      --gold-mid: #c59b27;
+      --gold-dark: #8c6b15;
+      --cream: #faf6eb;
+      --cream-border: #dfd3b0;
+      --ink: #1e2430;
+      --text-main: #f4f1e8;
+      --text-muted: #9aa5b8;
+      --emerald: #2e9e6f;
+      --emerald-bg: rgba(46, 158, 111, 0.16);
+      --ruby: #d9534f;
+      --ruby-bg: rgba(217, 83, 79, 0.16);
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -67,748 +44,153 @@
     html, body {
       margin: 0;
       padding: 0;
+      background: radial-gradient(circle at top, #172136 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
-      font-family: var(--font-sans);
-      color: var(--ivory);
-      background-color: var(--obsidian);
-      background-image:
-        radial-gradient(circle at 18% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 85% 15%, rgba(43, 62, 102, 0.22) 0%, transparent 50%),
-        linear-gradient(180deg, #0C111B 0%, #101624 100%);
-      touch-action: manipulation;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      letter-spacing: 0.06em;
     }
 
     /* ==========================================================================
-       HEADER — GRAND CONCIERGE BAR
+       STICKY HEADER & MODE SWITCHER
        ========================================================================== */
-    .header {
+    .topbar {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.98), rgba(11, 15, 25, 0.96));
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 14px 20px;
       position: sticky;
       top: 0;
-      z-index: 60;
-      background: linear-gradient(180deg, rgba(12, 17, 27, 0.97) 0%, rgba(19, 26, 41, 0.96) 100%);
-      border-bottom: 1px solid var(--gold-hairline);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
-      padding: 14px 20px;
+      z-index: 50;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
     }
 
-    .header::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -2px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
-      opacity: 0.65;
-    }
-
-    .header-inner {
-      max-width: 1240px;
+    .topbar-inner {
+      max-width: 1200px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .brand-crest {
-      width: 58px;
-      height: 58px;
-      flex-shrink: 0;
-      filter: drop-shadow(0 4px 12px rgba(212, 175, 55, 0.3));
-    }
-
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand-name {
+    .brand-text h1 {
       margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      color: var(--ivory);
-      line-height: 1.05;
-      background: linear-gradient(180deg, #FFFDF7 0%, #E6C975 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-sub {
-      margin-top: 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.24em;
+      font-size: 1.55rem;
+      color: var(--gold-light);
       text-transform: uppercase;
+      letter-spacing: 0.18em;
+      line-height: 1.1;
+    }
+
+    .brand-text .subtitle {
+      font-size: 0.72rem;
       color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      margin-top: 3px;
     }
 
-    .header-metrics {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .metric-pill {
+    .mode-switcher {
       display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 15px;
-      min-height: 48px;
-      border-radius: var(--radius-md);
-      background: rgba(26, 35, 54, 0.85);
-      border: 1px solid var(--gold-hairline);
-      font-size: 0.9rem;
-      color: var(--warm-slate);
-      font-weight: 600;
-    }
-
-    .metric-pill strong {
-      color: var(--ivory);
-      font-weight: 700;
-    }
-
-    .metric-pill.gold-metric strong {
-      color: var(--gold-bright);
-      font-family: var(--font-serif);
-      font-size: 1.05rem;
-      letter-spacing: 0.03em;
-    }
-
-    .header-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 48px;
-      padding: 10px 16px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(180deg, rgba(26, 35, 54, 0.95) 0%, rgba(19, 26, 41, 0.95) 100%);
-      border: 1px solid var(--gold-hairline);
-      color: var(--ivory);
-      font-family: var(--font-sans);
-      font-size: 0.88rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
-    }
-
-    .header-btn:hover {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 16px var(--gold-glow);
-    }
-
-    .header-btn:active {
-      transform: scale(0.96);
-    }
-
-    .header-btn.muted {
-      color: var(--warm-slate);
-      border-color: rgba(168, 162, 149, 0.25);
-    }
-
-    /* ==========================================================================
-       MAIN CONTAINER & FILTER BAR
-       ========================================================================== */
-    .main-container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 22px 18px 48px;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 22px;
-      padding: 14px 18px;
-      background: linear-gradient(135deg, rgba(19, 26, 41, 0.92) 0%, rgba(26, 35, 54, 0.85) 100%);
-      border: 1px solid var(--gold-hairline);
-      border-radius: var(--radius-lg);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    }
-
-    .toolbar-intro {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .toolbar-title {
-      font-family: var(--font-serif);
-      font-size: 1.15rem;
-      letter-spacing: 0.08em;
-      color: var(--gold-bright);
-      margin: 0;
-    }
-
-    .toolbar-sub {
-      font-size: 0.88rem;
-      color: var(--warm-slate);
-      margin: 0;
-    }
-
-    .filter-tabs {
-      display: inline-flex;
-      background: var(--obsidian);
+      background: #0a0f1c;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
       padding: 4px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--gold-hairline);
       gap: 4px;
     }
 
-    .filter-tab {
-      min-height: 48px;
-      padding: 0 18px;
-      border: 1px solid transparent;
-      border-radius: 9px;
+    .mode-btn {
       background: transparent;
-      color: var(--warm-slate);
-      font-family: var(--font-sans);
-      font-size: 0.92rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
+      min-height: 46px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
+      transition: all 0.2s ease;
+      user-select: none;
     }
 
-    .filter-tab:hover {
-      color: var(--ivory);
+    .mode-btn.active {
+      background: linear-gradient(135deg, #e7c96b 0%, #c89d28 55%, #a87f16 100%);
+      color: #151208;
+      box-shadow: 0 3px 12px rgba(212, 175, 55, 0.35);
     }
 
-    .filter-tab.active {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24) 0%, rgba(158, 123, 35, 0.18) 100%);
-      border-color: rgba(212, 175, 55, 0.55);
-      color: var(--gold-bright);
-      box-shadow: 0 2px 12px rgba(212, 175, 55, 0.18);
-    }
-
-    .filter-count {
-      font-size: 0.8rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      color: inherit;
-    }
-
-    /* ==========================================================================
-       ROOMS GRID & LUXURY CARDS
-       ========================================================================== */
-    .rooms-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
-    }
-
-    @media (max-width: 600px) {
-      .rooms-grid {
-        grid-template-columns: 1fr;
-      }
-      .brand-name {
-        font-size: 1.35rem;
-      }
-      .filter-tabs {
-        width: 100%;
-      }
-      .filter-tab {
-        flex: 1;
-        justify-content: center;
-        padding: 0 10px;
-        font-size: 0.85rem;
-      }
-    }
-
-    .empty-filter-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 44px 20px;
-      background: rgba(19, 26, 41, 0.75);
-      border: 1px dashed var(--gold-hairline);
-      border-radius: var(--radius-lg);
-      color: var(--warm-slate);
-      font-size: 1.05rem;
-    }
-
-    .room-card {
-      position: relative;
-      width: 100%;
-      text-align: left;
-      font-family: inherit;
-      color: var(--ivory);
-      background: linear-gradient(155deg, #1A2336 0%, #131A29 65%, #0F1522 100%);
-      border: 1px solid var(--gold-hairline);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      min-height: 205px;
+    .stats-bar {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      overflow: hidden;
-    }
-
-    /* Subtle velvet sheen highlight */
-    .room-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top right, rgba(230, 201, 117, 0.08), transparent 55%);
-      pointer-events: none;
-    }
-
-    .room-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(230, 201, 117, 0.65);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 20px rgba(212, 175, 55, 0.16);
-    }
-
-    .room-card:active {
-      transform: scale(0.98);
-    }
-
-    .room-card.occupied {
-      border-color: rgba(212, 175, 55, 0.48);
-      background: linear-gradient(155deg, #211F30 0%, #161A29 65%, #111522 100%);
-    }
-
-    /* Extra-opulent gilded shimmer border for Room 401 Royal Penthouse Suite */
-    @keyframes gildedShimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .room-card.penthouse {
-      border: 2px solid transparent;
-      background-image:
-        linear-gradient(155deg, #241F1A 0%, #191A28 55%, #111420 100%),
-        linear-gradient(120deg, #9E7B23, #F5E199, #D4AF37, #FFF3C4, #9E7B23);
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      background-size: 100% 100%, 260% 260%;
-      animation: gildedShimmer 6s ease infinite;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 26px rgba(212, 175, 55, 0.24);
-    }
-
-    .room-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .room-num-block {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .room-label-tiny {
-      font-size: 0.68rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .room-number {
-      font-family: var(--font-serif);
-      font-size: 1.95rem;
-      font-weight: 700;
-      line-height: 1.05;
-      color: var(--ivory);
-      letter-spacing: 0.04em;
-    }
-
-    .status-pill {
-      display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
-
-    .status-pill.available {
-      background: var(--emerald-bg);
-      border: 1px solid var(--emerald-border);
-      color: var(--emerald);
-    }
-
-    .status-pill.available .status-dot {
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-    }
-
-    .status-pill.occupied {
-      background: var(--ruby-bg);
-      border: 1px solid var(--ruby-border);
-      color: #F7A3B5;
-    }
-
-    .status-pill.occupied .status-dot {
-      background: var(--ruby-bright);
-      box-shadow: 0 0 8px var(--ruby-bright);
-    }
-
-    .room-category-row {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .category-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      align-self: flex-start;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.28);
-      color: var(--gold-bright);
-    }
-
-    .room-card.penthouse .category-badge {
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.3), rgba(230, 201, 117, 0.2));
-      border-color: rgba(230, 201, 117, 0.65);
-      color: #FFF3C4;
-    }
-
-    .room-rate {
-      font-size: 0.92rem;
-      color: var(--warm-slate);
-    }
-
-    .room-rate strong {
-      font-family: var(--font-serif);
-      font-size: 1.2rem;
-      color: var(--ivory);
-      letter-spacing: 0.02em;
-    }
-
-    .room-divider {
-      height: 1px;
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.3), transparent);
-      margin: 2px 0;
-    }
-
-    .room-card-footer {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .available-cta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--emerald);
-      letter-spacing: 0.03em;
-    }
-
-    .occupied-guest-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       gap: 8px;
     }
 
-    .occupied-guest-name {
-      font-family: var(--font-serif);
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--ivory);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .occupied-balance {
-      font-family: var(--font-serif);
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--gold-bright);
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.32);
-      padding: 3px 9px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .occupied-dates {
-      font-size: 0.8rem;
-      color: var(--warm-slate);
-      letter-spacing: 0.02em;
-    }
-
-    /* ==========================================================================
-       MODALS — CUSTOM IN-APP DIALOGS
-       ========================================================================== */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: rgba(6, 9, 15, 0.8);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 610px;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      background: linear-gradient(180deg, #161E30 0%, #111726 100%);
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      border-radius: 22px;
-      box-shadow: var(--shadow-modal), 0 0 36px rgba(212, 175, 55, 0.12);
-      overflow: hidden;
-      animation: modalFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes modalFadeIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .modal-header {
-      padding: 18px 22px;
-      background: linear-gradient(135deg, #0E1422 0%, #1B253A 100%);
-      border-bottom: 1px solid var(--gold-hairline);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .modal-header.penthouse-header {
-      background: linear-gradient(135deg, #271F12 0%, #3A2C14 55%, #1F1911 100%);
-      border-bottom-color: rgba(230, 201, 117, 0.55);
-    }
-
-    .modal-title {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      letter-spacing: 0.06em;
-      color: var(--gold-bright);
-    }
-
-    .modal-subtitle {
-      margin-top: 3px;
-      font-size: 0.86rem;
-      color: var(--warm-slate);
-      letter-spacing: 0.04em;
-    }
-
-    .close-btn {
-      width: 48px;
-      height: 48px;
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.28);
       border-radius: 12px;
-      border: 1px solid var(--gold-hairline);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--ivory);
-      font-size: 1.25rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .close-btn:hover {
-      background: rgba(212, 175, 55, 0.16);
-      border-color: var(--gold);
-    }
-
-    .modal-body {
-      padding: 22px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    /* ==========================================================================
-       FORMS & INPUTS (LARGE 52PX+ TOUCH TARGETS)
-       ========================================================================== */
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-label {
-      display: block;
-      margin-bottom: 7px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gold-bright);
-    }
-
-    .form-input {
-      width: 100%;
-      min-height: 54px;
-      padding: 13px 16px;
-      font-size: 1.08rem;
-      font-family: var(--font-sans);
-      color: var(--ivory);
-      background: var(--obsidian);
-      border: 1px solid rgba(212, 175, 55, 0.34);
-      border-radius: var(--radius-md);
-      outline: none;
-      color-scheme: dark;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .form-input::placeholder {
-      color: var(--muted-ink);
-    }
-
-    .form-input:focus {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
-    }
-
-    .date-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 480px) {
-      .date-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .inline-alert {
-      display: none;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      border-radius: var(--radius-sm);
-      background: rgba(194, 65, 94, 0.18);
-      border: 1px solid rgba(232, 106, 132, 0.5);
-      color: #FFD1DC;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .inline-alert.show {
-      display: block;
-    }
-
-    .estimate-panel {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 16px 18px;
-      margin: 18px 0;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(19, 26, 41, 0.9) 100%);
-      border: 1px solid rgba(212, 175, 55, 0.4);
-    }
-
-    .estimate-meta {
+      padding: 7px 13px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      min-width: 118px;
     }
 
-    .estimate-kicker {
-      font-size: 0.74rem;
-      letter-spacing: 0.14em;
+    .stat-label {
+      font-size: 0.66rem;
       text-transform: uppercase;
-      color: var(--warm-slate);
-      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
     }
 
-    .estimate-detail {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--ivory);
+    .stat-value {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.06rem;
+      color: var(--gold-light);
+      font-weight: bold;
+      margin-top: 2px;
     }
 
-    .estimate-total {
-      font-family: var(--font-serif);
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: var(--gold-bright);
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     /* ==========================================================================
-       LUXURY BUTTONS
+       BUTTONS (TOUCH-FRIENDLY MIN 46PX HEIGHT)
        ========================================================================== */
     .btn {
-      width: 100%;
-      min-height: 54px;
-      padding: 14px 20px;
-      border-radius: var(--radius-md);
-      border: 1px solid transparent;
-      font-family: var(--font-sans);
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.15s ease;
+      gap: 8px;
+      min-height: 46px;
+      user-select: none;
+      font-family: inherit;
     }
 
     .btn:active {
@@ -816,1081 +198,1301 @@
     }
 
     .btn-gold {
-      background: linear-gradient(135deg, #E6C975 0%, #D4AF37 50%, #B38B22 100%);
-      color: #10131C;
-      border-color: #F5E199;
-      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.28);
-    }
-
-    .btn-gold:hover {
-      filter: brightness(1.06);
-      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.4);
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, #2E8B57 0%, #1F6B41 100%);
-      color: var(--ivory);
-      border-color: rgba(52, 211, 153, 0.45);
-      box-shadow: 0 8px 20px rgba(46, 139, 87, 0.28);
-    }
-
-    .btn-ruby {
-      background: linear-gradient(135deg, #9F2042 0%, #781530 100%);
-      color: var(--ivory);
-      border-color: rgba(232, 106, 132, 0.45);
+      background: linear-gradient(135deg, #e7c96b 0%, #c89d28 55%, #a87f16 100%);
+      color: #151208;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
     }
 
     .btn-outline {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--ivory);
-      border: 1px solid var(--gold-hairline);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.4);
     }
 
-    .btn-outline:hover {
-      border-color: var(--gold);
-      background: rgba(212, 175, 55, 0.1);
+    .btn-danger {
+      background: rgba(217, 83, 79, 0.16);
+      color: #ffb4b2;
+      border: 1px solid rgba(217, 83, 79, 0.45);
     }
 
-    .btn-row {
+    .btn-emerald {
+      background: linear-gradient(135deg, #34b37e, #21835a);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(46, 158, 111, 0.35);
+    }
+
+    .btn-royal {
+      background: linear-gradient(135deg, #2d3e66, #1c2845);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      min-height: 46px;
+      border-radius: 10px;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & FILTER TABS
+       ========================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 22px 48px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 46px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(168, 127, 22, 0.22));
+      color: var(--gold-light);
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .desk-date {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       ROOMS & TABLES GRIDS
+       ========================================================================== */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .tables-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .tables-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .room-card {
+      background: linear-gradient(165deg, var(--bg-card) 0%, #101726 100%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .room-card:hover {
+      border-color: rgba(212, 175, 55, 0.6);
+    }
+
+    .room-card.occupied {
+      border-color: rgba(212, 175, 55, 0.65);
+      background: linear-gradient(165deg, #1b2338 0%, #121728 100%);
+    }
+
+    /* Royal Penthouse Gilded Shimmer */
+    .room-card.penthouse {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #1f1a10 0%, #171d30 50%, #241d0f 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.22), var(--shadow);
+    }
+
+    .room-card.penthouse::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(115deg, transparent 25%, rgba(245, 230, 179, 0.2) 48%, transparent 72%);
+      background-size: 250% 100%;
+      animation: shimmer 6s linear infinite;
+      pointer-events: none;
+    }
+
+    .room-card.vip-table {
+      border: 2px solid var(--gold);
+      background: linear-gradient(155deg, #1e1a12 0%, #161f32 60%, #211b10 100%);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.18), var(--shadow);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .room-number {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.4rem;
+      color: var(--gold-light);
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    .room-type {
+      font-size: 0.82rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 3px;
+    }
+
+    .rate-badge {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .status-available {
+      background: var(--emerald-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(46, 158, 111, 0.4);
+    }
+
+    .status-occupied {
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+    }
+
+    .guest-box {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .guest-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.06rem;
+      color: #ffffff;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .guest-meta {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      line-height: 1.45;
+    }
+
+    .guest-total {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+      display: flex;
+      justify-content: space-between;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .empty-box {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 14px 4px;
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+      min-width: 105px;
+    }
+
+    /* ==========================================================================
+       MODALS & FORMS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: linear-gradient(180deg, #161f33 0%, #0f1626 100%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      padding: 24px;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.32rem;
+      color: var(--gold-light);
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold-light);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
 
-    @media (max-width: 460px) {
-      .btn-row {
-        grid-template-columns: 1fr;
-      }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #0b101d;
+      color: #ffffff;
+      font-size: 1rem;
+      min-height: 48px;
+      color-scheme: dark;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+
+    .stay-summary {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .error-msg {
+      color: #ffb4b2;
+      background: rgba(217, 83, 79, 0.16);
+      border: 1px solid rgba(217, 83, 79, 0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
     }
 
     /* ==========================================================================
-       METALLIC BLACK-AND-GOLD VIP KEY CARD
+       METALLIC BLACK & GOLD VIP KEY CARD
        ========================================================================== */
-    .vip-keycard {
-      position: relative;
-      border-radius: 18px;
-      padding: 24px;
-      margin: 4px 0 22px;
-      background:
-        radial-gradient(circle at 85% 15%, rgba(230, 201, 117, 0.24) 0%, transparent 45%),
-        linear-gradient(135deg, #10141E 0%, #1B2130 48%, #0A0D14 100%);
-      border: 1.5px solid var(--gold);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 243, 196, 0.35);
-      overflow: hidden;
+    .keycard-wrap {
+      margin: 14px 0 22px;
     }
 
-    .vip-keycard.penthouse-card {
-      background:
-        radial-gradient(circle at 85% 15%, rgba(255, 240, 178, 0.32) 0%, transparent 48%),
-        linear-gradient(135deg, #21190C 0%, #3A2B11 50%, #140F07 100%);
-      border-color: #F5E199;
+    .vip-keycard {
+      background: linear-gradient(135deg, #1b1b1d 0%, #0d0d0f 45%, #241e10 100%);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 22px;
+      color: var(--gold-light);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(212, 175, 55, 0.16);
     }
 
     .vip-keycard::after {
-      content: '';
+      content: "";
       position: absolute;
       top: -40%;
-      left: -30%;
-      width: 160%;
-      height: 160%;
-      background: linear-gradient(115deg, transparent 40%, rgba(230, 201, 117, 0.12) 50%, transparent 60%);
+      right: -20%;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.22), transparent 70%);
       pointer-events: none;
     }
 
-    .keycard-head {
+    .kc-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
-    }
-
-    .keycard-brand {
-      display: flex;
       align-items: center;
-      gap: 10px;
+      margin-bottom: 18px;
     }
 
-    .keycard-brand-title {
-      font-family: var(--font-serif);
-      font-size: 1rem;
-      letter-spacing: 0.2em;
-      color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .keycard-brand-sub {
-      font-size: 0.66rem;
-      letter-spacing: 0.22em;
-      color: var(--warm-slate);
-      text-transform: uppercase;
-    }
-
-    .gold-chip {
-      width: 50px;
-      height: 36px;
+    .kc-chip {
+      width: 46px;
+      height: 34px;
       border-radius: 7px;
-      background: linear-gradient(135deg, #F5E199 0%, #D4AF37 50%, #9E7B23 100%);
-      border: 1px solid #FFF5CC;
+      background: linear-gradient(135deg, #f3df9b, #b6891a);
+      border: 1px solid #fff2c2;
       position: relative;
-      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.25);
     }
 
-    .gold-chip::before, .gold-chip::after {
-      content: '';
+    .kc-chip::before, .kc-chip::after {
+      content: "";
       position: absolute;
-      background: rgba(100, 72, 12, 0.45);
+      background: rgba(20, 15, 5, 0.35);
     }
 
-    .gold-chip::before {
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 1px;
-    }
+    .kc-chip::before { top: 50%; left: 0; right: 0; height: 1px; }
+    .kc-chip::after { left: 50%; top: 0; bottom: 0; width: 1px; }
 
-    .gold-chip::after {
-      top: 0;
-      bottom: 0;
-      left: 34%;
-      width: 1px;
-      box-shadow: 16px 0 0 rgba(100, 72, 12, 0.45);
-    }
-
-    .keycard-room-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .keycard-room-num {
-      font-family: var(--font-serif);
-      font-size: 2.35rem;
-      font-weight: 700;
+    .kc-room {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      font-weight: bold;
       letter-spacing: 0.08em;
-      color: var(--ivory);
-      margin: 0;
+      margin: 4px 0;
     }
 
-    .keycard-room-type {
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
+    .kc-guest {
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      color: #ffffff;
       text-transform: uppercase;
-      color: var(--gold-bright);
+      margin-bottom: 12px;
     }
 
-    .keycard-guest {
-      font-family: var(--font-serif);
-      font-size: 1.3rem;
-      color: var(--gold-bright);
-      letter-spacing: 0.04em;
-      margin-bottom: 10px;
-    }
-
-    .keycard-dates {
-      font-size: 0.86rem;
-      color: var(--warm-slate);
-      letter-spacing: 0.05em;
-      border-top: 1px solid rgba(212, 175, 55, 0.25);
+    .kc-dates {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--gold);
+      border-top: 1px solid rgba(212, 175, 55, 0.3);
       padding-top: 10px;
     }
 
     /* ==========================================================================
-       OCCUPIED ROOM FOLIO & CONCIERGE AMENITIES
+       AMENITIES, MENU, ORDER LIST & TIP SELECTOR
        ========================================================================== */
-    .stay-summary-card {
-      padding: 16px 18px;
-      border-radius: var(--radius-md);
-      background: var(--obsidian);
-      border: 1px solid var(--gold-hairline);
-      margin-bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .stay-summary-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .stay-guest-title {
-      font-family: var(--font-serif);
-      font-size: 1.3rem;
-      color: var(--ivory);
-      font-weight: 700;
-    }
-
-    .stay-room-tag {
-      font-family: var(--font-serif);
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--gold-bright);
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      padding: 4px 11px;
-      border-radius: 7px;
-    }
-
-    .stay-dates-line {
-      font-size: 0.88rem;
-      color: var(--warm-slate);
-    }
-
-    .section-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin: 20px 0 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-label::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.3), transparent);
-    }
-
-    .amenities-grid {
+    .amenity-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-    }
-
-    @media (max-width: 440px) {
-      .amenities-grid {
-        grid-template-columns: 1fr;
-      }
+      margin-bottom: 16px;
     }
 
     .amenity-btn {
-      min-height: 62px;
-      padding: 11px 13px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(145deg, #1B253A 0%, #141C2C 100%);
-      border: 1px solid var(--gold-hairline);
-      color: var(--ivory);
-      font-family: var(--font-sans);
+      background: #0d1424;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text-main);
+      text-align: left;
       cursor: pointer;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 11px;
-      text-align: left;
-      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .amenity-btn:hover {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.16);
+      gap: 8px;
+      min-height: 54px;
+      font-size: 0.92rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .amenity-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.98);
       background: rgba(212, 175, 55, 0.18);
     }
 
-    .amenity-icon {
-      font-size: 1.55rem;
-      flex-shrink: 0;
-    }
-
-    .amenity-info {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.25;
-    }
-
-    .amenity-name {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--ivory);
-    }
-
     .amenity-price {
-      font-family: var(--font-serif);
-      font-size: 0.96rem;
+      color: var(--gold-light);
       font-weight: 700;
-      color: var(--gold-bright);
-      margin-top: 2px;
+      white-space: nowrap;
     }
 
-    .custom-charge-form {
-      display: grid;
-      grid-template-columns: 1.5fr 0.85fr auto;
-      gap: 9px;
-      align-items: center;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: rgba(12, 17, 27, 0.65);
-      border: 1px dashed rgba(212, 175, 55, 0.35);
+    .menu-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 500px) {
-      .custom-charge-form {
-        grid-template-columns: 1fr 1fr;
-      }
-      .custom-charge-form .custom-submit-btn {
-        grid-column: span 2;
-      }
+    .menu-tab-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
     }
 
-    .custom-charge-form .form-input {
-      min-height: 48px;
-      padding: 10px 12px;
-      font-size: 0.98rem;
-    }
-
-    .custom-submit-btn {
-      width: auto;
-      min-height: 48px;
-      padding: 0 18px;
-      font-size: 0.88rem;
+    .menu-tab-btn.active {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold);
+      color: var(--gold-light);
     }
 
     .charges-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: rgba(9, 13, 22, 0.6);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 14px;
+      padding: 12px;
+      max-height: 220px;
+      overflow-y: auto;
     }
 
-    .charge-row {
+    .charge-item {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      padding: 9px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       gap: 10px;
-      padding: 11px 13px;
-      border-radius: var(--radius-sm);
-      background: rgba(12, 17, 27, 0.72);
-      border: 1px solid rgba(212, 175, 55, 0.2);
     }
 
-    .charge-desc-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .charge-desc {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--ivory);
+    .charge-item:last-child {
+      border-bottom: none;
     }
 
     .charge-time {
-      font-size: 0.75rem;
-      color: var(--warm-slate);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
     }
 
-    .charge-actions {
-      display: flex;
+    .qty-controls {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
     }
 
-    .charge-amt {
-      font-family: var(--font-serif);
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: var(--gold-bright);
-    }
-
-    .remove-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 9px;
-      border: 1px solid rgba(232, 106, 132, 0.4);
-      background: rgba(159, 32, 66, 0.25);
-      color: #FFB4C4;
-      font-size: 1rem;
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    .remove-btn:active {
-      transform: scale(0.92);
+    .tip-panel {
+      background: rgba(9, 13, 22, 0.6);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
 
-    .empty-charges {
-      padding: 16px;
-      text-align: center;
-      border-radius: var(--radius-sm);
-      border: 1px dashed rgba(212, 175, 55, 0.24);
-      color: var(--warm-slate);
-      font-size: 0.9rem;
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .folio-subtotal-bar {
+    .tip-btn {
+      background: #0d1424;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
       display: flex;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+
+    .tip-btn small {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tip-btn.active {
+      background: linear-gradient(135deg, #e7c96b 0%, #c89d28 100%);
+      color: #151208;
+      border-color: var(--gold-light);
+    }
+
+    .tip-btn.active small {
+      color: #2b2108;
+    }
+
+    .room-tab-panel {
+      background: rgba(9, 13, 22, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .room-tab-panel.open {
+      display: block;
+    }
+
+    .room-pick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .room-pick-btn {
+      background: #121b2e;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
       justify-content: space-between;
-      padding: 16px 18px;
-      margin: 20px 0 14px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #0D1320 0%, #1C263B 100%);
-      border: 1px solid var(--gold);
+      align-items: center;
+      text-align: left;
+      min-height: 54px;
+      transition: all 0.15s ease;
     }
 
-    .folio-subtotal-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--warm-slate);
+    .room-pick-btn:active, .room-pick-btn:hover {
+      border-color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.16);
     }
 
-    .folio-subtotal-val {
-      font-family: var(--font-serif);
-      font-size: 1.65rem;
+    .party-pills {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .party-pill {
+      background: #0d1424;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px 4px;
       font-weight: 700;
-      color: var(--gold-bright);
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .party-pill.active {
+      background: linear-gradient(135deg, #e7c96b, #c89d28);
+      color: #151208;
+      border-color: var(--gold-light);
     }
 
     /* ==========================================================================
-       OFFICIAL CREAM-AND-GOLD GUEST FOLIO RECEIPT
+       OFFICIAL CREAM & GOLD FOLIO / RESTAURANT CHECK
        ========================================================================== */
     .folio-paper {
-      background: linear-gradient(180deg, #FCF9F0 0%, #F5EEDB 100%);
-      color: var(--ink-dark);
+      background: var(--cream);
+      color: var(--ink);
       border: 2px solid var(--gold);
       border-radius: 14px;
-      padding: 24px 22px;
-      margin-bottom: 18px;
-      box-shadow: inset 0 0 0 4px #FCF9F0, inset 0 0 0 5px rgba(158, 123, 35, 0.38);
+      padding: 20px;
       position: relative;
+      box-shadow: inset 0 0 0 4px var(--cream), inset 0 0 0 5px var(--cream-border);
+      margin-bottom: 16px;
     }
 
     .folio-header {
       text-align: center;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--cream-border);
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .folio-crest-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 6px;
-    }
-
-    .folio-hotel-name {
+    .folio-header h3 {
       margin: 0;
-      font-family: var(--font-serif);
-      font-size: 1.45rem;
-      letter-spacing: 0.22em;
-      color: #1A1610;
-    }
-
-    .folio-doc-type {
-      margin: 4px 0 0;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.22em;
+      font-size: 1.35rem;
+      color: #1a1f2c;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--gold-deep);
     }
 
-    .folio-meta-grid {
+    .folio-header p {
+      margin: 4px 0 0;
+      font-size: 0.75rem;
+      color: #7c6220;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .folio-meta {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px 14px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--cream-border);
-    }
-
-    .folio-meta-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-
-    .folio-meta-value {
-      font-family: var(--font-serif);
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--ink-dark);
-      margin-top: 2px;
-    }
-
-    .folio-items {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-bottom: 16px;
-    }
-
-    .folio-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      font-size: 0.94rem;
-    }
-
-    .folio-line-desc {
-      color: var(--ink-dark);
-      font-weight: 600;
-    }
-
-    .folio-line-time {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--ink-soft);
-      font-weight: 400;
-    }
-
-    .folio-line-price {
-      font-family: var(--font-serif);
-      font-weight: 700;
-      color: var(--ink-dark);
-      white-space: nowrap;
-    }
-
-    .folio-subtotals {
-      border-top: 1px dashed var(--cream-border);
-      padding-top: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
       gap: 6px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--cream-border);
     }
 
-    .folio-sub-row {
-      display: flex;
-      justify-content: space-between;
+    .folio-table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 0.88rem;
-      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .folio-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7c6220;
+      border-bottom: 1px solid var(--cream-border);
+      padding: 6px 4px;
+    }
+
+    .folio-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid rgba(223, 211, 176, 0.55);
+    }
+
+    .folio-table .amt {
+      text-align: right;
       font-weight: 600;
     }
 
-    .folio-grand-total {
-      border-top: 2px double var(--gold-deep);
-      padding-top: 14px;
+    .folio-totals {
+      border-top: 2px solid var(--gold);
+      padding-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    .folio-total-row {
       display: flex;
-      align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
+      margin-bottom: 5px;
     }
 
-    .folio-total-label {
-      font-size: 0.88rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
+    .folio-grand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.28rem;
+      font-weight: bold;
+      color: #141923;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--cream-border);
+    }
+
+    .paid-stamp {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-13deg);
+      border: 4px solid #1e7e55;
+      color: #1e7e55;
+      background: rgba(250, 246, 235, 0.95);
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.38rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--ink-dark);
-    }
-
-    .folio-total-amount {
-      font-family: var(--font-serif);
-      font-size: 2rem;
-      font-weight: 700;
-      color: #8F6B13;
-    }
-
-    /* ==========================================================================
-       PAYMENT ACCEPTED CONFIRMATION & PAID IN FULL SEAL
-       ========================================================================== */
-    .settled-wrap {
       text-align: center;
-      padding: 8px 6px 4px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+      z-index: 5;
     }
 
-    .paid-seal {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 142px;
-      height: 142px;
-      border-radius: 50%;
-      border: 4px double var(--gold-bright);
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(12, 17, 27, 0.9) 75%);
-      box-shadow: 0 0 30px rgba(212, 175, 55, 0.28), inset 0 0 18px rgba(212, 175, 55, 0.2);
-      transform: rotate(-8deg);
-      margin: 6px auto 18px;
-      animation: stampIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    .paid-stamp.room-stamp {
+      border-color: #9b7518;
+      color: #8c660e;
     }
 
-    @keyframes stampIn {
-      from { opacity: 0; transform: scale(1.45) rotate(-18deg); }
-      to { opacity: 1; transform: scale(1) rotate(-8deg); }
+    .paid-stamp.visible {
+      display: block;
+      animation: stampPop 0.28s ease-out;
     }
 
-    .paid-seal-stars {
-      color: var(--gold-bright);
-      font-size: 0.72rem;
-      letter-spacing: 3px;
-    }
-
-    .paid-seal-text {
-      font-family: var(--font-serif);
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--gold-bright);
-      line-height: 1.15;
-      margin: 4px 0;
-    }
-
-    .paid-seal-sub {
-      font-size: 0.65rem;
-      letter-spacing: 0.18em;
-      color: var(--ivory);
-      text-transform: uppercase;
-    }
-
-    .settled-title {
-      font-family: var(--font-serif);
-      font-size: 1.5rem;
-      color: var(--gold-bright);
-      margin: 0 0 8px;
-      letter-spacing: 0.04em;
-    }
-
-    .settled-desc {
-      font-size: 1rem;
-      color: var(--warm-slate);
-      line-height: 1.55;
-      margin: 0 0 22px;
-    }
-
-    .settled-desc strong {
-      color: var(--ivory);
+    @keyframes stampPop {
+      0% { transform: translate(-50%, -50%) rotate(-13deg) scale(1.7); opacity: 0; }
+      100% { transform: translate(-50%, -50%) rotate(-13deg) scale(1); opacity: 1; }
     }
 
     /* ==========================================================================
-       FLOATING LUXURY TOAST
+       FLOATING TOAST
        ========================================================================== */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 22px;
       left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      z-index: 300;
+      transform: translateX(-50%);
+      background: #141c2f;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
       padding: 12px 22px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #161F33 0%, #0D1320 100%);
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-      font-size: 0.92rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      z-index: 200;
+      display: none;
+      text-align: center;
+      max-width: 90vw;
     }
 
     .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .form-row, .amenity-grid {
+        grid-template-columns: 1fr;
+      }
+      .tip-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .topbar-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .mode-switcher, .stats-bar {
+        width: 100%;
+      }
+      .mode-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .stat-pill {
+        flex: 1;
+      }
     }
   </style>
 </head>
 <body>
 
   <!-- ======================================================================
-       HEADER — M HOTEL GRAND CONCIERGE DESK
+       STICKY HEADER — M HOTEL CONCIERGE & RESTAURANT
        ====================================================================== -->
-  <header class="header">
-    <div class="header-inner">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <!-- Inline Gold SVG Monogram Crest (Zero External Assets) -->
-        <svg class="brand-crest" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Inline Gold Five-Star M Monogram Crest SVG -->
+        <svg width="50" height="50" viewBox="0 0 64 64" aria-hidden="true">
           <defs>
-            <linearGradient id="goldGrad" x1="10" y1="8" x2="70" y2="72" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFF2BD" />
-              <stop offset="45%" stop-color="#D4AF37" />
-              <stop offset="100%" stop-color="#9E7B23" />
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f7eab8"/>
+              <stop offset="50%" stop-color="#d4af37"/>
+              <stop offset="100%" stop-color="#9b7518"/>
             </linearGradient>
           </defs>
-          <!-- Outer Ornate Octagon/Shield Ring -->
-          <circle cx="40" cy="40" r="36" stroke="url(#goldGrad)" stroke-width="2" />
-          <circle cx="40" cy="40" r="31.5" stroke="url(#goldGrad)" stroke-width="0.9" stroke-dasharray="2 2.5" opacity="0.75" />
-          <!-- Five-Star Arc at Top -->
-          <text x="40" y="21" text-anchor="middle" fill="url(#goldGrad)" font-size="7.5" letter-spacing="2.2" font-family="Georgia, serif">★★★★★</text>
-          <!-- Ornate Serif M Monogram -->
-          <text x="40" y="54" text-anchor="middle" fill="url(#goldGrad)" font-size="35" font-weight="700" font-family="Didot, 'Bodoni MT', 'Palatino Linotype', Georgia, serif">M</text>
-          <!-- Bottom Diamond Accent -->
-          <path d="M40 62 L43 65 L40 68 L37 65 Z" fill="url(#goldGrad)" />
-          <line x1="25" y1="65" x2="34" y2="65" stroke="url(#goldGrad)" stroke-width="0.9" opacity="0.8" />
-          <line x1="46" y1="65" x2="55" y2="65" stroke="url(#goldGrad)" stroke-width="0.9" opacity="0.8" />
+          <circle cx="32" cy="32" r="30" fill="#0d1322" stroke="url(#goldGrad)" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="25" fill="none" stroke="url(#goldGrad)" stroke-width="0.9" stroke-dasharray="2 2"/>
+          <text x="32" y="16" text-anchor="middle" fill="#f5e6b3" font-size="7" letter-spacing="1.5">★★★★★</text>
+          <text x="32" y="45" text-anchor="middle" fill="url(#goldGrad)" font-family="Georgia, serif" font-size="30" font-weight="bold">M</text>
         </svg>
-
         <div class="brand-text">
-          <h1 class="brand-name">M HOTEL</h1>
-          <div class="brand-sub">Grand Concierge Desk</div>
+          <h1>M Hotel</h1>
+          <div class="subtitle" id="brandSubtitle">Grand Luxury Concierge</div>
         </div>
       </div>
 
-      <div class="header-metrics">
-        <div class="metric-pill" aria-live="polite">
-          <span>Occupancy:</span>
-          <strong id="occupancyText">0 / 10 Suites Occupied</strong>
+      <div class="mode-switcher" role="tablist" aria-label="Application Mode">
+        <button class="mode-btn active" id="modeHotelBtn" data-mode="hotel" type="button">🛎️ Front Desk</button>
+        <button class="mode-btn" id="modeRestaurantBtn" data-mode="restaurant" type="button">🍽️ Restaurant</button>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill">
+          <span class="stat-label" id="statLabel1">Occupancy</span>
+          <span class="stat-value" id="statValue1">0 / 10 Suites</span>
         </div>
-        <div class="metric-pill gold-metric" aria-live="polite">
-          <span>Active Folio:</span>
-          <strong id="activeRevenueText">$0</strong>
+        <div class="stat-pill">
+          <span class="stat-label" id="statLabel2">Active Folios</span>
+          <span class="stat-value" id="statValue2">$0</span>
         </div>
-        <button type="button" class="header-btn" id="bellToggleBtn" aria-label="Toggle Concierge Bell Sound">
-          🔔 Bell On
-        </button>
-        <button type="button" class="header-btn" id="resetDeskBtn">
-          ↺ Reset Desk
-        </button>
+        <div class="header-actions">
+          <button class="btn btn-outline btn-sm" id="btnSound" type="button" title="Toggle Concierge Bell">🔔 ON</button>
+          <button class="btn btn-danger btn-sm" id="btnResetDesk" type="button">Reset</button>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- ======================================================================
-       MAIN LOBBY DASHBOARD & FILTER TABS
+       MAIN CONTENT — FRONT DESK & RESTAURANT VIEWS
        ====================================================================== -->
-  <main class="main-container">
-    <section class="toolbar" aria-label="Desk Controls">
-      <div class="toolbar-intro">
-        <h2 class="toolbar-title">Suite &amp; Room Registry</h2>
-        <p class="toolbar-sub">Select an available room to register a guest, or an occupied suite to manage charges &amp; checkout.</p>
+  <main class="container">
+    <!-- MODE 1: FRONT DESK VIEW -->
+    <section class="view-section active" id="hotelView">
+      <div class="controls-row">
+        <div class="filter-tabs" role="tablist">
+          <button class="tab-btn active" data-hotel-filter="all" type="button">All Rooms (10)</button>
+          <button class="tab-btn" data-hotel-filter="available" type="button">Available</button>
+          <button class="tab-btn" data-hotel-filter="occupied" type="button">Occupied</button>
+        </div>
+        <div class="desk-date" id="deskDate"></div>
       </div>
-
-      <div class="filter-tabs" role="tablist" aria-label="Filter rooms by status">
-        <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">
-          All Rooms <span class="filter-count" id="countAll">10</span>
-        </button>
-        <button type="button" class="filter-tab" data-filter="available" role="tab" aria-selected="false">
-          Available <span class="filter-count" id="countAvailable">10</span>
-        </button>
-        <button type="button" class="filter-tab" data-filter="occupied" role="tab" aria-selected="false">
-          Occupied <span class="filter-count" id="countOccupied">0</span>
-        </button>
-      </div>
+      <section class="rooms-grid" id="roomsGrid"></section>
     </section>
 
-    <section class="rooms-grid" id="roomsGrid" aria-label="Hotel Rooms">
-      <!-- Dynamically populated 10 luxury room cards -->
+    <!-- MODE 2: THE M RESTAURANT VIEW -->
+    <section class="view-section" id="restaurantView">
+      <div class="controls-row">
+        <div class="filter-tabs" role="tablist">
+          <button class="tab-btn active" data-rest-filter="all" type="button">All Tables (9)</button>
+          <button class="tab-btn" data-rest-filter="available" type="button">Available</button>
+          <button class="tab-btn" data-rest-filter="occupied" type="button">Seated</button>
+        </div>
+        <div class="desk-date" id="restDate"></div>
+      </div>
+      <section class="tables-grid" id="tablesGrid"></section>
     </section>
   </main>
 
   <!-- ======================================================================
-       MODAL 1: GUEST CHECK-IN
+       HOTEL MODALS
        ====================================================================== -->
-  <div class="modal-overlay" id="checkInModal" role="dialog" aria-modal="true" aria-labelledby="checkInModalTitle">
-    <div class="modal-card">
-      <div class="modal-header" id="checkInModalHeader">
-        <div>
-          <h2 class="modal-title" id="checkInModalTitle">Guest Registration</h2>
-          <div class="modal-subtitle" id="checkInModalSub">Room 101 — King Room</div>
-        </div>
-        <button type="button" class="close-btn" data-close="checkInModal" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-body">
-        <form id="checkInForm" novalidate>
-          <div class="inline-alert" id="checkInAlert"></div>
 
+  <!-- Check-In Modal -->
+  <div class="modal-backdrop" id="checkinModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title serif" id="checkinTitle">Guest Check-In</h2>
+        <button class="close-btn" data-close="checkinModal" type="button">&times;</button>
+      </div>
+      <div class="error-msg" id="checkinError"></div>
+      <form id="checkinForm">
+        <input type="hidden" id="ciRoomId">
+        <div class="form-group">
+          <label for="ciGuestName">Guest Full Name</label>
+          <input type="text" id="ciGuestName" placeholder="e.g., Lady Amelia" autocomplete="off" required>
+        </div>
+        <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="guestNameInput">Guest Name</label>
-            <input
-              type="text"
-              id="guestNameInput"
-              class="form-input"
-              placeholder="e.g. Lady Amelia Sterling"
-              maxlength="42"
-              autocomplete="off"
-              required
-            />
+            <label for="ciCheckIn">Check-In Date</label>
+            <input type="date" id="ciCheckIn" required>
           </div>
-
-          <div class="date-row">
-            <div class="form-group">
-              <label class="form-label" for="checkInDateInput">Check-In Date</label>
-              <input type="date" id="checkInDateInput" class="form-input" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="checkOutDateInput">Check-Out Date</label>
-              <input type="date" id="checkOutDateInput" class="form-input" required />
-            </div>
+          <div class="form-group">
+            <label for="ciCheckOut">Check-Out Date</label>
+            <input type="date" id="ciCheckOut" required>
           </div>
-
-          <div class="estimate-panel">
-            <div class="estimate-meta">
-              <span class="estimate-kicker">Estimated Room Stay</span>
-              <span class="estimate-detail" id="stayEstimateDetail">1 Night × $100.00</span>
-            </div>
-            <div class="estimate-total" id="stayEstimateTotal">$100.00</div>
+        </div>
+        <div class="stay-summary">
+          <div>
+            <div style="font-size:0.8rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;">Stay Summary</div>
+            <div id="ciStayDetail" style="font-weight:600;margin-top:2px;">1 Night</div>
           </div>
-
-          <button type="submit" class="btn btn-gold">
-            🔑 Complete Check-In &amp; Issue Key Card
-          </button>
-        </form>
-      </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.8rem;color:var(--text-muted);">Room Total</div>
+            <div id="ciStayTotal" class="serif" style="font-size:1.35rem;color:var(--gold-light);font-weight:bold;">$100</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" data-close="checkinModal">Cancel</button>
+          <button type="submit" class="btn btn-gold" style="flex:2;">Issue VIP Key Card</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- ======================================================================
-       MODAL 2: M HOTEL VIP KEY CARD
-       ====================================================================== -->
-  <div class="modal-overlay" id="keyCardModal" role="dialog" aria-modal="true" aria-labelledby="keyCardModalTitle">
-    <div class="modal-card">
-      <div class="modal-header" id="keyCardModalHeader">
-        <div>
-          <h2 class="modal-title" id="keyCardModalTitle">Welcome to M Hotel</h2>
-          <div class="modal-subtitle">Your private key card has been activated</div>
-        </div>
-        <button type="button" class="close-btn" data-close="keyCardModal" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="vip-keycard" id="vipKeyCardVisual">
-          <div class="keycard-head">
-            <div class="keycard-brand">
-              <svg width="42" height="42" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-                <circle cx="40" cy="40" r="35" stroke="#E6C975" stroke-width="2.2" />
-                <text x="40" y="23" text-anchor="middle" fill="#E6C975" font-size="7.5" letter-spacing="2" font-family="Georgia, serif">★★★★★</text>
-                <text x="40" y="55" text-anchor="middle" fill="#E6C975" font-size="34" font-weight="700" font-family="Didot, Georgia, serif">M</text>
-              </svg>
-              <div>
-                <div class="keycard-brand-title">M HOTEL</div>
-                <div class="keycard-brand-sub">VIP Key Card</div>
-              </div>
-            </div>
-            <div class="gold-chip" aria-hidden="true"></div>
-          </div>
-
-          <div class="keycard-room-row">
-            <p class="keycard-room-num" id="keyCardRoomNumber">ROOM 101</p>
-            <span class="keycard-room-type" id="keyCardRoomType">King Room</span>
-          </div>
-          <div class="keycard-guest" id="keyCardGuestName">Guest Name</div>
-          <div class="keycard-dates" id="keyCardStayDates">Check-In — Check-Out</div>
-        </div>
-
-        <button type="button" class="btn btn-gold" data-close="keyCardModal">
-          Return to Lobby Dashboard
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       MODAL 3: GUEST FOLIO & CONCIERGE ROOM CHARGES
-       ====================================================================== -->
-  <div class="modal-overlay" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
-    <div class="modal-card">
-      <div class="modal-header" id="manageModalHeader">
-        <div>
-          <h2 class="modal-title" id="manageModalTitle">Guest Folio — Room 101</h2>
-          <div class="modal-subtitle" id="manageModalSub">King Room • $100.00 / night</div>
-        </div>
-        <button type="button" class="close-btn" data-close="manageModal" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="stay-summary-card">
-          <div class="stay-summary-top">
-            <span class="stay-guest-title" id="manageGuestName">Guest Name</span>
-            <span class="stay-room-tag" id="manageRoomTotalTag">Room Stay: $100.00</span>
-          </div>
-          <div class="stay-dates-line" id="manageDatesLine">Dates</div>
-        </div>
-
-        <div class="section-label">Concierge &amp; Luxury Amenities</div>
-        <div class="amenities-grid" id="amenitiesGrid">
-          <!-- 8 quick-tap luxury amenities rendered here -->
-        </div>
-
-        <div class="section-label">Custom Concierge Charge</div>
-        <div class="inline-alert" id="customChargeAlert"></div>
-        <form class="custom-charge-form" id="customChargeForm" novalidate>
-          <input
-            type="text"
-            id="customDescInput"
-            class="form-input"
-            placeholder="Item description"
-            maxlength="40"
-            autocomplete="off"
-          />
-          <input
-            type="number"
-            id="customPriceInput"
-            class="form-input"
-            placeholder="$ Amount"
-            min="0.01"
-            step="any"
-            inputmode="decimal"
-          />
-          <button type="submit" class="btn btn-gold custom-submit-btn">+ Add</button>
-        </form>
-
-        <div class="section-label">Itemized Room Charges</div>
-        <ul class="charges-list" id="chargesList"></ul>
-
-        <div class="folio-subtotal-bar">
-          <span class="folio-subtotal-label">Current Folio Balance</span>
-          <span class="folio-subtotal-val" id="manageGrandTotal">$100.00</span>
-        </div>
-
-        <button type="button" class="btn btn-gold" id="proceedCheckoutBtn">
-          🧾 Proceed to Checkout
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       MODAL 4: OFFICIAL CREAM-AND-GOLD GUEST FOLIO & CHECKOUT
-       ====================================================================== -->
-  <div class="modal-overlay" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
-    <div class="modal-card">
-      <div class="modal-header penthouse-header">
-        <div>
-          <h2 class="modal-title" id="checkoutModalTitle">Official Guest Folio</h2>
-          <div class="modal-subtitle">Review itemized statement and settle account</div>
-        </div>
-        <button type="button" class="close-btn" data-close="checkoutModal" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="folio-paper">
-          <div class="folio-header">
-            <div class="folio-crest-wrap">
-              <svg width="46" height="46" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-                <circle cx="40" cy="40" r="35" stroke="#9E7B23" stroke-width="2.2" />
-                <text x="40" y="23" text-anchor="middle" fill="#9E7B23" font-size="7.5" letter-spacing="2" font-family="Georgia, serif">★★★★★</text>
-                <text x="40" y="55" text-anchor="middle" fill="#8F6B13" font-size="35" font-weight="700" font-family="Didot, Georgia, serif">M</text>
-              </svg>
-            </div>
-            <h3 class="folio-hotel-name">M HOTEL</h3>
-            <p class="folio-doc-type">Official Guest Folio</p>
-          </div>
-
-          <div class="folio-meta-grid">
-            <div>
-              <div class="folio-meta-label">Guest Name</div>
-              <div class="folio-meta-value" id="folioGuestName">—</div>
-            </div>
-            <div>
-              <div class="folio-meta-label">Suite / Room</div>
-              <div class="folio-meta-value" id="folioRoomInfo">—</div>
-            </div>
-            <div>
-              <div class="folio-meta-label">Check-In Date</div>
-              <div class="folio-meta-value" id="folioCheckIn">—</div>
-            </div>
-            <div>
-              <div class="folio-meta-label">Check-Out Date</div>
-              <div class="folio-meta-value" id="folioCheckOut">—</div>
-            </div>
-          </div>
-
-          <div class="folio-items" id="folioItemsList">
-            <!-- Room stay + itemized charges rendered here -->
-          </div>
-
-          <div class="folio-subtotals">
-            <div class="folio-sub-row">
-              <span>Room Stay Subtotal</span>
-              <span id="folioRoomSubtotal">$0.00</span>
-            </div>
-            <div class="folio-sub-row">
-              <span>Concierge &amp; Room Charges Subtotal</span>
-              <span id="folioChargesSubtotal">$0.00</span>
-            </div>
-          </div>
-
-          <div class="folio-grand-total">
-            <span class="folio-total-label">Total Amount Due</span>
-            <span class="folio-total-amount" id="folioGrandTotal">$0.00</span>
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn btn-gold" id="settleCardBtn">
-            💳 Settle with Gold Card
-          </button>
-          <button type="button" class="btn btn-emerald" id="settleCashBtn">
-            💵 Settle with Cash
-          </button>
-        </div>
-
-        <button type="button" class="btn btn-outline" id="backToFolioBtn" style="margin-top: 10px;">
-          ← Return to Guest Folio
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================================
-       MODAL 5: PAYMENT ACCEPTED & PAID IN FULL SEAL
-       ====================================================================== -->
-  <div class="modal-overlay" id="settledModal" role="dialog" aria-modal="true" aria-labelledby="settledModalTitle">
-    <div class="modal-card">
+  <!-- VIP Key Card Modal -->
+  <div class="modal-backdrop" id="keycardModal">
+    <div class="modal">
       <div class="modal-header">
-        <div>
-          <h2 class="modal-title" id="settledModalTitle">Account Settled</h2>
-          <div class="modal-subtitle">Checkout complete — Suite returned to available</div>
-        </div>
-        <button type="button" class="close-btn" data-close="settledModal" aria-label="Close">✕</button>
+        <h2 class="modal-title serif">VIP Key Card Issued</h2>
+        <button class="close-btn" data-close="keycardModal" type="button">&times;</button>
       </div>
-      <div class="modal-body">
-        <div class="settled-wrap">
-          <div class="paid-seal" aria-label="Paid in Full">
-            <span class="paid-seal-stars">★★★★★</span>
-            <span class="paid-seal-text">PAID IN<br />FULL</span>
-            <span class="paid-seal-sub">M Hotel</span>
+      <div class="keycard-wrap">
+        <div class="vip-keycard">
+          <div class="kc-top">
+            <div>
+              <div class="serif" style="font-size:1.1rem;letter-spacing:0.18em;">M HOTEL</div>
+              <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold);">★★★★★ VIP ACCESS</div>
+            </div>
+            <div class="kc-chip"></div>
           </div>
-          <h3 class="settled-title">Payment Accepted — Thank You for Staying at M Hotel!</h3>
-          <p class="settled-desc" id="settledSummaryText">
-            Account settled in full. We look forward to welcoming you back.
-          </p>
-          <button type="button" class="btn btn-gold" data-close="settledModal">
-            Return to Lobby Dashboard
-          </button>
+          <div class="kc-room" id="kcRoom">Room 101</div>
+          <div style="font-size:0.8rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:12px;" id="kcType">King Room</div>
+          <div class="kc-guest" id="kcGuest">Guest Name</div>
+          <div class="kc-dates">
+            <span id="kcDates">Check-In — Check-Out</span>
+            <span id="kcNights">1 Night</span>
+          </div>
         </div>
+      </div>
+      <button type="button" class="btn btn-gold" style="width:100%;" data-close="keycardModal">Welcome to M Hotel</button>
+    </div>
+  </div>
+
+  <!-- Room Charges Modal -->
+  <div class="modal-backdrop" id="chargesModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title serif" id="chargesTitle">Room Charges</h2>
+        <button class="close-btn" data-close="chargesModal" type="button">&times;</button>
+      </div>
+
+      <div style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:8px;font-weight:600;">Concierge Quick Amenities</div>
+      <div class="amenity-grid" id="amenityGrid"></div>
+
+      <form id="customChargeForm" style="margin-bottom:18px;">
+        <div style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:8px;font-weight:600;">Add Custom Charge</div>
+        <div class="form-row">
+          <input type="text" id="customDesc" placeholder="Item description" required>
+          <input type="number" id="customPrice" placeholder="Price ($)" min="1" step="0.01" required>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;margin-top:10px;">+ Post Custom Charge</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);font-weight:600;">Posted Charges</span>
+        <span id="chargesSubtotal" style="color:var(--gold-light);font-weight:700;">$0.00</span>
+      </div>
+      <div class="charges-list" id="chargesList"></div>
+
+      <div style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" style="width:100%;" data-close="chargesModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hotel Checkout / Official Guest Folio Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title serif">Guest Checkout &amp; Folio</h2>
+        <button class="close-btn" data-close="checkoutModal" type="button">&times;</button>
+      </div>
+
+      <div class="folio-paper" id="folioPaper">
+        <div class="paid-stamp" id="paidStamp">PAID IN FULL</div>
+        <div class="folio-header">
+          <h3>M Hotel</h3>
+          <p>★★★★★ Official Guest Folio ★★★★★</p>
+        </div>
+        <div class="folio-meta" id="folioMeta"></div>
+        <table class="folio-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th style="text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="folioBody"></tbody>
+        </table>
+        <div class="folio-totals" id="folioTotals"></div>
+      </div>
+
+      <div id="paymentButtons" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" style="flex:1;" id="btnPayCard">💳 Settle with Gold Card</button>
+        <button type="button" class="btn btn-emerald" style="flex:1;" id="btnPayCash">💵 Settle with Cash</button>
+      </div>
+
+      <div id="completeCheckoutWrap" style="display:none;">
+        <button type="button" class="btn btn-gold" style="width:100%;" id="btnFinalizeCheckout">Complete Checkout &amp; Release Room</button>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================
-       MODAL 6: RESET DESK CONFIRMATION (IN-APP, NO BROWSER CONFIRM)
+       RESTAURANT MODALS
        ====================================================================== -->
-  <div class="modal-overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
-    <div class="modal-card">
+
+  <!-- Seat Table Modal -->
+  <div class="modal-backdrop" id="seatTableModal">
+    <div class="modal" style="max-width:480px;">
       <div class="modal-header">
-        <div>
-          <h2 class="modal-title" id="resetModalTitle">Reset Concierge Desk?</h2>
-          <div class="modal-subtitle">Prepare all 10 rooms for a new session</div>
-        </div>
-        <button type="button" class="close-btn" data-close="resetModal" aria-label="Close">✕</button>
+        <h2 class="modal-title serif" id="seatTableTitle">Seat Table</h2>
+        <button class="close-btn" data-close="seatTableModal" type="button">&times;</button>
       </div>
-      <div class="modal-body">
-        <p style="margin-top: 0; font-size: 1rem; line-height: 1.55; color: var(--warm-slate);">
-          This will clear all active guest registrations and room charges, restoring all 10 M Hotel rooms and suites to <strong style="color: var(--emerald);">Available</strong>.
-        </p>
-        <div class="btn-row" style="margin-top: 20px;">
-          <button type="button" class="btn btn-outline" data-close="resetModal">Cancel</button>
-          <button type="button" class="btn btn-ruby" id="confirmResetBtn">↺ Confirm Reset</button>
+      <form id="seatTableForm">
+        <input type="hidden" id="seatTableId">
+        <div class="form-group">
+          <label for="seatGuestName">Guest / Party Name (Optional)</label>
+          <input type="text" id="seatGuestName" placeholder="e.g., Smith Family or Walk-In" autocomplete="off">
         </div>
+        <div class="form-group">
+          <label>Quick-Pick Hotel Guest (Optional)</label>
+          <div id="seatHotelGuestPills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+        <div class="form-group">
+          <label>Party Size</label>
+          <div class="party-pills" id="partySizePills">
+            <button type="button" class="party-pill" data-size="1">1</button>
+            <button type="button" class="party-pill active" data-size="2">2</button>
+            <button type="button" class="party-pill" data-size="3">3</button>
+            <button type="button" class="party-pill" data-size="4">4</button>
+            <button type="button" class="party-pill" data-size="5">5</button>
+            <button type="button" class="party-pill" data-size="6">6+</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:18px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" data-close="seatTableModal">Cancel</button>
+          <button type="submit" class="btn btn-gold" style="flex:2;">Seat Table &amp; Take Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table Order Modal -->
+  <div class="modal-backdrop" id="tableOrderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title serif" id="tableOrderTitle">Table Order</h2>
+        <button class="close-btn" data-close="tableOrderModal" type="button">&times;</button>
+      </div>
+
+      <div class="menu-tabs">
+        <button type="button" class="menu-tab-btn active" data-menu-cat="food">🍽️ Food Menu</button>
+        <button type="button" class="menu-tab-btn" data-menu-cat="drinks">🥂 Drinks Menu</button>
+      </div>
+
+      <div class="amenity-grid" id="menuItemsGrid"></div>
+
+      <form id="customMenuForm" style="margin-bottom:16px;">
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);margin-bottom:6px;font-weight:600;">Add Custom Food or Drink</div>
+        <div class="form-row">
+          <input type="text" id="customMenuDesc" placeholder="Custom item name" required>
+          <input type="number" id="customMenuPrice" placeholder="Price ($)" min="1" step="0.01" required>
+        </div>
+        <button type="submit" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;">+ Add Custom Item to Order</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);font-weight:600;">Current Table Order</span>
+        <span id="tableOrderSubtotal" style="color:var(--gold-light);font-weight:700;">$0.00</span>
+      </div>
+      <div class="charges-list" id="tableOrderList"></div>
+
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" data-close="tableOrderModal">Save &amp; Close</button>
+        <button type="button" class="btn btn-gold" style="flex:1;" id="btnGoToPayCheck">Pay Check &rarr;</button>
       </div>
     </div>
   </div>
 
-  <!-- Floating Status Toast -->
+  <!-- Restaurant Checkout Modal -->
+  <div class="modal-backdrop" id="restCheckoutModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title serif">The M Restaurant — Check</h2>
+        <button class="close-btn" data-close="restCheckoutModal" type="button">&times;</button>
+      </div>
+
+      <div class="folio-paper">
+        <div class="paid-stamp" id="restPaidStamp">PAID IN FULL</div>
+        <div class="folio-header">
+          <h3>The M Restaurant</h3>
+          <p>★★★★★ Fine Dining Check ★★★★★</p>
+        </div>
+        <div class="folio-meta" id="restFolioMeta"></div>
+        <table class="folio-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th style="text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="restFolioBody"></tbody>
+        </table>
+        <div class="folio-totals" id="restFolioTotals"></div>
+      </div>
+
+      <!-- Tip Selector -->
+      <div class="tip-panel" id="tipPanel">
+        <label style="margin-bottom:8px;">Add Gratuity / Tip</label>
+        <div class="tip-grid" id="tipButtons">
+          <button type="button" class="tip-btn active" data-tip-pct="0">No Tip<small>$0</small></button>
+          <button type="button" class="tip-btn" data-tip-pct="15">15%<small id="tipAmt15">$0</small></button>
+          <button type="button" class="tip-btn" data-tip-pct="18">18%<small id="tipAmt18">$0</small></button>
+          <button type="button" class="tip-btn" data-tip-pct="20">20%<small id="tipAmt20">$0</small></button>
+          <button type="button" class="tip-btn" data-tip-pct="25">25%<small id="tipAmt25">$0</small></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label for="customTipInput" style="margin:0;white-space:nowrap;">Custom Tip ($):</label>
+          <input type="number" id="customTipInput" placeholder="0.00" min="0" step="0.50" style="min-height:46px;padding:8px 12px;">
+        </div>
+      </div>
+
+      <!-- Payment Choices -->
+      <div id="restPaymentButtons" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold" style="flex:1;" id="btnRestPayCard">💳 Gold Card</button>
+          <button type="button" class="btn btn-emerald" style="flex:1;" id="btnRestPayCash">💵 Cash</button>
+        </div>
+        <button type="button" class="btn btn-royal" style="width:100%;" id="btnRestToggleRoomTab">🏨 Settle to Hotel Room Tab</button>
+
+        <!-- Occupied Rooms Picker -->
+        <div class="room-tab-panel" id="roomTabPanel">
+          <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--gold);font-weight:700;">
+            Select Occupied Room to Charge
+          </div>
+          <div class="room-pick-list" id="occupiedRoomsPicker"></div>
+        </div>
+      </div>
+
+      <div id="restCompleteWrap" style="display:none;margin-top:10px;">
+        <button type="button" class="btn btn-gold" style="width:100%;" id="btnFinalizeTable">Clear Table &amp; Finish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h2 class="modal-title serif">Reset M Hotel?</h2>
+        <button class="close-btn" data-close="resetModal" type="button">&times;</button>
+      </div>
+      <p style="color:var(--text-muted);line-height:1.5;margin-top:0;">
+        Choose what you would like to reset for a new pretend play session:
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">
+        <button type="button" class="btn btn-outline" id="btnResetHotelOnly">Reset Front Desk Rooms Only</button>
+        <button type="button" class="btn btn-outline" id="btnResetRestOnly">Reset Restaurant Tables Only</button>
+        <button type="button" class="btn btn-danger" id="btnResetEverything">Reset Both Hotel &amp; Restaurant</button>
+        <button type="button" class="btn btn-gold" data-close="resetModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- ======================================================================
@@ -1898,754 +1500,1211 @@
        ====================================================================== -->
   <script>
     (function () {
-      'use strict';
+      "use strict";
 
       /* ----------------------------------------------------------------------
-         1. EXACT 10-ROOM INVENTORY & LUXURY AMENITIES
+         1. INVENTORY, MENUS & DEFAULT DATA
          ---------------------------------------------------------------------- */
-      const STORAGE_KEY = 'm_hotel_luxury_concierge_v2';
+      var STORAGE_KEY = "m_hotel_suite_v3";
+      var LEGACY_STORAGE_KEY = "m_hotel_luxury_desk_v2";
 
-      const ROOMS = [
-        { number: '101', type: 'King Room', rate: 100, penthouse: false },
-        { number: '102', type: 'King Room', rate: 100, penthouse: false },
-        { number: '103', type: 'Double Room', rate: 100, penthouse: false },
-        { number: '104', type: 'Double Room', rate: 100, penthouse: false },
-        { number: '201', type: 'Two-Bed Double Room', rate: 150, penthouse: false },
-        { number: '202', type: 'Two-Bed Double Room', rate: 150, penthouse: false },
-        { number: '301', type: 'Luxury Suite', rate: 300, penthouse: false },
-        { number: '302', type: 'Luxury Suite', rate: 300, penthouse: false },
-        { number: '303', type: 'Luxury Suite', rate: 300, penthouse: false },
-        { number: '401', type: 'Royal Penthouse Suite', rate: 500, penthouse: true }
+      var DEFAULT_ROOMS = [
+        { id: 101, name: "Room 101", type: "King Room", rate: 100, tier: "king", guest: null },
+        { id: 102, name: "Room 102", type: "King Room", rate: 100, tier: "king", guest: null },
+        { id: 103, name: "Room 103", type: "Double Room", rate: 100, tier: "double", guest: null },
+        { id: 104, name: "Room 104", type: "Double Room", rate: 100, tier: "double", guest: null },
+        { id: 201, name: "Room 201", type: "Two-Bed Double Room", rate: 150, tier: "twobed", guest: null },
+        { id: 202, name: "Room 202", type: "Two-Bed Double Room", rate: 150, tier: "twobed", guest: null },
+        { id: 301, name: "Suite 301", type: "Luxury Suite", rate: 300, tier: "suite", guest: null },
+        { id: 302, name: "Suite 302", type: "Luxury Suite", rate: 300, tier: "suite", guest: null },
+        { id: 303, name: "Suite 303", type: "Luxury Suite", rate: 300, tier: "suite", guest: null },
+        { id: 401, name: "Suite 401", type: "Royal Penthouse Suite", rate: 500, tier: "penthouse", guest: null }
       ];
 
-      const LUXURY_AMENITIES = [
-        { icon: '🍽️', name: 'Room Service Feast', price: 25 },
-        { icon: '🍨', name: 'Gourmet Sundae', price: 12 },
-        { icon: '🫧', name: 'Royal Spa & Bubble Bath', price: 45 },
-        { icon: '🏖️', name: 'Poolside Cabana', price: 30 },
-        { icon: '🍓', name: 'Chocolate Strawberries', price: 18 },
-        { icon: '🚘', name: 'Valet Parking', price: 20 },
-        { icon: '🎬', name: 'Private Movie Night', price: 15 },
-        { icon: '🍫', name: 'Mini Bar Treat', price: 10 }
+      var DEFAULT_TABLES = [
+        { id: 1, name: "Table 1", seats: "2 Seats • Window", vip: false, party: null },
+        { id: 2, name: "Table 2", seats: "2 Seats • Window", vip: false, party: null },
+        { id: 3, name: "Table 3", seats: "2 Seats • Patio", vip: false, party: null },
+        { id: 4, name: "Table 4", seats: "4 Seats • Main Dining", vip: false, party: null },
+        { id: 5, name: "Table 5", seats: "4 Seats • Main Dining", vip: false, party: null },
+        { id: 6, name: "Table 6", seats: "4 Seats • Booth", vip: false, party: null },
+        { id: 7, name: "Table 7", seats: "6 Seats • Lounge", vip: false, party: null },
+        { id: 8, name: "Table 8", seats: "6 Seats • Private Alcove", vip: false, party: null },
+        { id: 9, name: "Table 9", seats: "VIP Chef's Table", vip: true, party: null }
       ];
+
+      var QUICK_AMENITIES = [
+        { name: "🍽️ Gourmet Room Service", price: 45 },
+        { name: "🍫 Belgian Truffle Box", price: 25 },
+        { name: "🥂 Sparkling Apple Cider", price: 20 },
+        { name: "🏊 Poolside VIP Cabana", price: 75 },
+        { name: "🛁 Kids Luxury Spa Robe", price: 40 },
+        { name: "🎬 Suite Movie Night", price: 18 },
+        { name: "🚗 Royal Valet Service", price: 35 },
+        { name: "🕰️ Late Checkout Privilege", price: 60 }
+      ];
+
+      var RESTAURANT_MENU = {
+        food: [
+          { name: "🍝 Truffle Spaghetti", price: 18 },
+          { name: "🍕 Margherita Flatbread", price: 16 },
+          { name: "🍔 Wagyu Mini Burgers", price: 20 },
+          { name: "🍗 Golden Crispy Chicken", price: 17 },
+          { name: "🐟 Glazed King Salmon", price: 28 },
+          { name: "🥪 Club Royale Sandwich", price: 15 },
+          { name: "🥗 Classic Caesar Salad", price: 12 },
+          { name: "🍟 Parmesan Truffle Fries", price: 9 },
+          { name: "🍦 Artisan Gelato Sundae", price: 10 },
+          { name: "🍰 Chocolate Lava Cake", price: 12 }
+        ],
+        drinks: [
+          { name: "🥂 Sparkling Apple Cider", price: 8 },
+          { name: "🍋 Fresh Pink Lemonade", price: 6 },
+          { name: "🍓 Strawberry Mocktail", price: 9 },
+          { name: "🍫 Belgian Hot Chocolate", price: 7 },
+          { name: "🍊 Fresh Orange Juice", price: 6 },
+          { name: "🥛 Vanilla Milkshake", price: 8 },
+          { name: "💧 Sparkling Water", price: 5 },
+          { name: "☕ Café Latte", price: 6 }
+        ]
+      };
 
       /* ----------------------------------------------------------------------
-         2. STATE & PERSISTENCE (localStorage)
+         2. STATE & PERSISTENCE (WITH TRY/CATCH FALLBACK)
          ---------------------------------------------------------------------- */
-      let deskState = {};
-      let activeRoomNumber = null;
-      let currentFilter = 'all';
-      let bellEnabled = true;
-      let toastTimeout = null;
+      var state = {
+        mode: "hotel",
+        rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
+        tables: JSON.parse(JSON.stringify(DEFAULT_TABLES)),
+        hotelFilter: "all",
+        restFilter: "all",
+        soundOn: true,
+        activeChargeRoomId: null,
+        activeCheckoutRoomId: null,
+        activeOrderTableId: null,
+        activeMenuCat: "food",
+        activeRestCheckoutTableId: null,
+        selectedPartySize: 2,
+        tipMode: "pct",
+        tipPct: 0,
+        customTip: 0
+      };
 
-      function createFreshState() {
-        const fresh = {};
-        ROOMS.forEach(function (room) {
-          fresh[room.number] = null;
-        });
-        return fresh;
-      }
-
-      function loadState() {
+      function safeLoad() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            deskState = createFreshState();
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.rooms) && parsed.rooms.length === 10) {
+              state.rooms = parsed.rooms;
+            }
+            if (parsed && Array.isArray(parsed.tables) && parsed.tables.length === 9) {
+              state.tables = parsed.tables;
+            }
+            if (typeof parsed.soundOn === "boolean") {
+              state.soundOn = parsed.soundOn;
+            }
             return;
           }
-          const parsed = JSON.parse(raw);
-          const validated = createFreshState();
-          ROOMS.forEach(function (room) {
-            if (parsed && parsed[room.number] && typeof parsed[room.number] === 'object') {
-              validated[room.number] = parsed[room.number];
+          var legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            var legacy = JSON.parse(legacyRaw);
+            if (legacy && Array.isArray(legacy.rooms) && legacy.rooms.length === 10) {
+              state.rooms = legacy.rooms;
             }
-          });
-          deskState = validated;
-        } catch (err) {
-          deskState = createFreshState();
+            if (typeof legacy.soundOn === "boolean") {
+              state.soundOn = legacy.soundOn;
+            }
+          }
+        } catch (e) {
+          // Fallback silently to in-memory state
         }
       }
 
-      function saveState() {
+      function safeSave() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(deskState));
-        } catch (err) {
-          // Gracefully ignore storage restrictions
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            rooms: state.rooms,
+            tables: state.tables,
+            soundOn: state.soundOn
+          }));
+        } catch (e) {
+          // Ignore storage quota or private mode errors
         }
       }
 
       /* ----------------------------------------------------------------------
-         3. SYNTHESIZED BRASS CONCIERGE BELL (WEB AUDIO API — 100% OFFLINE)
+         3. UTILITIES & SYNTHESIZED BRASS CONCIERGE BELL
          ---------------------------------------------------------------------- */
-      function ringConciergeBell() {
-        if (!bellEnabled) return;
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          const now = ctx.currentTime;
-
-          // Layered brass bell overtones for a rich, resonant concierge "ding!"
-          const partials = [
-            { freq: 1174.66, amp: 0.22, decay: 1.35 },
-            { freq: 2349.32, amp: 0.11, decay: 0.95 },
-            { freq: 3520.00, amp: 0.05, decay: 0.65 }
-          ];
-
-          partials.forEach(function (p) {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(p.freq, now);
-
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(p.amp, now + 0.008);
-            gain.gain.exponentialRampToValueAtTime(0.0005, now + p.decay);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + p.decay + 0.05);
-          });
-        } catch (err) {
-          // Ignore audio playback errors if blocked
-        }
-      }
-
-      /* ----------------------------------------------------------------------
-         4. DATE, CURRENCY & CALCULATION UTILITIES
-         ---------------------------------------------------------------------- */
-      function toInputDate(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const d = String(dateObj.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + d;
-      }
-
-      function parseInputDate(str) {
-        if (!str || typeof str !== 'string') return null;
-        const parts = str.split('-').map(Number);
-        if (parts.length !== 3 || parts.some(isNaN)) return null;
-        return new Date(parts[0], parts[1] - 1, parts[2]);
-      }
-
-      function addDays(dateStr, days) {
-        const dt = parseInputDate(dateStr);
-        if (!dt) return dateStr;
-        dt.setDate(dt.getDate() + days);
-        return toInputDate(dt);
-      }
-
-      function calculateNights(checkInStr, checkOutStr) {
-        const start = parseInputDate(checkInStr);
-        const end = parseInputDate(checkOutStr);
-        if (!start || !end) return 0;
-        return Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-      }
-
-      function formatDisplayDate(dateStr) {
-        const dt = parseInputDate(dateStr);
-        if (!dt) return '—';
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return months[dt.getMonth()] + ' ' + dt.getDate() + ', ' + dt.getFullYear();
-      }
-
-      function formatShortDate(dateStr) {
-        const dt = parseInputDate(dateStr);
-        if (!dt) return '—';
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return months[dt.getMonth()] + ' ' + dt.getDate();
-      }
-
-      function formatTimestamp() {
-        const now = new Date();
-        let hours = now.getHours();
-        const mins = String(now.getMinutes()).padStart(2, '0');
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12 || 12;
-        return hours + ':' + mins + ' ' + ampm;
-      }
-
-      function formatCurrency(amount, alwaysShowCents) {
-        const num = Number(amount) || 0;
-        const isWhole = Math.abs(num - Math.round(num)) < 0.001;
-        const decimals = alwaysShowCents ? 2 : (isWhole ? 0 : 2);
-        return '$' + num.toLocaleString('en-US', {
-          minimumFractionDigits: decimals,
+      function formatMoney(n) {
+        return "$" + Number(n || 0).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
           maximumFractionDigits: 2
         });
       }
 
-      function escapeHtml(text) {
-        return String(text)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+      function formatMoneyShort(n) {
+        var num = Number(n || 0);
+        if (Math.abs(num % 1) < 0.001) return "$" + Math.round(num).toLocaleString("en-US");
+        return formatMoney(num);
       }
 
-      function getRoom(roomNumber) {
-        return ROOMS.find(function (r) { return r.number === roomNumber; });
+      function todayISO(offsetDays) {
+        var d = new Date();
+        d.setDate(d.getDate() + (offsetDays || 0));
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
       }
 
-      function computeBookingTotals(room, booking) {
-        const nights = Math.max(1, calculateNights(booking.checkIn, booking.checkOut));
-        const roomSubtotal = nights * room.rate;
-        const chargesSubtotal = (booking.charges || []).reduce(function (sum, item) {
-          return sum + (Number(item.price) || 0);
+      function calcNights(checkIn, checkOut) {
+        var d1 = new Date(checkIn + "T00:00:00");
+        var d2 = new Date(checkOut + "T00:00:00");
+        var diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        return isNaN(diff) ? 0 : diff;
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return "";
+        var parts = iso.split("-");
+        var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function currentTimeStamp() {
+        return new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getRoom(id) {
+        return state.rooms.find(function (r) { return r.id === Number(id); });
+      }
+
+      function getTable(id) {
+        return state.tables.find(function (t) { return t.id === Number(id); });
+      }
+
+      function getRoomChargesTotal(room) {
+        if (!room.guest || !room.guest.charges) return 0;
+        return room.guest.charges.reduce(function (sum, c) { return sum + Number(c.price || 0); }, 0);
+      }
+
+      function getRoomStayTotal(room) {
+        if (!room.guest) return 0;
+        return room.guest.nights * room.rate;
+      }
+
+      function getRoomGrandTotal(room) {
+        return getRoomStayTotal(room) + getRoomChargesTotal(room);
+      }
+
+      function getTableSubtotal(table) {
+        if (!table.party || !table.party.items) return 0;
+        return table.party.items.reduce(function (sum, it) {
+          return sum + Number(it.price || 0) * Number(it.qty || 1);
         }, 0);
-        return {
-          nights: nights,
-          roomSubtotal: roomSubtotal,
-          chargesSubtotal: chargesSubtotal,
-          grandTotal: roomSubtotal + chargesSubtotal
-        };
       }
 
+      function getTableItemCount(table) {
+        if (!table.party || !table.party.items) return 0;
+        return table.party.items.reduce(function (sum, it) {
+          return sum + Number(it.qty || 1);
+        }, 0);
+      }
+
+      function playBell() {
+        if (!state.soundOn) return;
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          var now = ctx.currentTime;
+          var freqs = [1174.66, 2349.32, 3520.0];
+          freqs.forEach(function (f, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.08 / (idx + 1), now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.4);
+          });
+        } catch (e) {
+          // Ignore if audio context is restricted
+        }
+      }
+
+      var toastTimer = null;
       function showToast(msg) {
-        const el = document.getElementById('toast');
+        var el = document.getElementById("toast");
         el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(function () {
-          el.classList.remove('show');
-        }, 2300);
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2600);
       }
 
-      function showInlineAlert(id, msg) {
-        const el = document.getElementById(id);
-        el.textContent = msg;
-        el.classList.add('show');
-      }
-
-      function hideInlineAlert(id) {
-        const el = document.getElementById(id);
-        el.textContent = '';
-        el.classList.remove('show');
-      }
-
-      /* ----------------------------------------------------------------------
-         5. MODAL HELPERS
-         ---------------------------------------------------------------------- */
       function openModal(id) {
-        document.getElementById(id).classList.add('open');
+        document.getElementById(id).classList.add("open");
       }
 
       function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-      }
-
-      function closeAllModals() {
-        document.querySelectorAll('.modal-overlay.open').forEach(function (m) {
-          m.classList.remove('open');
-        });
+        document.getElementById(id).classList.remove("open");
       }
 
       /* ----------------------------------------------------------------------
-         6. RENDER DASHBOARD, COUNTERS & FILTERED ROOM CARDS
+         4. MODE SWITCHING & HEADER STATS
          ---------------------------------------------------------------------- */
-      function renderDashboard() {
-        let occupiedCount = 0;
-        let availableCount = 0;
-        let activeFolioTotal = 0;
+      function setMode(mode) {
+        state.mode = mode;
+        document.getElementById("modeHotelBtn").classList.toggle("active", mode === "hotel");
+        document.getElementById("modeRestaurantBtn").classList.toggle("active", mode === "restaurant");
+        document.getElementById("hotelView").classList.toggle("active", mode === "hotel");
+        document.getElementById("restaurantView").classList.toggle("active", mode === "restaurant");
+        document.getElementById("brandSubtitle").textContent =
+          mode === "hotel" ? "Grand Luxury Concierge" : "The M Restaurant & Lounge";
+        updateHeaderStats();
+        if (mode === "hotel") renderRooms();
+        else renderTables();
+      }
 
-        ROOMS.forEach(function (room) {
-          const booking = deskState[room.number];
-          if (booking) {
-            occupiedCount++;
-            activeFolioTotal += computeBookingTotals(room, booking).grandTotal;
-          } else {
-            availableCount++;
-          }
-        });
+      function updateHeaderStats() {
+        document.getElementById("btnSound").textContent = state.soundOn ? "🔔 ON" : "🔕 OFF";
+        if (state.mode === "hotel") {
+          var occ = 0;
+          var rev = 0;
+          state.rooms.forEach(function (r) {
+            if (r.guest) {
+              occ++;
+              rev += getRoomGrandTotal(r);
+            }
+          });
+          document.getElementById("statLabel1").textContent = "Occupancy";
+          document.getElementById("statValue1").textContent = occ + " / 10 Suites";
+          document.getElementById("statLabel2").textContent = "Active Folios";
+          document.getElementById("statValue2").textContent = formatMoneyShort(rev);
+        } else {
+          var seated = 0;
+          var tabs = 0;
+          state.tables.forEach(function (t) {
+            if (t.party) {
+              seated++;
+              tabs += getTableSubtotal(t);
+            }
+          });
+          document.getElementById("statLabel1").textContent = "Dining Floor";
+          document.getElementById("statValue1").textContent = seated + " / 9 Tables";
+          document.getElementById("statLabel2").textContent = "Open Tabs";
+          document.getElementById("statValue2").textContent = formatMoneyShort(tabs);
+        }
+      }
 
-        // Update Header Metrics & Filter Tab Counts
-        document.getElementById('occupancyText').textContent = occupiedCount + ' / ' + ROOMS.length + ' Suites Occupied';
-        document.getElementById('activeRevenueText').textContent = formatCurrency(activeFolioTotal, false);
-        document.getElementById('countAll').textContent = ROOMS.length;
-        document.getElementById('countAvailable').textContent = availableCount;
-        document.getElementById('countOccupied').textContent = occupiedCount;
+      /* ----------------------------------------------------------------------
+         5. MODE 1 — FRONT DESK (10 ROOMS)
+         ---------------------------------------------------------------------- */
+      function renderRooms() {
+        updateHeaderStats();
+        var grid = document.getElementById("roomsGrid");
+        grid.innerHTML = "";
 
-        // Filter rooms
-        const filteredRooms = ROOMS.filter(function (room) {
-          const isOccupied = Boolean(deskState[room.number]);
-          if (currentFilter === 'available') return !isOccupied;
-          if (currentFilter === 'occupied') return isOccupied;
+        var filtered = state.rooms.filter(function (r) {
+          if (state.hotelFilter === "available") return !r.guest;
+          if (state.hotelFilter === "occupied") return !!r.guest;
           return true;
         });
 
-        const grid = document.getElementById('roomsGrid');
-        grid.innerHTML = '';
-
-        if (filteredRooms.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'empty-filter-state';
-          empty.textContent = currentFilter === 'occupied'
-            ? 'No suites are currently occupied. Select "All Rooms" or "Available" to register a guest.'
-            : 'All 10 suites are currently occupied at M Hotel!';
-          grid.appendChild(empty);
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:42px;color:var(--text-muted);font-style:italic;">No rooms match this filter right now.</div>';
           return;
         }
 
-        filteredRooms.forEach(function (room) {
-          const booking = deskState[room.number];
-          const isOccupied = Boolean(booking);
+        filtered.forEach(function (room) {
+          var card = document.createElement("article");
+          card.className = "room-card" + (room.guest ? " occupied" : "") + (room.tier === "penthouse" ? " penthouse" : "");
 
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'room-card' +
-            (isOccupied ? ' occupied' : ' available') +
-            (room.penthouse ? ' penthouse' : '');
-
-          let footerHtml = '';
-          if (isOccupied) {
-            const totals = computeBookingTotals(room, booking);
-            const nightWord = totals.nights === 1 ? 'Night' : 'Nights';
-            footerHtml =
-              '<div class="occupied-guest-row">' +
-                '<span class="occupied-guest-name">' + escapeHtml(booking.guestName) + '</span>' +
-                '<span class="occupied-balance">' + formatCurrency(totals.grandTotal, false) + '</span>' +
+          var crown = room.tier === "penthouse" ? "👑 " : "";
+          var html =
+            '<div class="room-top">' +
+              '<div>' +
+                '<div class="room-number">' + crown + room.name + '</div>' +
+                '<div class="room-type">' + room.type + '</div>' +
               '</div>' +
-              '<div class="occupied-dates">' +
-                formatShortDate(booking.checkIn) + ' → ' + formatShortDate(booking.checkOut) +
-                ' (' + totals.nights + ' ' + nightWord + ')' +
+              '<div class="rate-badge">' + formatMoneyShort(room.rate) + ' / night</div>' +
+            '</div>' +
+            '<div class="status-row">' +
+              '<span class="status-pill ' + (room.guest ? 'status-occupied' : 'status-available') + '">' +
+                (room.guest ? '● Occupied' : '● Available') +
+              '</span>' +
+              (room.guest ? '<span style="color:var(--text-muted);font-size:0.8rem;">' + room.guest.charges.length + ' extra charge(s)</span>' : '') +
+            '</div>';
+
+          if (room.guest) {
+            var total = getRoomGrandTotal(room);
+            html +=
+              '<div class="guest-box">' +
+                '<div class="guest-name">' + escapeHtml(room.guest.name) + '</div>' +
+                '<div class="guest-meta">' +
+                  'Stay: ' + formatDisplayDate(room.guest.checkIn) + ' &rarr; ' + formatDisplayDate(room.guest.checkOut) + '<br>' +
+                  room.guest.nights + ' Night' + (room.guest.nights > 1 ? 's' : '') + ' (' + formatMoneyShort(getRoomStayTotal(room)) + ')' +
+                '</div>' +
+                '<div class="guest-total">' +
+                  '<span>Current Folio</span>' +
+                  '<span>' + formatMoney(total) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-actions">' +
+                '<button class="btn btn-outline btn-sm" data-action="keycard" data-id="' + room.id + '">🔑 Key Card</button>' +
+                '<button class="btn btn-outline btn-sm" data-action="charges" data-id="' + room.id + '">+ Charges</button>' +
+                '<button class="btn btn-gold btn-sm" data-action="checkout" data-id="' + room.id + '">Checkout</button>' +
               '</div>';
           } else {
-            footerHtml =
-              '<div class="available-cta">' +
-                '<span>Tap to Check In Guest</span>' +
-                '<span>→</span>' +
+            html +=
+              '<div class="empty-box">Prepared &amp; awaiting VIP arrival.</div>' +
+              '<div class="card-actions">' +
+                '<button class="btn btn-gold" data-action="checkin" data-id="' + room.id + '">Check In Guest</button>' +
               '</div>';
           }
 
-          card.innerHTML =
-            '<div class="room-card-top">' +
-              '<div class="room-num-block">' +
-                '<span class="room-label-tiny">' + (room.penthouse ? '★ Penthouse' : 'Suite / Room') + '</span>' +
-                '<span class="room-number">' + room.number + '</span>' +
-              '</div>' +
-              '<span class="status-pill ' + (isOccupied ? 'occupied' : 'available') + '">' +
-                '<span class="status-dot"></span>' +
-                (isOccupied ? 'Occupied' : 'Available') +
-              '</span>' +
-            '</div>' +
-            '<div class="room-category-row">' +
-              '<span class="category-badge">' + (room.penthouse ? '👑 ' : '✦ ') + escapeHtml(room.type) + '</span>' +
-              '<div class="room-rate"><strong>' + formatCurrency(room.rate, false) + '</strong> / night</div>' +
-            '</div>' +
-            '<div class="room-divider"></div>' +
-            '<div class="room-card-footer">' + footerHtml + '</div>';
-
-          card.addEventListener('click', function () {
-            if (isOccupied) {
-              openManageModal(room.number);
-            } else {
-              openCheckInModal(room.number);
-            }
-          });
-
+          card.innerHTML = html;
           grid.appendChild(card);
         });
       }
 
-      /* ----------------------------------------------------------------------
-         7. CHECK-IN & VIP KEY CARD FLOW
-         ---------------------------------------------------------------------- */
-      function openCheckInModal(roomNumber) {
-        activeRoomNumber = roomNumber;
-        const room = getRoom(roomNumber);
+      function openCheckIn(roomId) {
+        var room = getRoom(roomId);
         if (!room) return;
-
-        document.getElementById('checkInModalHeader').className =
-          'modal-header' + (room.penthouse ? ' penthouse-header' : '');
-        document.getElementById('checkInModalTitle').textContent = 'Check-In — Room ' + room.number;
-        document.getElementById('checkInModalSub').textContent =
-          room.type + ' • ' + formatCurrency(room.rate, true) + ' / night';
-
-        const todayStr = toInputDate(new Date());
-        const tomorrowStr = addDays(todayStr, 1);
-
-        document.getElementById('guestNameInput').value = '';
-        document.getElementById('checkInDateInput').value = todayStr;
-        document.getElementById('checkOutDateInput').value = tomorrowStr;
-        hideInlineAlert('checkInAlert');
-
-        updateCheckInEstimate();
-        openModal('checkInModal');
-
-        setTimeout(function () {
-          document.getElementById('guestNameInput').focus();
-        }, 120);
+        document.getElementById("ciRoomId").value = room.id;
+        document.getElementById("checkinTitle").textContent = "Check In — " + room.name + " (" + room.type + ")";
+        document.getElementById("ciGuestName").value = "";
+        document.getElementById("ciCheckIn").value = todayISO(0);
+        document.getElementById("ciCheckOut").value = todayISO(1);
+        document.getElementById("checkinError").style.display = "none";
+        updateCheckInPreview();
+        openModal("checkinModal");
+        setTimeout(function () { document.getElementById("ciGuestName").focus(); }, 100);
       }
 
-      function updateCheckInEstimate() {
-        const room = getRoom(activeRoomNumber);
-        if (!room) return false;
-
-        const inStr = document.getElementById('checkInDateInput').value;
-        const outStr = document.getElementById('checkOutDateInput').value;
-        const nights = calculateNights(inStr, outStr);
-
-        if (nights < 1) {
-          document.getElementById('stayEstimateDetail').textContent = 'Check-out date must be after check-in';
-          document.getElementById('stayEstimateTotal').textContent = '—';
-          showInlineAlert('checkInAlert', 'Please select a check-out date at least 1 night after check-in.');
-          return false;
+      function updateCheckInPreview() {
+        var room = getRoom(document.getElementById("ciRoomId").value);
+        if (!room) return;
+        var ci = document.getElementById("ciCheckIn").value;
+        var co = document.getElementById("ciCheckOut").value;
+        var nights = calcNights(ci, co);
+        var err = document.getElementById("checkinError");
+        if (nights <= 0) {
+          document.getElementById("ciStayDetail").textContent = "Select a later check-out date";
+          document.getElementById("ciStayTotal").textContent = "$0";
+          err.textContent = "Check-out date must be at least 1 night after check-in.";
+          err.style.display = "block";
+        } else {
+          err.style.display = "none";
+          document.getElementById("ciStayDetail").textContent = nights + " Night" + (nights > 1 ? "s" : "") + " × " + formatMoneyShort(room.rate);
+          document.getElementById("ciStayTotal").textContent = formatMoneyShort(nights * room.rate);
         }
-
-        hideInlineAlert('checkInAlert');
-        const nightWord = nights === 1 ? 'Night' : 'Nights';
-        document.getElementById('stayEstimateDetail').textContent =
-          nights + ' ' + nightWord + ' × ' + formatCurrency(room.rate, true);
-        document.getElementById('stayEstimateTotal').textContent = formatCurrency(nights * room.rate, true);
-        return true;
       }
 
-      function handleCheckInSubmit(e) {
-        e.preventDefault();
-        const room = getRoom(activeRoomNumber);
-        if (!room) return;
+      function showKeyCard(room) {
+        if (!room || !room.guest) return;
+        document.getElementById("kcRoom").textContent = room.name;
+        document.getElementById("kcType").textContent = room.type;
+        document.getElementById("kcGuest").textContent = room.guest.name;
+        document.getElementById("kcDates").textContent = formatDisplayDate(room.guest.checkIn) + " — " + formatDisplayDate(room.guest.checkOut);
+        document.getElementById("kcNights").textContent = room.guest.nights + " Night" + (room.guest.nights > 1 ? "s" : "");
+        openModal("keycardModal");
+      }
 
-        const guestName = document.getElementById('guestNameInput').value.trim();
-        const checkIn = document.getElementById('checkInDateInput').value;
-        const checkOut = document.getElementById('checkOutDateInput').value;
+      function openCharges(roomId) {
+        var room = getRoom(roomId);
+        if (!room || !room.guest) return;
+        state.activeChargeRoomId = room.id;
+        document.getElementById("chargesTitle").textContent = room.name + " — " + room.guest.name;
+        renderChargesList(room);
+        openModal("chargesModal");
+      }
 
-        if (!guestName) {
-          showInlineAlert('checkInAlert', 'Please enter the guest\'s name to complete registration.');
-          document.getElementById('guestNameInput').focus();
+      function renderChargesList(room) {
+        var list = document.getElementById("chargesList");
+        var sub = getRoomChargesTotal(room);
+        document.getElementById("chargesSubtotal").textContent = formatMoney(sub);
+
+        if (!room.guest.charges.length) {
+          list.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:16px;font-style:italic;">No extra room charges posted yet.</div>';
           return;
         }
 
-        const nights = calculateNights(checkIn, checkOut);
-        if (nights < 1) {
-          document.getElementById('checkOutDateInput').value = addDays(checkIn, 1);
-          updateCheckInEstimate();
-          showInlineAlert('checkInAlert', 'Check-out date adjusted to 1 night later. Tap Complete Check-In to confirm.');
-          return;
-        }
-
-        deskState[room.number] = {
-          guestName: guestName,
-          checkIn: checkIn,
-          checkOut: checkOut,
-          charges: []
-        };
-
-        saveState();
-        renderDashboard();
-        closeModal('checkInModal');
-        ringConciergeBell();
-
-        // Populate & show Metallic VIP Key Card
-        document.getElementById('keyCardModalHeader').className =
-          'modal-header' + (room.penthouse ? ' penthouse-header' : '');
-        document.getElementById('vipKeyCardVisual').className =
-          'vip-keycard' + (room.penthouse ? ' penthouse-card' : '');
-        document.getElementById('keyCardRoomNumber').textContent = 'ROOM ' + room.number;
-        document.getElementById('keyCardRoomType').textContent = room.type;
-        document.getElementById('keyCardGuestName').textContent = guestName;
-        const nightWord = nights === 1 ? 'Night' : 'Nights';
-        document.getElementById('keyCardStayDates').textContent =
-          formatDisplayDate(checkIn) + ' — ' + formatDisplayDate(checkOut) + '  •  ' + nights + ' ' + nightWord;
-
-        openModal('keyCardModal');
+        list.innerHTML = "";
+        room.guest.charges.forEach(function (ch, idx) {
+          var row = document.createElement("div");
+          row.className = "charge-item";
+          row.innerHTML =
+            '<div>' +
+              '<div style="font-weight:600;">' + escapeHtml(ch.desc) + '</div>' +
+              '<span class="charge-time">Posted at ' + escapeHtml(ch.time) + '</span>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:10px;">' +
+              '<span style="color:var(--gold-light);font-weight:700;">' + formatMoney(ch.price) + '</span>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-remove-charge="' + idx + '" style="min-height:36px;padding:4px 10px;">&times;</button>' +
+            '</div>';
+          list.appendChild(row);
+        });
       }
 
-      /* ----------------------------------------------------------------------
-         8. OCCUPIED SUITE MANAGEMENT & CONCIERGE CHARGES
-         ---------------------------------------------------------------------- */
-      function renderAmenitiesButtons() {
-        const container = document.getElementById('amenitiesGrid');
-        container.innerHTML = '';
+      function addChargeToRoom(room, desc, price, silent) {
+        if (!room || !room.guest) return;
+        room.guest.charges.push({
+          desc: desc,
+          price: Number(price),
+          time: currentTimeStamp()
+        });
+        safeSave();
+        if (!silent) {
+          renderChargesList(room);
+          renderRooms();
+          playBell();
+          showToast("Added " + desc + " (" + formatMoney(price) + ")");
+        }
+      }
 
-        LUXURY_AMENITIES.forEach(function (item) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'amenity-btn';
-          btn.innerHTML =
-            '<span class="amenity-icon" aria-hidden="true">' + item.icon + '</span>' +
-            '<span class="amenity-info">' +
-              '<span class="amenity-name">' + escapeHtml(item.name) + '</span>' +
-              '<span class="amenity-price">+' + formatCurrency(item.price, false) + '</span>' +
-            '</span>';
+      function openCheckout(roomId) {
+        var room = getRoom(roomId);
+        if (!room || !room.guest) return;
+        state.activeCheckoutRoomId = room.id;
 
-          btn.addEventListener('click', function () {
-            addChargeToActiveRoom(item.icon + ' ' + item.name, item.price);
+        document.getElementById("paidStamp").classList.remove("visible");
+        document.getElementById("paymentButtons").style.display = "flex";
+        document.getElementById("completeCheckoutWrap").style.display = "none";
+
+        var stayTotal = getRoomStayTotal(room);
+        var chargesTotal = getRoomChargesTotal(room);
+        var grandTotal = stayTotal + chargesTotal;
+
+        document.getElementById("folioMeta").innerHTML =
+          '<div><strong>Guest:</strong> ' + escapeHtml(room.guest.name) + '</div>' +
+          '<div><strong>Room:</strong> ' + room.name + ' (' + room.type + ')</div>' +
+          '<div><strong>Check-In:</strong> ' + formatDisplayDate(room.guest.checkIn) + '</div>' +
+          '<div><strong>Check-Out:</strong> ' + formatDisplayDate(room.guest.checkOut) + '</div>';
+
+        var bodyHtml =
+          '<tr>' +
+            '<td>' + room.type + ' (' + room.guest.nights + ' Night' + (room.guest.nights > 1 ? 's' : '') + ' @ ' + formatMoneyShort(room.rate) + ')</td>' +
+            '<td class="amt">' + formatMoney(stayTotal) + '</td>' +
+          '</tr>';
+
+        if (room.guest.charges.length) {
+          room.guest.charges.forEach(function (ch) {
+            bodyHtml +=
+              '<tr>' +
+                '<td>' + escapeHtml(ch.desc) + ' <span style="color:#7c6220;font-size:0.78rem;">(' + escapeHtml(ch.time) + ')</span></td>' +
+                '<td class="amt">' + formatMoney(ch.price) + '</td>' +
+              '</tr>';
           });
+        } else {
+          bodyHtml += '<tr><td style="color:#6d7280;font-style:italic;">No additional room charges</td><td class="amt">$0.00</td></tr>';
+        }
+        document.getElementById("folioBody").innerHTML = bodyHtml;
 
+        document.getElementById("folioTotals").innerHTML =
+          '<div class="folio-total-row"><span>Room Stay Subtotal</span><span>' + formatMoney(stayTotal) + '</span></div>' +
+          '<div class="folio-total-row"><span>Room Charges Subtotal</span><span>' + formatMoney(chargesTotal) + '</span></div>' +
+          '<div class="folio-total-row folio-grand"><span>Total Due</span><span>' + formatMoney(grandTotal) + '</span></div>';
+
+        openModal("checkoutModal");
+      }
+
+      function settleHotelPayment(method) {
+        document.getElementById("paidStamp").classList.add("visible");
+        document.getElementById("paymentButtons").style.display = "none";
+        document.getElementById("completeCheckoutWrap").style.display = "block";
+        playBell();
+        showToast("Folio settled via " + method + "!");
+      }
+
+      function finalizeHotelCheckout() {
+        var room = getRoom(state.activeCheckoutRoomId);
+        if (!room) return;
+        var guestName = room.guest ? room.guest.name : "Guest";
+        room.guest = null;
+        safeSave();
+        closeModal("checkoutModal");
+        renderRooms();
+        showToast(guestName + " checked out. " + room.name + " is ready!");
+      }
+
+      /* ----------------------------------------------------------------------
+         6. MODE 2 — THE M RESTAURANT (9 TABLES)
+         ---------------------------------------------------------------------- */
+      function renderTables() {
+        updateHeaderStats();
+        var grid = document.getElementById("tablesGrid");
+        grid.innerHTML = "";
+
+        var filtered = state.tables.filter(function (t) {
+          if (state.restFilter === "available") return !t.party;
+          if (state.restFilter === "occupied") return !!t.party;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:42px;color:var(--text-muted);font-style:italic;">No tables match this filter right now.</div>';
+          return;
+        }
+
+        filtered.forEach(function (table) {
+          var card = document.createElement("article");
+          card.className = "room-card" + (table.party ? " occupied" : "") + (table.vip ? " vip-table" : "");
+          var badge = table.vip ? "👑 " : "🍽️ ";
+
+          var html =
+            '<div class="room-top">' +
+              '<div>' +
+                '<div class="room-number">' + badge + table.name + '</div>' +
+                '<div class="room-type">' + table.seats + '</div>' +
+              '</div>' +
+              (table.party ? '<div class="rate-badge">Party of ' + table.party.size + '</div>' : '') +
+            '</div>' +
+            '<div class="status-row">' +
+              '<span class="status-pill ' + (table.party ? 'status-occupied' : 'status-available') + '">' +
+                (table.party ? '● Seated' : '● Available') +
+              '</span>' +
+              (table.party ? '<span style="color:var(--text-muted);font-size:0.8rem;">' + getTableItemCount(table) + ' item(s)</span>' : '') +
+            '</div>';
+
+          if (table.party) {
+            var sub = getTableSubtotal(table);
+            var previewItems = table.party.items.slice(0, 2).map(function (i) {
+              return i.qty + "× " + i.name;
+            }).join(", ");
+            if (table.party.items.length > 2) previewItems += " +" + (table.party.items.length - 2) + " more";
+            if (!previewItems) previewItems = "No food or drinks ordered yet.";
+
+            html +=
+              '<div class="guest-box">' +
+                '<div class="guest-name">' + escapeHtml(table.party.name) + '</div>' +
+                '<div class="guest-meta">' +
+                  'Seated at ' + escapeHtml(table.party.seatedAt) + '<br>' +
+                  escapeHtml(previewItems) +
+                '</div>' +
+                '<div class="guest-total">' +
+                  '<span>Current Check</span>' +
+                  '<span>' + formatMoney(sub) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-actions">' +
+                '<button class="btn btn-outline btn-sm" data-rest-action="order" data-id="' + table.id + '">+ Food / Drinks</button>' +
+                '<button class="btn btn-gold btn-sm" data-rest-action="pay" data-id="' + table.id + '">Pay Check</button>' +
+              '</div>';
+          } else {
+            html +=
+              '<div class="empty-box">Table set &amp; ready for guests.</div>' +
+              '<div class="card-actions">' +
+                '<button class="btn btn-gold" data-rest-action="seat" data-id="' + table.id + '">Seat Guests</button>' +
+              '</div>';
+          }
+
+          card.innerHTML = html;
+          grid.appendChild(card);
+        });
+      }
+
+      function openSeatTable(tableId) {
+        var table = getTable(tableId);
+        if (!table) return;
+        document.getElementById("seatTableId").value = table.id;
+        document.getElementById("seatTableTitle").textContent = "Seat " + table.name + " (" + table.seats + ")";
+        document.getElementById("seatGuestName").value = "";
+        state.selectedPartySize = 2;
+
+        document.querySelectorAll("#partySizePills .party-pill").forEach(function (p) {
+          p.classList.toggle("active", Number(p.getAttribute("data-size")) === 2);
+        });
+
+        // Quick-pick pills for currently checked-in hotel guests
+        var wrap = document.getElementById("seatHotelGuestPills");
+        var occupiedRooms = state.rooms.filter(function (r) { return !!r.guest; });
+        if (occupiedRooms.length === 0) {
+          wrap.innerHTML = '<span style="color:var(--text-muted);font-size:0.82rem;font-style:italic;">No hotel guests checked in yet.</span>';
+        } else {
+          wrap.innerHTML = "";
+          occupiedRooms.forEach(function (r) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn-outline btn-sm";
+            b.textContent = r.name + " — " + r.guest.name;
+            b.addEventListener("click", function () {
+              document.getElementById("seatGuestName").value = r.guest.name + " (" + r.name + ")";
+            });
+            wrap.appendChild(b);
+          });
+        }
+
+        openModal("seatTableModal");
+      }
+
+      function openTableOrder(tableId) {
+        var table = getTable(tableId);
+        if (!table || !table.party) return;
+        state.activeOrderTableId = table.id;
+        document.getElementById("tableOrderTitle").textContent = table.name + " — " + table.party.name;
+        renderMenuGrid();
+        renderTableOrderList(table);
+        openModal("tableOrderModal");
+      }
+
+      function renderMenuGrid() {
+        var grid = document.getElementById("menuItemsGrid");
+        grid.innerHTML = "";
+        var items = RESTAURANT_MENU[state.activeMenuCat] || [];
+        items.forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "amenity-btn";
+          btn.innerHTML = '<span>' + item.name + '</span><span class="amenity-price">$' + item.price + '</span>';
+          btn.addEventListener("click", function () {
+            addMenuItemToActiveTable(item.name, item.price);
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function addMenuItemToActiveTable(name, price) {
+        var table = getTable(state.activeOrderTableId);
+        if (!table || !table.party) return;
+        var existing = table.party.items.find(function (it) {
+          return it.name === name && Number(it.price) === Number(price);
+        });
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          table.party.items.push({
+            name: name,
+            price: Number(price),
+            qty: 1
+          });
+        }
+        safeSave();
+        renderTableOrderList(table);
+        renderTables();
+        playBell();
+        showToast("Added " + name + " to " + table.name);
+      }
+
+      function renderTableOrderList(table) {
+        var list = document.getElementById("tableOrderList");
+        var sub = getTableSubtotal(table);
+        document.getElementById("tableOrderSubtotal").textContent = formatMoney(sub);
+
+        if (!table.party.items.length) {
+          list.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:16px;font-style:italic;">Tap food or drinks above to start the order.</div>';
+          return;
+        }
+
+        list.innerHTML = "";
+        table.party.items.forEach(function (it, idx) {
+          var row = document.createElement("div");
+          row.className = "charge-item";
+          row.innerHTML =
+            '<div>' +
+              '<div style="font-weight:600;">' + escapeHtml(it.name) + '</div>' +
+              '<span class="charge-time">' + formatMoney(it.price) + ' each</span>' +
+            '</div>' +
+            '<div class="qty-controls">' +
+              '<button type="button" class="qty-btn" data-qty-dec="' + idx + '">−</button>' +
+              '<span style="min-width:22px;text-align:center;font-weight:700;">' + it.qty + '</span>' +
+              '<button type="button" class="qty-btn" data-qty-inc="' + idx + '">+</button>' +
+              '<span style="color:var(--gold-light);font-weight:700;min-width:64px;text-align:right;">' + formatMoney(it.price * it.qty) + '</span>' +
+            '</div>';
+          list.appendChild(row);
+        });
+      }
+
+      function calcCurrentTip(subtotal) {
+        if (state.tipMode === "custom") {
+          return Math.max(0, Number(state.customTip) || 0);
+        }
+        return Math.round(subtotal * (state.tipPct / 100) * 100) / 100;
+      }
+
+      function openRestCheckout(tableId) {
+        var table = getTable(tableId);
+        if (!table || !table.party) return;
+        state.activeRestCheckoutTableId = table.id;
+        state.tipMode = "pct";
+        state.tipPct = 0;
+        state.customTip = 0;
+        document.getElementById("customTipInput").value = "";
+
+        var stamp = document.getElementById("restPaidStamp");
+        stamp.classList.remove("visible", "room-stamp");
+        stamp.textContent = "PAID IN FULL";
+        document.getElementById("tipPanel").style.display = "block";
+        document.getElementById("restPaymentButtons").style.display = "flex";
+        document.getElementById("roomTabPanel").classList.remove("open");
+        document.getElementById("restCompleteWrap").style.display = "none";
+
+        updateRestCheckDisplay();
+        openModal("restCheckoutModal");
+      }
+
+      function updateRestCheckDisplay() {
+        var table = getTable(state.activeRestCheckoutTableId);
+        if (!table || !table.party) return;
+
+        var sub = getTableSubtotal(table);
+        var tip = calcCurrentTip(sub);
+        var grand = sub + tip;
+
+        [15, 18, 20, 25].forEach(function (pct) {
+          var amt = Math.round(sub * (pct / 100) * 100) / 100;
+          document.getElementById("tipAmt" + pct).textContent = formatMoney(amt);
+        });
+
+        document.querySelectorAll("#tipButtons .tip-btn").forEach(function (b) {
+          var pct = Number(b.getAttribute("data-tip-pct"));
+          b.classList.toggle("active", state.tipMode === "pct" && state.tipPct === pct);
+        });
+
+        document.getElementById("restFolioMeta").innerHTML =
+          '<div><strong>Table:</strong> ' + table.name + '</div>' +
+          '<div><strong>Guest:</strong> ' + escapeHtml(table.party.name) + '</div>' +
+          '<div><strong>Party Size:</strong> ' + table.party.size + '</div>' +
+          '<div><strong>Time:</strong> ' + currentTimeStamp() + '</div>';
+
+        var bodyHtml = "";
+        if (table.party.items.length) {
+          table.party.items.forEach(function (it) {
+            bodyHtml +=
+              '<tr>' +
+                '<td>' + it.qty + '× ' + escapeHtml(it.name) + '</td>' +
+                '<td class="amt">' + formatMoney(it.price * it.qty) + '</td>' +
+              '</tr>';
+          });
+        } else {
+          bodyHtml = '<tr><td style="color:#6d7280;font-style:italic;">No food or drinks ordered</td><td class="amt">$0.00</td></tr>';
+        }
+        document.getElementById("restFolioBody").innerHTML = bodyHtml;
+
+        var tipLabel = state.tipMode === "pct" && state.tipPct > 0
+          ? "Gratuity / Tip (" + state.tipPct + "%)"
+          : "Gratuity / Tip";
+
+        document.getElementById("restFolioTotals").innerHTML =
+          '<div class="folio-total-row"><span>Food &amp; Drinks Subtotal</span><span>' + formatMoney(sub) + '</span></div>' +
+          '<div class="folio-total-row"><span>' + tipLabel + '</span><span>' + formatMoney(tip) + '</span></div>' +
+          '<div class="folio-total-row folio-grand"><span>Total Due</span><span>' + formatMoney(grand) + '</span></div>';
+      }
+
+      function renderOccupiedRoomsPicker() {
+        var container = document.getElementById("occupiedRoomsPicker");
+        var occupied = state.rooms.filter(function (r) { return !!r.guest; });
+
+        if (occupied.length === 0) {
+          container.innerHTML =
+            '<div style="color:var(--text-muted);font-size:0.88rem;padding:12px 4px;line-height:1.45;">' +
+              'No hotel rooms are currently occupied. Check in a guest on the <strong>Front Desk</strong> tab first, or settle this check with Gold Card or Cash.' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = "";
+        occupied.forEach(function (room) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "room-pick-btn";
+          btn.innerHTML =
+            '<div>' +
+              '<div style="font-family:Georgia,serif;color:var(--gold-light);font-weight:bold;font-size:1rem;">' +
+                (room.tier === "penthouse" ? "👑 " : "") + room.name + ' &bull; ' + escapeHtml(room.guest.name) +
+              '</div>' +
+              '<div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">' +
+                room.type + ' • Current Folio: ' + formatMoney(getRoomGrandTotal(room)) +
+              '</div>' +
+            '</div>' +
+            '<span style="color:var(--gold);font-weight:700;font-size:0.86rem;">Charge &rarr;</span>';
+
+          btn.addEventListener("click", function () {
+            settleRestaurantToRoom(room.id);
+          });
           container.appendChild(btn);
         });
       }
 
-      function openManageModal(roomNumber) {
-        activeRoomNumber = roomNumber;
-        const room = getRoom(roomNumber);
-        const booking = deskState[roomNumber];
-        if (!room || !booking) return;
-
-        document.getElementById('manageModalHeader').className =
-          'modal-header' + (room.penthouse ? ' penthouse-header' : '');
-        document.getElementById('manageModalTitle').textContent = 'Guest Folio — Room ' + room.number;
-        document.getElementById('manageModalSub').textContent =
-          room.type + ' • ' + formatCurrency(room.rate, true) + ' / night';
-
-        document.getElementById('customDescInput').value = '';
-        document.getElementById('customPriceInput').value = '';
-        hideInlineAlert('customChargeAlert');
-
-        refreshManageModal();
-        openModal('manageModal');
+      function settleRestaurantPayment(method) {
+        var stamp = document.getElementById("restPaidStamp");
+        stamp.textContent = "PAID IN FULL";
+        stamp.classList.remove("room-stamp");
+        stamp.classList.add("visible");
+        document.getElementById("tipPanel").style.display = "none";
+        document.getElementById("restPaymentButtons").style.display = "none";
+        document.getElementById("restCompleteWrap").style.display = "block";
+        playBell();
+        showToast("Check paid via " + method + "!");
       }
 
-      function refreshManageModal() {
-        const room = getRoom(activeRoomNumber);
-        const booking = deskState[activeRoomNumber];
-        if (!room || !booking) return;
+      function settleRestaurantToRoom(roomId) {
+        var table = getTable(state.activeRestCheckoutTableId);
+        var room = getRoom(roomId);
+        if (!table || !table.party || !room || !room.guest) return;
 
-        const totals = computeBookingTotals(room, booking);
-        const nightWord = totals.nights === 1 ? 'Night' : 'Nights';
+        var sub = getTableSubtotal(table);
+        var tip = calcCurrentTip(sub);
+        var grand = sub + tip;
 
-        document.getElementById('manageGuestName').textContent = booking.guestName;
-        document.getElementById('manageRoomTotalTag').textContent = 'Room Stay: ' + formatCurrency(totals.roomSubtotal, true);
-        document.getElementById('manageDatesLine').textContent =
-          formatDisplayDate(booking.checkIn) + ' → ' + formatDisplayDate(booking.checkOut) +
-          '  •  ' + totals.nights + ' ' + nightWord;
-
-        const list = document.getElementById('chargesList');
-        list.innerHTML = '';
-
-        if (!booking.charges || booking.charges.length === 0) {
-          list.innerHTML = '<li class="empty-charges">No concierge charges added yet. Tap an amenity above to post a charge.</li>';
-        } else {
-          booking.charges.forEach(function (charge, idx) {
-            const li = document.createElement('li');
-            li.className = 'charge-row';
-            li.innerHTML =
-              '<div class="charge-desc-wrap">' +
-                '<span class="charge-desc">' + escapeHtml(charge.description) + '</span>' +
-                '<span class="charge-time">Posted at ' + escapeHtml(charge.time || 'Front Desk') + '</span>' +
-              '</div>' +
-              '<div class="charge-actions">' +
-                '<span class="charge-amt">' + formatCurrency(charge.price, true) + '</span>' +
-                '<button type="button" class="remove-btn" aria-label="Remove charge">✕</button>' +
-              '</div>';
-
-            li.querySelector('.remove-btn').addEventListener('click', function () {
-              booking.charges.splice(idx, 1);
-              saveState();
-              refreshManageModal();
-              renderDashboard();
-              showToast('Charge removed from folio');
-            });
-
-            list.appendChild(li);
-          });
+        if (sub > 0) {
+          addChargeToRoom(room, "🍽️ The M Restaurant (" + table.name + " Dining)", sub, true);
+        }
+        if (tip > 0) {
+          addChargeToRoom(room, "💛 The M Restaurant Tip (" + table.name + ")", tip, true);
+        }
+        if (sub === 0 && tip === 0) {
+          addChargeToRoom(room, "🍽️ The M Restaurant (" + table.name + ")", 0, true);
         }
 
-        document.getElementById('manageGrandTotal').textContent = formatCurrency(totals.grandTotal, true);
+        var stamp = document.getElementById("restPaidStamp");
+        stamp.textContent = "CHARGED TO " + room.name.toUpperCase();
+        stamp.classList.add("room-stamp", "visible");
+        document.getElementById("tipPanel").style.display = "none";
+        document.getElementById("restPaymentButtons").style.display = "none";
+        document.getElementById("restCompleteWrap").style.display = "block";
+
+        playBell();
+        showToast(formatMoney(grand) + " charged to " + room.name + " (" + room.guest.name + ")!");
       }
 
-      function addChargeToActiveRoom(description, price) {
-        const booking = deskState[activeRoomNumber];
-        if (!booking) return;
-
-        booking.charges.push({
-          description: description,
-          price: Math.round(Number(price) * 100) / 100,
-          time: formatTimestamp()
-        });
-
-        saveState();
-        refreshManageModal();
-        renderDashboard();
-        showToast('Posted ' + description + ' (' + formatCurrency(price, false) + ')');
-      }
-
-      function handleCustomChargeSubmit(e) {
-        e.preventDefault();
-        const desc = document.getElementById('customDescInput').value.trim();
-        const price = parseFloat(document.getElementById('customPriceInput').value);
-
-        if (!desc) {
-          showInlineAlert('customChargeAlert', 'Please enter a description for the custom charge.');
-          document.getElementById('customDescInput').focus();
-          return;
-        }
-        if (isNaN(price) || price <= 0) {
-          showInlineAlert('customChargeAlert', 'Please enter a valid dollar amount greater than $0.');
-          document.getElementById('customPriceInput').focus();
-          return;
-        }
-
-        hideInlineAlert('customChargeAlert');
-        addChargeToActiveRoom('✦ ' + desc, price);
-        document.getElementById('customDescInput').value = '';
-        document.getElementById('customPriceInput').value = '';
+      function finalizeTableCheckout() {
+        var table = getTable(state.activeRestCheckoutTableId);
+        if (!table) return;
+        table.party = null;
+        safeSave();
+        closeModal("restCheckoutModal");
+        renderTables();
+        showToast(table.name + " is cleared and ready for new guests!");
       }
 
       /* ----------------------------------------------------------------------
-         9. OFFICIAL GUEST FOLIO & CHECKOUT SETTLEMENT
-         ---------------------------------------------------------------------- */
-      function openCheckoutModal() {
-        const room = getRoom(activeRoomNumber);
-        const booking = deskState[activeRoomNumber];
-        if (!room || !booking) return;
-
-        const totals = computeBookingTotals(room, booking);
-        const nightWord = totals.nights === 1 ? 'Night' : 'Nights';
-
-        document.getElementById('folioGuestName').textContent = booking.guestName;
-        document.getElementById('folioRoomInfo').textContent = 'Room ' + room.number + ' — ' + room.type;
-        document.getElementById('folioCheckIn').textContent = formatDisplayDate(booking.checkIn);
-        document.getElementById('folioCheckOut').textContent = formatDisplayDate(booking.checkOut);
-
-        const itemsList = document.getElementById('folioItemsList');
-        itemsList.innerHTML = '';
-
-        // Room Stay Line Item
-        const stayLine = document.createElement('div');
-        stayLine.className = 'folio-line';
-        stayLine.innerHTML =
-          '<span class="folio-line-desc">' +
-            totals.nights + ' ' + nightWord + ' × ' + formatCurrency(room.rate, true) +
-            '<span class="folio-line-time">' + escapeHtml(room.type) + ' (Room ' + room.number + ')</span>' +
-          '</span>' +
-          '<span class="folio-line-price">' + formatCurrency(totals.roomSubtotal, true) + '</span>';
-        itemsList.appendChild(stayLine);
-
-        // Itemized Room Charges
-        (booking.charges || []).forEach(function (charge) {
-          const line = document.createElement('div');
-          line.className = 'folio-line';
-          line.innerHTML =
-            '<span class="folio-line-desc">' +
-              escapeHtml(charge.description) +
-              (charge.time ? '<span class="folio-line-time">Posted at ' + escapeHtml(charge.time) + '</span>' : '') +
-            '</span>' +
-            '<span class="folio-line-price">' + formatCurrency(charge.price, true) + '</span>';
-          itemsList.appendChild(line);
-        });
-
-        document.getElementById('folioRoomSubtotal').textContent = formatCurrency(totals.roomSubtotal, true);
-        document.getElementById('folioChargesSubtotal').textContent = formatCurrency(totals.chargesSubtotal, true);
-        document.getElementById('folioGrandTotal').textContent = formatCurrency(totals.grandTotal, true);
-
-        closeModal('manageModal');
-        openModal('checkoutModal');
-      }
-
-      function settleAccount(methodLabel) {
-        const room = getRoom(activeRoomNumber);
-        const booking = deskState[activeRoomNumber];
-        if (!room || !booking) return;
-
-        const totals = computeBookingTotals(room, booking);
-        const guestName = booking.guestName;
-
-        // Clear room back to Available
-        deskState[room.number] = null;
-        saveState();
-        renderDashboard();
-        closeModal('checkoutModal');
-        ringConciergeBell();
-
-        document.getElementById('settledSummaryText').innerHTML =
-          '<strong>' + escapeHtml(guestName) + '</strong> checked out of <strong>Room ' + room.number +
-          '</strong> (' + escapeHtml(room.type) + ').<br />Total of <strong>' +
-          formatCurrency(totals.grandTotal, true) + '</strong> settled via <strong>' +
-          escapeHtml(methodLabel) + '</strong>.';
-
-        openModal('settledModal');
-      }
-
-      /* ----------------------------------------------------------------------
-         10. INITIALIZATION & EVENT BINDINGS
+         7. INITIALIZATION & EVENT LISTENERS
          ---------------------------------------------------------------------- */
       function init() {
-        loadState();
-        renderAmenitiesButtons();
-        renderDashboard();
+        safeLoad();
 
-        // Filter Tabs
-        document.querySelectorAll('.filter-tab').forEach(function (tab) {
-          tab.addEventListener('click', function () {
-            currentFilter = tab.getAttribute('data-filter');
-            document.querySelectorAll('.filter-tab').forEach(function (t) {
-              const isActive = t === tab;
-              t.classList.toggle('active', isActive);
-              t.setAttribute('aria-selected', isActive ? 'true' : 'false');
-            });
-            renderDashboard();
+        var dateStr = new Date().toLocaleDateString("en-US", {
+          weekday: "long", month: "long", day: "numeric", year: "numeric"
+        });
+        document.getElementById("deskDate").textContent = dateStr;
+        document.getElementById("restDate").textContent = dateStr;
+
+        // Mode Switcher
+        document.getElementById("modeHotelBtn").addEventListener("click", function () { setMode("hotel"); });
+        document.getElementById("modeRestaurantBtn").addEventListener("click", function () { setMode("restaurant"); });
+
+        // Quick Amenities
+        var ag = document.getElementById("amenityGrid");
+        QUICK_AMENITIES.forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "amenity-btn";
+          btn.innerHTML = '<span>' + item.name + '</span><span class="amenity-price">$' + item.price + '</span>';
+          btn.addEventListener("click", function () {
+            var room = getRoom(state.activeChargeRoomId);
+            addChargeToRoom(room, item.name, item.price, false);
+          });
+          ag.appendChild(btn);
+        });
+
+        // Hotel Filter Tabs
+        document.querySelectorAll("[data-hotel-filter]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll("[data-hotel-filter]").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            state.hotelFilter = btn.getAttribute("data-hotel-filter");
+            renderRooms();
           });
         });
 
-        // Close Modal Buttons & Backdrop Click
-        document.querySelectorAll('[data-close]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            closeModal(btn.getAttribute('data-close'));
+        // Restaurant Filter Tabs
+        document.querySelectorAll("[data-rest-filter]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll("[data-rest-filter]").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            state.restFilter = btn.getAttribute("data-rest-filter");
+            renderTables();
           });
-        });
-
-        document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
-          overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) {
-              overlay.classList.remove('open');
-            }
-          });
-        });
-
-        // Check-In Date & Form Listeners
-        document.getElementById('checkInDateInput').addEventListener('change', function () {
-          const inVal = this.value;
-          const outInput = document.getElementById('checkOutDateInput');
-          if (inVal && calculateNights(inVal, outInput.value) < 1) {
-            outInput.value = addDays(inVal, 1);
-          }
-          updateCheckInEstimate();
-        });
-
-        document.getElementById('checkOutDateInput').addEventListener('change', updateCheckInEstimate);
-        document.getElementById('checkInForm').addEventListener('submit', handleCheckInSubmit);
-
-        // Custom Charge Form
-        document.getElementById('customChargeForm').addEventListener('submit', handleCustomChargeSubmit);
-
-        // Checkout Flow Buttons
-        document.getElementById('proceedCheckoutBtn').addEventListener('click', openCheckoutModal);
-        document.getElementById('backToFolioBtn').addEventListener('click', function () {
-          closeModal('checkoutModal');
-          openModal('manageModal');
-        });
-        document.getElementById('settleCardBtn').addEventListener('click', function () {
-          settleAccount('Gold Card 💳');
-        });
-        document.getElementById('settleCashBtn').addEventListener('click', function () {
-          settleAccount('Cash 💵');
         });
 
         // Concierge Bell Toggle
-        document.getElementById('bellToggleBtn').addEventListener('click', function () {
-          bellEnabled = !bellEnabled;
-          this.textContent = bellEnabled ? '🔔 Bell On' : '🔕 Bell Off';
-          this.classList.toggle('muted', !bellEnabled);
-          if (bellEnabled) ringConciergeBell();
+        document.getElementById("btnSound").addEventListener("click", function () {
+          state.soundOn = !state.soundOn;
+          safeSave();
+          updateHeaderStats();
+          if (state.soundOn) playBell();
         });
 
-        // Reset Desk Confirmation
-        document.getElementById('resetDeskBtn').addEventListener('click', function () {
-          openModal('resetModal');
+        // Reset Modal
+        document.getElementById("btnResetDesk").addEventListener("click", function () {
+          openModal("resetModal");
         });
-        document.getElementById('confirmResetBtn').addEventListener('click', function () {
-          deskState = createFreshState();
-          saveState();
-          renderDashboard();
-          closeAllModals();
-          showToast('Concierge desk reset — all 10 suites available');
+
+        document.getElementById("btnResetHotelOnly").addEventListener("click", function () {
+          state.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
+          safeSave();
+          closeModal("resetModal");
+          renderRooms();
+          showToast("Front Desk rooms reset.");
         });
+
+        document.getElementById("btnResetRestOnly").addEventListener("click", function () {
+          state.tables = JSON.parse(JSON.stringify(DEFAULT_TABLES));
+          safeSave();
+          closeModal("resetModal");
+          renderTables();
+          showToast("Restaurant tables reset.");
+        });
+
+        document.getElementById("btnResetEverything").addEventListener("click", function () {
+          state.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
+          state.tables = JSON.parse(JSON.stringify(DEFAULT_TABLES));
+          safeSave();
+          closeModal("resetModal");
+          renderRooms();
+          renderTables();
+          showToast("M Hotel & Restaurant have been reset.");
+        });
+
+        // Modal Close Handlers
+        document.querySelectorAll("[data-close]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            closeModal(btn.getAttribute("data-close"));
+          });
+        });
+
+        document.querySelectorAll(".modal-backdrop").forEach(function (bg) {
+          bg.addEventListener("click", function (e) {
+            if (e.target === bg) bg.classList.remove("open");
+          });
+        });
+
+        // Hotel Room Card Actions
+        document.getElementById("roomsGrid").addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-action]");
+          if (!btn) return;
+          var action = btn.getAttribute("data-action");
+          var id = Number(btn.getAttribute("data-id"));
+          if (action === "checkin") openCheckIn(id);
+          if (action === "keycard") showKeyCard(getRoom(id));
+          if (action === "charges") openCharges(id);
+          if (action === "checkout") openCheckout(id);
+        });
+
+        // Check-In Form
+        document.getElementById("ciCheckIn").addEventListener("change", updateCheckInPreview);
+        document.getElementById("ciCheckOut").addEventListener("change", updateCheckInPreview);
+
+        document.getElementById("checkinForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var room = getRoom(document.getElementById("ciRoomId").value);
+          var name = document.getElementById("ciGuestName").value.trim();
+          var ci = document.getElementById("ciCheckIn").value;
+          var co = document.getElementById("ciCheckOut").value;
+          var nights = calcNights(ci, co);
+
+          if (!name || nights <= 0) {
+            updateCheckInPreview();
+            return;
+          }
+
+          room.guest = {
+            name: name,
+            checkIn: ci,
+            checkOut: co,
+            nights: nights,
+            charges: []
+          };
+          safeSave();
+          closeModal("checkinModal");
+          renderRooms();
+          playBell();
+          showKeyCard(room);
+        });
+
+        // Custom Room Charge Form
+        document.getElementById("customChargeForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var desc = document.getElementById("customDesc").value.trim();
+          var price = parseFloat(document.getElementById("customPrice").value);
+          if (!desc || isNaN(price) || price <= 0) return;
+          var room = getRoom(state.activeChargeRoomId);
+          addChargeToRoom(room, desc, price, false);
+          document.getElementById("customDesc").value = "";
+          document.getElementById("customPrice").value = "";
+        });
+
+        // Remove Room Charge
+        document.getElementById("chargesList").addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-remove-charge]");
+          if (!btn) return;
+          var idx = Number(btn.getAttribute("data-remove-charge"));
+          var room = getRoom(state.activeChargeRoomId);
+          if (!room || !room.guest) return;
+          room.guest.charges.splice(idx, 1);
+          safeSave();
+          renderChargesList(room);
+          renderRooms();
+        });
+
+        // Hotel Checkout Actions
+        document.getElementById("btnPayCard").addEventListener("click", function () { settleHotelPayment("Gold Card"); });
+        document.getElementById("btnPayCash").addEventListener("click", function () { settleHotelPayment("Cash"); });
+        document.getElementById("btnFinalizeCheckout").addEventListener("click", finalizeHotelCheckout);
+
+        // Restaurant Table Card Actions
+        document.getElementById("tablesGrid").addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-rest-action]");
+          if (!btn) return;
+          var action = btn.getAttribute("data-rest-action");
+          var id = Number(btn.getAttribute("data-id"));
+          if (action === "seat") openSeatTable(id);
+          if (action === "order") openTableOrder(id);
+          if (action === "pay") openRestCheckout(id);
+        });
+
+        // Party Size Pills
+        document.getElementById("partySizePills").addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-size]");
+          if (!btn) return;
+          state.selectedPartySize = Number(btn.getAttribute("data-size"));
+          document.querySelectorAll("#partySizePills .party-pill").forEach(function (p) {
+            p.classList.toggle("active", p === btn);
+          });
+        });
+
+        // Seat Table Form
+        document.getElementById("seatTableForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var id = Number(document.getElementById("seatTableId").value);
+          var table = getTable(id);
+          if (!table) return;
+          var name = document.getElementById("seatGuestName").value.trim() || "Walk-In Guests";
+          table.party = {
+            name: name,
+            size: state.selectedPartySize,
+            seatedAt: currentTimeStamp(),
+            items: []
+          };
+          safeSave();
+          closeModal("seatTableModal");
+          renderTables();
+          playBell();
+          openTableOrder(table.id);
+        });
+
+        // Menu Category Tabs
+        document.querySelectorAll("[data-menu-cat]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll("[data-menu-cat]").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            state.activeMenuCat = btn.getAttribute("data-menu-cat");
+            renderMenuGrid();
+          });
+        });
+
+        // Custom Menu Item Form
+        document.getElementById("customMenuForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var desc = document.getElementById("customMenuDesc").value.trim();
+          var price = parseFloat(document.getElementById("customMenuPrice").value);
+          if (!desc || isNaN(price) || price <= 0) return;
+          addMenuItemToActiveTable("✨ " + desc, price);
+          document.getElementById("customMenuDesc").value = "";
+          document.getElementById("customMenuPrice").value = "";
+        });
+
+        // Order Quantity Controls
+        document.getElementById("tableOrderList").addEventListener("click", function (e) {
+          var table = getTable(state.activeOrderTableId);
+          if (!table || !table.party) return;
+          var dec = e.target.closest("button[data-qty-dec]");
+          var inc = e.target.closest("button[data-qty-inc]");
+          if (dec) {
+            var i = Number(dec.getAttribute("data-qty-dec"));
+            table.party.items[i].qty -= 1;
+            if (table.party.items[i].qty <= 0) table.party.items.splice(i, 1);
+            safeSave();
+            renderTableOrderList(table);
+            renderTables();
+          } else if (inc) {
+            var j = Number(inc.getAttribute("data-qty-inc"));
+            table.party.items[j].qty += 1;
+            safeSave();
+            renderTableOrderList(table);
+            renderTables();
+          }
+        });
+
+        // Proceed to Pay Check from Order Modal
+        document.getElementById("btnGoToPayCheck").addEventListener("click", function () {
+          var id = state.activeOrderTableId;
+          closeModal("tableOrderModal");
+          openRestCheckout(id);
+        });
+
+        // Tip Percentage Buttons
+        document.getElementById("tipButtons").addEventListener("click", function (e) {
+          var btn = e.target.closest("button[data-tip-pct]");
+          if (!btn) return;
+          state.tipMode = "pct";
+          state.tipPct = Number(btn.getAttribute("data-tip-pct"));
+          document.getElementById("customTipInput").value = "";
+          updateRestCheckDisplay();
+        });
+
+        // Custom Tip Input
+        document.getElementById("customTipInput").addEventListener("input", function (e) {
+          var val = parseFloat(e.target.value);
+          if (e.target.value === "" || isNaN(val)) {
+            state.tipMode = "pct";
+            state.tipPct = 0;
+            state.customTip = 0;
+          } else {
+            state.tipMode = "custom";
+            state.customTip = Math.max(0, val);
+          }
+          updateRestCheckDisplay();
+        });
+
+        // Restaurant Checkout Actions
+        document.getElementById("btnRestPayCard").addEventListener("click", function () { settleRestaurantPayment("Gold Card"); });
+        document.getElementById("btnRestPayCash").addEventListener("click", function () { settleRestaurantPayment("Cash"); });
+
+        document.getElementById("btnRestToggleRoomTab").addEventListener("click", function () {
+          var panel = document.getElementById("roomTabPanel");
+          panel.classList.toggle("open");
+          if (panel.classList.contains("open")) {
+            renderOccupiedRoomsPicker();
+          }
+        });
+
+        document.getElementById("btnFinalizeTable").addEventListener("click", finalizeTableCheckout);
+
+        renderRooms();
+        renderTables();
       }
 
-      document.addEventListener('DOMContentLoaded', init);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
