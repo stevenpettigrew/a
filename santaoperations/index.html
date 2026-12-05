@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa's Workshop Operations Task Manager</title>
+
+  <!-- Embedded Festive Santa Hat SVG Data-URI Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314532d'/%3E%3Cpath d='M12 44 C16 18, 36 10, 52 24 C45 28, 43 35, 48 44 Z' fill='%23dc2626'/%3E%3Crect x='8' y='40' width='44' height='12' rx='6' fill='%23fffbeb'/%3E%3Ccircle cx='53' cy='25' r='6' fill='%23fffbeb'/%3E%3Ccircle cx='22' cy='26' r='2.5' fill='%23facc15'/%3E%3C/svg%3E" />
+
+  <style>
+    /* =========================================================
+       BASE & THEME DESIGN TOKENS (Zero External Dependencies)
+       ========================================================= */
+    :root {
+      --red: #d62828;
+      --red-dark: #9b1b1b;
+      --red-light: #fee2e2;
+      --green: #166534;
+      --green-dark: #14532d;
+      --green-bright: #16a34a;
+      --green-light: #dcfce7;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --gold-light: #fef3c7;
+      --snow: #fffdf7;
+      --white: #ffffff;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --sky: #0284c7;
+      --sky-dark: #0369a1;
+      --sky-light: #e0f2fe;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --font-display: 'Trebuchet MS', 'Arial Rounded MT Bold', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: var(--snow);
+      background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+      margin: 0;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* =========================================================
+       FALLING SNOW OVERLAY (Non-blocking)
+       ========================================================= */
+    #snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -24px;
+      color: #ffffff;
+      text-shadow: 0 0 5px rgba(2, 132, 199, 0.45);
+      user-select: none;
+      pointer-events: none;
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes snowFall {
+      0% { transform: translateY(-24px) translateX(0) rotate(0deg); opacity: 0.9; }
+      50% { transform: translateY(50vh) translateX(18px) rotate(180deg); opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(-14px) rotate(360deg); opacity: 0.2; }
+    }
+
+    /* =========================================================
+       CANDY-CANE PROGRESS BARS & CHUNKY BUTTONS
+       ========================================================= */
+    .progress-track {
+      width: 100%;
+      height: 20px;
+      background: rgba(0, 0, 0, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .progress-track.light {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .candy-bar-red {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #d62828,
+        #d62828 12px,
+        #ffffff 12px,
+        #ffffff 24px
+      );
+      background-size: 34px 34px;
+      animation: candyMove 1.6s linear infinite;
+    }
+
+    .candy-bar-green {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #16a34a,
+        #16a34a 12px,
+        #86efac 12px,
+        #86efac 24px
+      );
+      background-size: 34px 34px;
+      animation: candyMove 2s linear infinite;
+    }
+
+    @keyframes candyMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 34px 0; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    .btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red-dark);
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .btn-green {
+      background: var(--green-bright);
+      color: #fff;
+      border-color: var(--green-dark);
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #1e293b;
+      border-color: var(--gold-dark);
+      box-shadow: 0 4px 0 var(--gold-dark);
+    }
+
+    .btn-sky {
+      background: var(--sky);
+      color: #fff;
+      border-color: var(--sky-dark);
+      box-shadow: 0 4px 0 var(--sky-dark);
+    }
+
+    .btn-neutral {
+      background: #e2e8f0;
+      color: var(--ink);
+      border-color: #94a3b8;
+      box-shadow: 0 4px 0 #94a3b8;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-sm {
+      min-height: 48px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* =========================================================
+       HEADER & NAVIGATION
+       ========================================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 55%, var(--red-dark) 100%);
+      color: #fff;
+      border-bottom: 8px solid var(--green);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      padding: 14px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .header-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--green);
+      border: 4px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: #fef08a;
+      font-weight: 700;
+    }
+
+    .header-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      flex: 1 1 380px;
+    }
+
+    .stat-pill {
+      background: rgba(0, 0, 0, 0.24);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .stat-pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fef08a;
+    }
+
+    .countdown-val {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Sticky Tab Bar */
+    .tab-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 253, 247, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 4px solid #bbf7d0;
+      padding: 10px 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .tab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .tab-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .tab-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    .tab-btn {
+      position: relative;
+      min-height: 52px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .tab-btn:active { transform: translateY(2px); }
+
+    .tab-btn.active {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red-dark);
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .tab-badge {
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #1e293b;
+      border: 2px solid #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-badge.hidden { display: none; }
+
+    /* =========================================================
+       MAIN WORKSPACE & CARDS
+       ========================================================= */
+    main {
+      padding: 18px 14px 60px;
+    }
+
+    .tab-panel {
+      display: block;
+    }
+
+    .tab-panel.hidden {
+      display: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 4px solid var(--border);
+      padding: 18px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    .card-red { border-color: var(--red); }
+    .card-green { border-color: var(--green); }
+    .card-gold { border-color: var(--gold); }
+    .card-sky { border-color: var(--sky); }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    /* Form Controls */
+    .form-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-box.hidden { display: none; }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .input-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 960px) {
+      .input-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .input-row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid #cbd5e1;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: 2px solid transparent;
+    }
+
+    .pill-green { background: var(--green-light); color: var(--green-dark); border-color: #86efac; }
+    .pill-red { background: var(--red-light); color: var(--red-dark); border-color: #fca5a5; }
+    .pill-gold { background: var(--gold-light); color: var(--gold-dark); border-color: #fcd34d; }
+    .pill-sky { background: var(--sky-light); color: var(--sky-dark); border-color: #7dd3fc; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Assembly Pipeline Columns */
+    .stage-col {
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      border: 4px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 220px;
+    }
+
+    .stage-blueprints { background: #f0f9ff; border-color: #7dd3fc; }
+    .stage-workbench { background: #fffbeb; border-color: #fcd34d; }
+    .stage-wrapping { background: #fff1f2; border-color: #fda4af; }
+    .stage-ready { background: #ecfdf5; border-color: #6ee7b7; }
+
+    .toy-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Forecast Dark Festive Card */
+    .dark-festive {
+      background: linear-gradient(135deg, #14532d 0%, #064e3b 100%);
+      color: #fff;
+      border: 4px solid var(--gold);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    /* Weather & ATC Dark Cards */
+    .weather-card {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0f172a 55%, #064e3b 100%);
+      color: #fff;
+      border: 4px solid #38bdf8;
+    }
+
+    .weather-presets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .weather-presets { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .weather-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .radar-panel {
+      background: #0f172a;
+      border-radius: var(--radius-lg);
+      border: 4px solid #334155;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 14px;
+      color: #fff;
+    }
+
+    @keyframes radarSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .radar-sweep {
+      transform-origin: 120px 120px;
+      animation: radarSpin 4s linear infinite;
+    }
+
+    @keyframes blipPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .radar-blip {
+      animation: blipPulse 1.5s ease-in-out infinite;
+    }
+
+    .radio-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 4px solid #334155;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .radio-log {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .radio-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .radio-time {
+      color: #fbbf24;
+      margin-right: 6px;
+    }
+
+    /* Celebration Banner */
+    .launch-banner {
+      background: linear-gradient(135deg, var(--red-dark), var(--red), var(--green));
+      color: #fff;
+      border: 4px solid #fde047;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(214, 40, 40, 0.3);
+    }
+
+    .launch-banner.hidden { display: none; }
+
+    @keyframes sleighBounce {
+      0%, 100% { transform: translateX(-10px) translateY(3px); }
+      50% { transform: translateX(10px) translateY(-6px); }
+    }
+
+    .sleigh-fly {
+      font-size: 2.8rem;
+      display: inline-block;
+      animation: sleighBounce 2.5s ease-in-out infinite;
+    }
+
+    /* Toast Notification & Reset Modal */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: 92%;
+      max-width: 440px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 4px solid #fde047;
+      background: var(--green);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.warn { background: var(--gold); color: #1e293b; border-color: #fff; }
+    .toast.red { background: var(--red); color: #fff; border-color: #fde047; }
+    .toast.info { background: var(--sky); color: #fff; border-color: #bae6fd; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      background: #fff;
+      border: 4px solid var(--red);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .empty-state {
+      background: #f8fafc;
+      border: 3px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Non-blocking Falling Snow Overlay -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Custom Reset Confirmation Modal (No alert/confirm) -->
+  <div id="reset-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="modal-card">
+      <div style="font-size: 3rem; margin-bottom: 8px;">🎄</div>
+      <h3 id="reset-title" style="font-size: 1.5rem; color: var(--red-dark); margin-bottom: 8px;">Reset Workshop Demo?</h3>
+      <p style="color: var(--muted); font-weight: 700; margin: 0 0 18px;">
+        This restores the fresh North Pole kids, letters, elves, reindeer, and cargo flights.
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button type="button" id="cancel-reset-btn" class="btn btn-neutral">Keep Playing</button>
+        <button type="button" id="confirm-reset-btn" class="btn btn-red">Yes, Reset!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FESTIVE HEADER -->
+  <header class="app-header">
+    <div class="container header-grid">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎅</div>
+        <div>
+          <h1>Santa's Workshop Ops</h1>
+          <p>🎄 North Pole Command Center</p>
+        </div>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-pill">
+          <div class="stat-pill-row">
+            <span>⏰ Christmas Countdown</span>
+          </div>
+          <div id="countdown-display" class="countdown-val">--d --h --m --s</div>
+        </div>
+
+        <div class="stat-pill">
+          <div class="stat-pill-row">
+            <span>🎁 Readiness</span>
+            <span id="header-readiness-pct" style="color: #fff; font-size: 1rem;">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="header-readiness-bar" class="candy-bar-green" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="snow-toggle-btn" class="btn btn-ghost">❄️ Snow: ON</button>
+        <button type="button" id="open-reset-btn" class="btn btn-gold">🔄 Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CHUNKY 6-TAB NAVIGATION -->
+  <nav class="tab-nav" aria-label="Workshop Modules">
+    <div class="container tab-grid" id="tab-nav-grid">
+      <button type="button" class="tab-btn" data-tab="list">
+        <span>📜</span><span>Naughty & Nice</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="letters">
+        <span>✉️</span><span>Letters</span>
+        <span id="badge-letters" class="tab-badge hidden">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="assembly">
+        <span>🎁</span><span>Toy Line</span>
+        <span id="badge-assembly" class="tab-badge hidden">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="elves">
+        <span>🧝</span><span>Elves & Forecast</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="sleigh">
+        <span>🦌</span><span>Sleigh & Reindeer</span>
+        <span id="badge-sleigh" class="tab-badge hidden">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="atc">
+        <span>📡</span><span>Weather & ATC</span>
+        <span id="badge-atc" class="tab-badge hidden">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container">
+
+    <!-- =========================================================
+         TAB 1: NAUGHTY & NICE LIST
+         ========================================================= -->
+    <section id="tab-list" class="tab-panel stack">
+      <div class="card card-green">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="color: var(--green);">📜 Santa's Naughty & Nice List</h2>
+            <p class="card-sub">Search kids, filter the list, or tap to switch Nice and Naughty!</p>
+          </div>
+          <button type="button" id="toggle-kid-form-btn" class="btn btn-red">➕ Add a Kid</button>
+        </div>
+
+        <form id="add-kid-form" class="form-box hidden">
+          <div class="input-row cols-4">
+            <input type="text" id="new-kid-name" class="input" required placeholder="Kid's Name (e.g., Leo)" />
+            <input type="text" id="new-kid-town" class="input" required placeholder="Hometown (e.g., Boston)" />
+            <select id="new-kid-status" class="input">
+              <option value="nice">🌟 Nice</option>
+              <option value="naughty">🪨 Naughty</option>
+            </select>
+            <input type="text" id="new-kid-deed" class="input" required placeholder="Good or silly deed..." />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" id="cancel-kid-form-btn" class="btn btn-neutral">Cancel</button>
+            <button type="submit" class="btn btn-green">Save to List ✨</button>
+          </div>
+        </form>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="kid-filter-group">
+            <button type="button" class="btn btn-sm btn-green kid-filter-btn" data-filter="all">All Kids</button>
+            <button type="button" class="btn btn-sm btn-neutral kid-filter-btn" data-filter="nice">🌟 Nice</button>
+            <button type="button" class="btn btn-sm btn-neutral kid-filter-btn" data-filter="naughty">🪨 Naughty</button>
+          </div>
+          <div style="flex: 1 1 220px; max-width: 320px;">
+            <input type="text" id="kid-search" class="input" placeholder="🔍 Search name or town..." />
+          </div>
+        </div>
+      </div>
+
+      <div id="kids-grid" class="grid-3"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: LETTERS INTAKE
+         ========================================================= -->
+    <section id="tab-letters" class="tab-panel stack hidden">
+      <div class="card card-red">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="color: var(--red-dark);">✉️ North Pole Mailroom</h2>
+            <p class="card-sub">Read incoming wishlists and approve toys to send them straight to the Toy Line!</p>
+          </div>
+          <button type="button" id="toggle-letter-form-btn" class="btn btn-green">📬 Log New Letter</button>
+        </div>
+
+        <form id="add-letter-form" class="form-box hidden">
+          <div class="input-row cols-3">
+            <input type="text" id="letter-kid-name" class="input" required placeholder="Child's Name" />
+            <input type="text" id="letter-kid-town" class="input" required placeholder="Hometown" />
+            <input type="text" id="letter-toy" class="input" required placeholder="Requested Toy (e.g., Rocket Ship)" />
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" id="cancel-letter-form-btn" class="btn btn-neutral">Cancel</button>
+            <button type="submit" class="btn btn-red">Add to Mailbag 📮</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <h3 class="card-title" style="margin-bottom: 10px;">📥 Incoming Wishlist Letters</h3>
+        <div id="pending-letters-grid" class="grid-2"></div>
+      </div>
+
+      <div>
+        <h3 class="card-title" style="margin-bottom: 10px; color: var(--muted);">✅ Approved & Sent to Toy Line</h3>
+        <div id="approved-letters-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: TOY LINE (4-STAGE ASSEMBLY)
+         ========================================================= -->
+    <section id="tab-assembly" class="tab-panel stack hidden">
+      <div class="card card-gold">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="color: var(--gold-dark);">🎁 Toy Making & Wrapping Assembly Line</h2>
+            <p class="card-sub">Tap the big button on each toy to move it down the conveyor belt!</p>
+          </div>
+          <div class="pill pill-gold" style="font-size: 1rem; padding: 8px 14px;">
+            Active Orders: <span id="assembly-active-count">0</span>
+          </div>
+        </div>
+
+        <!-- Workshop Supply Meter -->
+        <div style="background: #fffbeb; border: 2px solid #fcd34d; border-radius: var(--radius-md); padding: 12px;">
+          <div style="display: flex; justify-content: space-between; font-weight: 800; color: var(--gold-dark); margin-bottom: 6px;">
+            <span>📦 Workshop Raw Materials Supply Meter</span>
+            <span id="toyline-supply-pct">65%</span>
+          </div>
+          <div class="progress-track light">
+            <div id="toyline-supply-bar" class="candy-bar-green" style="width: 65%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stage-col stage-blueprints">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="color: #0369a1;">📐 1. Blueprints</h3>
+            <span id="count-blueprint" class="pill pill-sky">0</span>
+          </div>
+          <div id="stage-blueprint" class="stack" style="gap: 10px;"></div>
+        </div>
+
+        <div class="stage-col stage-workbench">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="color: #b45309;">🔨 2. Workbench</h3>
+            <span id="count-building" class="pill pill-gold">0</span>
+          </div>
+          <div id="stage-building" class="stack" style="gap: 10px;"></div>
+        </div>
+
+        <div class="stage-col stage-wrapping">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="color: #be123c;">🎀 3. Wrapping</h3>
+            <span id="count-wrapping" class="pill pill-red">0</span>
+          </div>
+          <div id="stage-wrapping" class="stack" style="gap: 10px;"></div>
+        </div>
+
+        <div class="stage-col stage-ready">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="color: #047857;">🛷 4. Ready Dock</h3>
+            <span id="count-ready" class="pill pill-green">0</span>
+          </div>
+          <div id="stage-ready" class="stack" style="gap: 10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 4: ELVES & FORECAST
+         ========================================================= -->
+    <section id="tab-elves" class="tab-panel stack hidden">
+      <div class="card dark-festive">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📊 Christmas Readiness Forecast</h2>
+            <p style="margin: 4px 0 0; color: #a7f3d0; font-weight: 700;">Serve Hot Cocoa to keep elf energy high and toy-making fast!</p>
+          </div>
+          <div id="forecast-badge" class="pill pill-gold" style="font-size: 1rem; padding: 8px 14px;">🎄 On Track!</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Total Gifts</div>
+            <div id="kpi-total-gifts" class="kpi-val">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Ready & Loaded</div>
+            <div id="kpi-done-gifts" class="kpi-val">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Elf Output Rate</div>
+            <div id="kpi-output-rate" class="kpi-val">0 /hr</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Avg Elf Energy</div>
+            <div id="kpi-avg-energy" class="kpi-val">0%</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 6px;">
+            <span>🎁 Toy Production Progress</span>
+            <span id="forecast-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="forecast-bar" class="candy-bar-red" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div class="card-header">
+          <h3 class="card-title" style="color: var(--green);">🧝 Elf Squads Roster</h3>
+          <button type="button" id="cocoa-party-btn" class="btn btn-gold">☕ Serve All Hot Cocoa!</button>
+        </div>
+        <div id="elves-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 5: SLEIGH & REINDEER
+         ========================================================= -->
+    <section id="tab-sleigh" class="tab-panel stack hidden">
+      <div class="grid-2">
+        <!-- Sleigh Loading Dock -->
+        <div class="card card-red">
+          <div class="card-header">
+            <h2 class="card-title" style="color: var(--red-dark);">🛷 Sleigh Loading Dock</h2>
+            <button type="button" id="load-all-btn" class="btn btn-green btn-sm">⬆️ Load All Ready</button>
+          </div>
+
+          <div style="background: var(--red-light); border: 2px solid #fca5a5; border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; font-weight: 800; color: var(--red-dark); margin-bottom: 6px;">
+              <span>⚖️ Sleigh Magic Capacity</span>
+              <span id="sleigh-cap-text">0 / 100 lbs</span>
+            </div>
+            <div class="progress-track light">
+              <div id="sleigh-cap-bar" class="candy-bar-red" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom: 8px; font-size: 1.05rem;">🎁 Wrapped Gifts Waiting on Ready Dock:</h3>
+          <div id="dock-gifts-list" class="stack" style="gap: 8px; margin-bottom: 14px;"></div>
+
+          <div style="background: var(--green-light); border: 2px solid #86efac; border-radius: var(--radius-md); padding: 10px;">
+            <div style="font-weight: 800; color: var(--green-dark); margin-bottom: 6px;">✅ Loaded in Santa's Sleigh:</div>
+            <div id="loaded-gifts-pills" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
+        </div>
+
+        <!-- Santa's Pre-Flight Checklist -->
+        <div class="card card-gold">
+          <div class="card-header">
+            <h2 class="card-title" style="color: var(--gold-dark);">📋 Santa's Pre-Flight Checklist</h2>
+            <span id="checklist-progress" class="pill pill-gold">0/5</span>
+          </div>
+          <p class="card-sub" style="margin-bottom: 12px;">Tap each item to double-check it before takeoff!</p>
+          <div id="preflight-checklist" class="stack" style="gap: 10px;"></div>
+        </div>
+      </div>
+
+      <!-- Reindeer Prep Barn -->
+      <div class="card card-green">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="color: var(--green);">🦌 Reindeer Prep Barn</h2>
+            <p class="card-sub">Prep all 9 reindeer and test Rudolph's Nose Glow Check!</p>
+          </div>
+          <div class="pill pill-green" style="font-size: 1rem; padding: 8px 14px;">
+            Team Ready: <span id="reindeer-ready-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="progress-track light" style="margin-bottom: 16px;">
+          <div id="reindeer-ready-bar" class="candy-bar-green" style="width: 0%;"></div>
+        </div>
+
+        <div id="reindeer-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 6: WEATHER & AIR TRAFFIC CONTROL (ATC)
+         ========================================================= -->
+    <section id="tab-atc" class="tab-panel stack hidden">
+
+      <!-- Celebratory Launch Banner -->
+      <div id="sleigh-launched-banner" class="launch-banner hidden">
+        <div class="sleigh-fly">🛷🦌🦌✨</div>
+        <h2 style="font-size: 1.8rem; color: #fef08a; margin: 6px 0;">SANTA'S SLEIGH IS AIRBORNE! HO HO HO!</h2>
+        <p style="font-weight: 700; margin: 0 0 14px;">Runway 12-25 departure successful! Delivering presents across the globe!</p>
+        <button type="button" id="return-sleigh-btn" class="btn btn-gold">🛬 Return Sleigh to Hangar</button>
+      </div>
+
+      <!-- 1. North Pole Weather Station -->
+      <div class="card weather-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🌨️ North Pole Weather Station</h2>
+            <p style="margin: 4px 0 0; color: #bae6fd; font-weight: 700;">Tap a weather preset to sync snow, runway icing, and Rudolph's Glow Check!</p>
+          </div>
+          <div id="atc-weather-badge" class="pill pill-green" style="font-size: 0.95rem; padding: 8px 14px;">✅ CLEAR FOR TAKEOFF</div>
+        </div>
+
+        <div class="weather-presets" id="weather-presets">
+          <button type="button" class="btn btn-sm btn-ghost weather-btn" data-weather="starlight">✨ Crisp Starlight</button>
+          <button type="button" class="btn btn-sm btn-ghost weather-btn" data-weather="flurries">🌨️ Gentle Flurries</button>
+          <button type="button" class="btn btn-sm btn-ghost weather-btn" data-weather="aurora">🌌 Northern Lights</button>
+          <button type="button" class="btn btn-sm btn-ghost weather-btn" data-weather="blizzard">❄️ Heavy Blizzard</button>
+          <button type="button" class="btn btn-sm btn-ghost weather-btn" data-weather="fog">🌫️ Foggy Frost</button>
+        </div>
+
+        <div class="weather-metrics">
+          <div class="kpi-box"><div class="kpi-label">🌡️ Temp</div><div id="weather-temp" class="kpi-val">-14°F</div></div>
+          <div class="kpi-box"><div class="kpi-label">💨 Wind</div><div id="weather-wind" class="kpi-val">10 mph NE</div></div>
+          <div class="kpi-box"><div class="kpi-label">👀 Visibility</div><div id="weather-vis" class="kpi-val">7 Miles</div></div>
+          <div class="kpi-box"><div class="kpi-label">❄️ Snowfall</div><div id="weather-snow" class="kpi-val">Light</div></div>
+          <div class="kpi-box"><div class="kpi-label">🌌 Aurora</div><div id="weather-aurora" class="kpi-val">Faint</div></div>
+        </div>
+
+        <!-- 3-Slot Forecast -->
+        <div class="grid-3">
+          <div class="kpi-box" style="display: flex; justify-content: space-between; align-items: center;">
+            <div><div class="kpi-label" style="color: #fde047;">Tonight</div><strong>Sparkling Flurries</strong></div>
+            <div style="font-size: 1.3rem;">🌨️ -20°F</div>
+          </div>
+          <div class="kpi-box" style="display: flex; justify-content: space-between; align-items: center;">
+            <div><div class="kpi-label" style="color: #fde047;">Tomorrow</div><strong>Bright Aurora</strong></div>
+            <div style="font-size: 1.3rem;">🌌 -15°F</div>
+          </div>
+          <div class="kpi-box" style="display: flex; justify-content: space-between; align-items: center;">
+            <div><div class="kpi-label" style="color: #fde047;">Christmas Eve</div><strong>Magic Starlight</strong></div>
+            <div style="font-size: 1.3rem;">✨ -12°F</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ATC Tower Radar & Sleigh Departure Control -->
+      <div class="grid-2">
+        <!-- ATC Tower & Animated SVG Radar -->
+        <div class="card card-green stack">
+          <div class="card-header" style="margin-bottom: 0;">
+            <div>
+              <h2 class="card-title" style="color: var(--green);">📡 ATC Tower & Radar</h2>
+              <p class="card-sub">Runway 12-25 ("Candy Cane Strip")</p>
+            </div>
+            <span id="runway-status-badge" class="pill pill-green">✅ Clear</span>
+          </div>
+
+          <div class="radar-panel">
+            <svg viewBox="0 0 240 240" width="210" height="210" role="img" aria-label="North Pole Airspace Radar">
+              <defs>
+                <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#065f46" />
+                  <stop offset="100%" stop-color="#022c22" />
+                </radialGradient>
+              </defs>
+              <circle cx="120" cy="120" r="112" fill="url(#radarGrad)" stroke="#10b981" stroke-width="3" />
+              <circle cx="120" cy="120" r="76" fill="none" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle cx="120" cy="120" r="40" fill="none" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.5" />
+              <line x1="120" y1="8" x2="120" y2="232" stroke="#10b981" stroke-opacity="0.25" stroke-width="1.5" />
+              <line x1="8" y1="120" x2="232" y2="120" stroke="#10b981" stroke-opacity="0.25" stroke-width="1.5" />
+
+              <!-- Candy Cane Strip Runway 12-25 -->
+              <rect x="92" y="114" width="56" height="12" rx="4" fill="#d62828" stroke="#ffffff" stroke-width="2" />
+              <line x1="98" y1="120" x2="142" y2="120" stroke="#fde047" stroke-width="2" stroke-dasharray="6 4" />
+
+              <!-- Sweeping Radar Beam -->
+              <g class="radar-sweep">
+                <path d="M120,120 L120,10 A110,110 0 0,1 198,42 Z" fill="rgba(52, 211, 153, 0.35)" />
+                <line x1="120" y1="120" x2="120" y2="10" stroke="#34d399" stroke-width="2.5" />
+              </g>
+
+              <!-- Live Cargo Flight Blips -->
+              <g id="radar-blips"></g>
+            </svg>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; font-weight: 700;">
+              <div style="color: #6ee7b7; font-family: var(--font-display); font-size: 1.05rem;">Runway 12-25 Legend</div>
+              <div>🟡 Approaching Cargo</div>
+              <div>🔵 Landing / Unloading</div>
+              <div>🔴 Candy Cane Strip</div>
+              <div id="radar-lights-pill" class="pill pill-gold" style="margin-top: 4px;">💡 Lights: ON</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <button type="button" id="deice-btn" class="btn btn-sky btn-sm">🧂 De-Ice Runway</button>
+            <button type="button" id="lights-btn" class="btn btn-gold btn-sm">💡 Lights: ON</button>
+            <button type="button" id="clear-airspace-btn" class="btn btn-green btn-sm">📡 Clear Airspace</button>
+          </div>
+        </div>
+
+        <!-- Sleigh Departure Control -->
+        <div class="card card-red stack" style="justify-content: space-between;">
+          <div>
+            <h2 class="card-title" style="color: var(--red-dark);">🛷 Sleigh Departure Control</h2>
+            <p class="card-sub">All 4 status lights must be green to unlock takeoff clearance!</p>
+          </div>
+
+          <div id="departure-checks" class="stack" style="gap: 10px;"></div>
+
+          <button type="button" id="launch-sleigh-btn" class="btn btn-neutral btn-block" style="font-size: 1.1rem; min-height: 56px;">
+            🔒 Waiting for All 4 Green Lights...
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Raw Materials Deliveries & ATC Radio Chatter -->
+      <div class="grid-2">
+        <div class="card card-gold stack">
+          <div class="card-header" style="margin-bottom: 0;">
+            <div>
+              <h2 class="card-title" style="color: var(--gold-dark);">✈️ Raw Materials Deliveries</h2>
+              <p class="card-sub">Land supply flights & unload cargo to refill Workshop Supplies!</p>
+            </div>
+            <button type="button" id="dispatch-flight-btn" class="btn btn-red btn-sm">➕ Dispatch Supply Flight</button>
+          </div>
+
+          <div style="background: #fffbeb; border: 2px solid #fcd34d; border-radius: var(--radius-md); padding: 12px;">
+            <div style="display: flex; justify-content: space-between; font-weight: 800; color: var(--gold-dark); margin-bottom: 6px;">
+              <span>📦 Workshop Supply Meter</span>
+              <span id="atc-supply-pct">65%</span>
+            </div>
+            <div class="progress-track light">
+              <div id="atc-supply-bar" class="candy-bar-green" style="width: 65%;"></div>
+            </div>
+          </div>
+
+          <div id="deliveries-list" class="stack" style="gap: 10px;"></div>
+        </div>
+
+        <div class="radio-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #334155; padding-bottom: 10px;">
+            <h3 style="color: #34d399; font-size: 1.25rem;">🎙️ ATC Radio Chatter</h3>
+            <span class="pill pill-green" style="font-size: 0.78rem;">LIVE</span>
+          </div>
+          <div id="atc-radio-log" class="radio-log"></div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       CLEAN VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'santa_workshop_ops_v3';
+
+      const WEATHER_PRESETS = {
+        starlight: {
+          name: 'Crisp Starlight', temp: '-18°F', wind: '6 mph N', vis: '10 Miles',
+          snow: 'None', aurora: 'Soft Glow', needsRudolph: false, causesIce: false, snowOn: false
+        },
+        flurries: {
+          name: 'Gentle Flurries', temp: '-14°F', wind: '10 mph NE', vis: '7 Miles',
+          snow: 'Light', aurora: 'Faint', needsRudolph: false, causesIce: false, snowOn: true
+        },
+        aurora: {
+          name: 'Northern Lights', temp: '-22°F', wind: '4 mph N', vis: '12 Miles',
+          snow: 'Sparkles', aurora: 'BRIGHT!', needsRudolph: false, causesIce: false, snowOn: true
+        },
+        blizzard: {
+          name: 'Heavy Blizzard', temp: '-31°F', wind: '35 mph NW', vis: '1 Mile',
+          snow: 'Heavy!', aurora: 'Hidden', needsRudolph: true, causesIce: true, snowOn: true
+        },
+        fog: {
+          name: 'Foggy Frost', temp: '-16°F', wind: '5 mph E', vis: '0.5 Miles',
+          snow: 'Frost Mist', aurora: 'Misty', needsRudolph: true, causesIce: false, snowOn: false
+        }
+      };
+
+      const SUPPLY_TEMPLATES = [
+        { carrier: 'Polar Express Cargo', cargo: 'Pine Wood & Red Paint', icon: '🪵', bonusCocoa: false },
+        { carrier: 'Arctic Airship', cargo: 'Wrapping Paper & Ribbons', icon: '🎀', bonusCocoa: false },
+        { carrier: 'Cocoa Comet', cargo: 'Hot Cocoa & Marshmallows', icon: '☕', bonusCocoa: true },
+        { carrier: 'Starlight Shuttle', cargo: 'Glitter & Magic Dust', icon: '✨', bonusCocoa: false }
+      ];
+
+      function getDefaultState() {
+        return {
+          activeTab: 'list',
+          kidFilter: 'all',
+          snowEnabled: true,
+          kids: [
+            { id: 'k1', name: 'Maya', hometown: 'Seattle, WA', status: 'nice', deed: 'Shared her art supplies with the whole class!' },
+            { id: 'k2', name: 'Oliver', hometown: 'Austin, TX', status: 'nice', deed: 'Helped walk the neighbor’s puppy every morning.' },
+            { id: 'k3', name: 'Max', hometown: 'Denver, CO', status: 'naughty', deed: 'Hid his sister’s snow boots in the bathtub!' },
+            { id: 'k4', name: 'Chloe', hometown: 'Chicago, IL', status: 'nice', deed: 'Baked gingerbread cookies for her grandparents.' },
+            { id: 'k5', name: 'Liam', hometown: 'Orlando, FL', status: 'nice', deed: 'Donated his old storybooks to the library.' },
+            { id: 'k6', name: 'Zoe', hometown: 'Boston, MA', status: 'naughty', deed: 'Ate all the marshmallows before hot cocoa time!' }
+          ],
+          letters: [
+            { id: 'l1', kidName: 'Maya', hometown: 'Seattle, WA', toy: 'Glow-in-the-Dark Telescope', status: 'pending' },
+            { id: 'l2', kidName: 'Oliver', hometown: 'Austin, TX', toy: 'Super Lego Dinosaur Set', status: 'pending' },
+            { id: 'l3', kidName: 'Liam', hometown: 'Orlando, FL', toy: 'Wooden Space Rocket', status: 'pending' },
+            { id: 'l4', kidName: 'Chloe', hometown: 'Chicago, IL', toy: 'Plush Snowy Owl', status: 'approved' }
+          ],
+          gifts: [
+            { id: 'g1', toy: 'Plush Snowy Owl', kidName: 'Chloe', stage: 'wrapping', weight: 6 },
+            { id: 'g2', toy: 'Wooden Choo-Choo Train', kidName: 'Liam', stage: 'building', weight: 8 },
+            { id: 'g3', toy: 'Rainbow Art Easel', kidName: 'Maya', stage: 'ready', weight: 10 },
+            { id: 'g4', toy: 'Starlight Scooter', kidName: 'Oliver', stage: 'loaded', weight: 12 }
+          ],
+          elves: [
+            { id: 'e1', name: 'Jingle Squad', specialty: 'Wooden Toys', avatar: '🧝‍♂️', baseRate: 12, energy: 85 },
+            { id: 'e2', name: 'Tinsel Squad', specialty: 'Gift Wrapping', avatar: '🧝‍♀️', baseRate: 15, energy: 75 },
+            { id: 'e3', name: 'Pepper Squad', specialty: 'Robots & Gadgets', avatar: '🔧', baseRate: 10, energy: 60 },
+            { id: 'e4', name: 'Cookie Squad', specialty: 'Plushies & Dolls', avatar: '🧁', baseRate: 14, energy: 90 }
+          ],
+          checklist: [
+            { id: 'c1', label: 'Magic Star Dust Bag', icon: '✨', done: true },
+            { id: 'c2', label: 'North Star GPS Sat-Nav', icon: '🧭', done: true },
+            { id: 'c3', label: 'Bottomless Gift Sack', icon: '🎒', done: true },
+            { id: 'c4', label: "Santa's Shiny Snow Boots", icon: '🥾', done: false },
+            { id: 'c5', label: 'Hot Cocoa Thermos', icon: '☕', done: false }
+          ],
+          reindeer: [
+            { id: 'r1', name: 'Dasher', isRudolph: false, ready: true },
+            { id: 'r2', name: 'Dancer', isRudolph: false, ready: true },
+            { id: 'r3', name: 'Prancer', isRudolph: false, ready: true },
+            { id: 'r4', name: 'Vixen', isRudolph: false, ready: false },
+            { id: 'r5', name: 'Comet', isRudolph: false, ready: true },
+            { id: 'r6', name: 'Cupid', isRudolph: false, ready: false },
+            { id: 'r7', name: 'Donner', isRudolph: false, ready: true },
+            { id: 'r8', name: 'Blitzen', isRudolph: false, ready: false },
+            { id: 'r9', name: 'Rudolph', isRudolph: true, ready: true, glow: true }
+          ],
+          weather: 'flurries',
+          atc: {
+            runwayIced: false,
+            runwayLights: true,
+            sleighLaunched: false
+          },
+          supplies: 65,
+          deliveries: [
+            { id: 'd1', flightId: 'NP-104', carrier: 'Polar Express Cargo', cargo: 'Pine Wood & Red Paint', icon: '🪵', status: 'approaching', bonusCocoa: false, angle: 35, dist: 72 },
+            { id: 'd2', flightId: 'NP-208', carrier: 'Arctic Airship', cargo: 'Wrapping Paper & Ribbons', icon: '🎀', status: 'approaching', bonusCocoa: false, angle: 150, dist: 82 },
+            { id: 'd3', flightId: 'NP-312', carrier: 'Cocoa Comet', cargo: 'Hot Cocoa & Marshmallows', icon: '☕', status: 'unloading', bonusCocoa: true, angle: 265, dist: 18 },
+            { id: 'd4', flightId: 'NP-419', carrier: 'Starlight Shuttle', cargo: 'Glitter & Magic Dust', icon: '✨', status: 'delivered', bonusCocoa: false, angle: 310, dist: 0 }
+          ],
+          radioLog: [
+            { time: '10:30', msg: 'Tower: North Pole Radar online. Runway 12-25 lights ON!' },
+            { time: '10:36', msg: 'Cocoa Comet: Unloading Hot Cocoa at the Cargo Dock!' },
+            { time: '10:42', msg: 'Polar Express Cargo: Approaching North Pole airspace.' }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            atc: { ...def.atc, ...(parsed.atc || {}) }
+          };
+        } catch (err) {
+          console.warn('Resetting state due to storage parse error:', err);
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Could not persist state:', err);
+        }
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, type) {
+        const box = document.getElementById('toast-container');
+        if (!box) return;
+        box.innerHTML = `<div class="toast ${type || ''}">${esc(msg)}</div>`;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { box.innerHTML = ''; }, 2600);
+      }
+
+      function addRadioLog(msg) {
+        const now = new Date();
+        const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.radioLog.unshift({ time: t, msg });
+        if (state.radioLog.length > 16) state.radioLog.pop();
+      }
+
+      /* =========================================================
+         SNOW & COUNTDOWN
+         ========================================================= */
+      function renderSnow() {
+        const container = document.getElementById('snow-container');
+        const btn = document.getElementById('snow-toggle-btn');
+        container.innerHTML = '';
+        if (state.snowEnabled) {
+          const flakes = ['❄️', '❅', '❆', '•'];
+          for (let i = 0; i < 20; i++) {
+            const el = document.createElement('div');
+            el.className = 'snowflake';
+            el.textContent = flakes[i % flakes.length];
+            el.style.left = `${Math.random() * 100}vw`;
+            el.style.fontSize = `${12 + Math.random() * 12}px`;
+            el.style.animationDuration = `${6 + Math.random() * 7}s`;
+            el.style.animationDelay = `${Math.random() * 5}s`;
+            container.appendChild(el);
+          }
+          btn.textContent = '❄️ Snow: ON';
+        } else {
+          btn.textContent = '❄️ Snow: OFF';
+        }
+      }
+
+      function updateCountdown() {
+        const el = document.getElementById('countdown-display');
+        if (!el) return;
+        const now = new Date();
+        let xmas = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+        if (now > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
+        const diff = xmas - now;
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff / 3600000) % 24);
+        const m = Math.floor((diff / 60000) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        el.textContent = `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+      }
+
+      /* =========================================================
+         TAB SWITCHING
+         ========================================================= */
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        saveState();
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `tab-${tabId}`);
+        });
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabId);
+        });
+        renderAll();
+      }
+
+      /* =========================================================
+         TAB 1: NAUGHTY & NICE LIST
+         ========================================================= */
+      function renderKids() {
+        document.querySelectorAll('.kid-filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === state.kidFilter;
+          btn.className = `btn btn-sm kid-filter-btn ${active ? 'btn-green' : 'btn-neutral'}`;
+        });
+
+        const q = (document.getElementById('kid-search').value || '').toLowerCase().trim();
+        const filtered = state.kids.filter(k => {
+          const okFilter = state.kidFilter === 'all' || k.status === state.kidFilter;
+          const okQuery = !q || k.name.toLowerCase().includes(q) || k.hometown.toLowerCase().includes(q);
+          return okFilter && okQuery;
+        });
+
+        const grid = document.getElementById('kids-grid');
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">🔍 No kids match that search!</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(k => {
+          const isNice = k.status === 'nice';
+          return `
+            <div class="card ${isNice ? 'card-green' : 'card-red'}" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+                  <div>
+                    <h3 style="font-size:1.25rem;">${esc(k.name)}</h3>
+                    <div style="color:var(--muted); font-weight:700; font-size:0.9rem;">📍 ${esc(k.hometown)}</div>
+                  </div>
+                  <span class="pill ${isNice ? 'pill-green' : 'pill-red'}">${isNice ? '🌟 Nice' : '🪨 Naughty'}</span>
+                </div>
+                <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:12px; padding:10px; font-weight:700; font-size:0.92rem;">
+                  "${esc(k.deed)}"
+                </div>
+              </div>
+              <button type="button" class="btn btn-block ${isNice ? 'btn-red' : 'btn-green'}" data-action="toggle-kid" data-id="${k.id}">
+                ${isNice ? '🪨 Switch to Naughty' : '🌟 Switch to Nice'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================
+         TAB 2: LETTERS
+         ========================================================= */
+      function renderLetters() {
+        const pending = state.letters.filter(l => l.status === 'pending');
+        const approved = state.letters.filter(l => l.status === 'approved');
+
+        const pGrid = document.getElementById('pending-letters-grid');
+        if (!pending.length) {
+          pGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">🎉 All letters reviewed! Tap "Log New Letter" to add more.</div>`;
+        } else {
+          pGrid.innerHTML = pending.map(l => `
+            <div class="card card-red" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <h3 style="font-size:1.2rem;">✉️ From ${esc(l.kidName)}</h3>
+                  <span class="pill pill-gold">New Letter</span>
+                </div>
+                <div style="color:var(--muted); font-weight:700; font-size:0.9rem; margin:4px 0 8px;">📍 ${esc(l.hometown)}</div>
+                <div style="background:#fffbeb; border:2px solid #fcd34d; border-radius:12px; padding:10px; font-weight:800;">
+                  🎁 Wish: ${esc(l.toy)}
+                </div>
+              </div>
+              <button type="button" class="btn btn-green btn-block" data-action="approve-letter" data-id="${l.id}">
+                ✅ Approve & Send to Toy Line
+              </button>
+            </div>
+          `).join('');
+        }
+
+        const aGrid = document.getElementById('approved-letters-grid');
+        if (!approved.length) {
+          aGrid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No approved letters yet.</div>`;
+        } else {
+          aGrid.innerHTML = approved.map(l => `
+            <div class="card" style="padding:14px; border-color:#86efac;">
+              <div style="font-weight:800;">🎁 ${esc(l.toy)}</div>
+              <div style="color:var(--muted); font-size:0.88rem; font-weight:700;">For ${esc(l.kidName)} (${esc(l.hometown)})</div>
+            </div>
+          `).join('');
+        }
+      }
+
+      /* =========================================================
+         TAB 3: TOY LINE
+         ========================================================= */
+      function renderAssembly() {
+        const stages = ['blueprint', 'building', 'wrapping', 'ready'];
+        const nextMap = {
+          blueprint: { next: 'building', label: '🔨 Start Building', cls: 'btn-gold' },
+          building: { next: 'wrapping', label: '🎀 Send to Wrapping', cls: 'btn-red' },
+          wrapping: { next: 'ready', label: '🛷 Move to Ready Dock', cls: 'btn-green' }
+        };
+
+        document.getElementById('toyline-supply-pct').textContent = `${state.supplies}%`;
+        document.getElementById('toyline-supply-bar').style.width = `${state.supplies}%`;
+
+        const activeCount = state.gifts.filter(g => g.stage !== 'loaded').length;
+        document.getElementById('assembly-active-count').textContent = activeCount;
+
+        stages.forEach(st => {
+          const items = state.gifts.filter(g => g.stage === st);
+          document.getElementById(`count-${st}`).textContent = items.length;
+          const container = document.getElementById(`stage-${st}`);
+
+          if (!items.length) {
+            container.innerHTML = `<div class="empty-state" style="padding:12px; font-size:0.88rem;">Empty</div>`;
+            return;
+          }
+
+          container.innerHTML = items.map(g => {
+            const actionBtn = st === 'ready'
+              ? `<button type="button" class="btn btn-sm btn-green btn-block" data-action="go-sleigh">🛷 Go to Sleigh Tab</button>`
+              : `<button type="button" class="btn btn-sm ${nextMap[st].cls} btn-block" data-action="advance-gift" data-id="${g.id}">${nextMap[st].label}</button>`;
+            return `
+              <div class="toy-card">
+                <div style="font-weight:800; font-size:1.02rem;">🎁 ${esc(g.toy)}</div>
+                <div style="font-size:0.85rem; color:var(--muted); font-weight:700;">For: ${esc(g.kidName)} • ${g.weight} lbs</div>
+                ${actionBtn}
+              </div>
+            `;
+          }).join('');
+        });
+      }
+
+      /* =========================================================
+         TAB 4: ELVES & FORECAST
+         ========================================================= */
+      function renderElves() {
+        const totalGifts = state.gifts.length;
+        const doneGifts = state.gifts.filter(g => g.stage === 'ready' || g.stage === 'loaded').length;
+        const pct = totalGifts ? Math.round((doneGifts / totalGifts) * 100) : 100;
+        const avgEnergy = Math.round(state.elves.reduce((s, e) => s + e.energy, 0) / state.elves.length);
+        const totalRate = state.elves.reduce((s, e) => s + Math.max(1, Math.round(e.baseRate * (e.energy / 100))), 0);
+
+        document.getElementById('kpi-total-gifts').textContent = totalGifts;
+        document.getElementById('kpi-done-gifts').textContent = doneGifts;
+        document.getElementById('kpi-output-rate').textContent = `${totalRate} /hr`;
+        document.getElementById('kpi-avg-energy').textContent = `${avgEnergy}%`;
+        document.getElementById('forecast-pct').textContent = `${pct}%`;
+        document.getElementById('forecast-bar').style.width = `${pct}%`;
+        document.getElementById('forecast-badge').textContent = avgEnergy >= 70 ? '🎄 Ahead of Schedule!' : '☕ Elves Need Cocoa!';
+
+        document.getElementById('elves-grid').innerHTML = state.elves.map(e => {
+          const curRate = Math.max(1, Math.round(e.baseRate * (e.energy / 100)));
+          return `
+            <div class="card" style="padding:14px; border-color:#86efac; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:2rem;">${e.avatar}</span>
+                  <div>
+                    <h4 style="font-size:1.1rem;">${esc(e.name)}</h4>
+                    <div style="font-size:0.85rem; color:var(--muted); font-weight:700;">${esc(e.specialty)}</div>
+                  </div>
+                </div>
+                <span class="pill pill-green">${curRate} toys/hr</span>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:800; margin-bottom:4px;">
+                  <span>⚡ Energy</span><span>${e.energy}%</span>
+                </div>
+                <div class="progress-track light" style="height:14px;">
+                  <div class="candy-bar-green" style="width:${e.energy}%;"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-gold btn-block" data-action="serve-cocoa" data-id="${e.id}">
+                ☕ Serve Hot Cocoa (+20%)
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================
+         TAB 5: SLEIGH & REINDEER
+         ========================================================= */
+      function renderSleigh() {
+        const readyGifts = state.gifts.filter(g => g.stage === 'ready');
+        const loadedGifts = state.gifts.filter(g => g.stage === 'loaded');
+        const loadedWeight = loadedGifts.reduce((s, g) => s + g.weight, 0);
+        const capPct = Math.min(100, loadedWeight);
+
+        document.getElementById('sleigh-cap-text').textContent = `${loadedWeight} / 100 lbs (${loadedGifts.length} Gifts)`;
+        document.getElementById('sleigh-cap-bar').style.width = `${capPct}%`;
+
+        const dockList = document.getElementById('dock-gifts-list');
+        if (!readyGifts.length) {
+          dockList.innerHTML = `<div class="empty-state" style="padding:12px;">All ready gifts are loaded! Wrap more in Toy Line.</div>`;
+        } else {
+          dockList.innerHTML = readyGifts.map(g => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f8fafc; border:2px solid #cbd5e1; border-radius:12px; padding:10px;">
+              <div>
+                <div style="font-weight:800;">🎁 ${esc(g.toy)}</div>
+                <div style="font-size:0.85rem; color:var(--muted); font-weight:700;">For ${esc(g.kidName)} • ${g.weight} lbs</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-green" data-action="load-gift" data-id="${g.id}">⬆️ Load</button>
+            </div>
+          `).join('');
+        }
+
+        const loadedPills = document.getElementById('loaded-gifts-pills');
+        loadedPills.innerHTML = loadedGifts.length
+          ? loadedGifts.map(g => `<span class="pill pill-green">🎁 ${esc(g.toy)}</span>`).join('')
+          : `<span style="color:var(--muted); font-weight:700; font-size:0.9rem;">No gifts loaded yet.</span>`;
+
+        // Pre-Flight Checklist
+        const doneChecks = state.checklist.filter(c => c.done).length;
+        document.getElementById('checklist-progress').textContent = `${doneChecks}/${state.checklist.length}`;
+        document.getElementById('preflight-checklist').innerHTML = state.checklist.map(c => `
+          <button type="button" class="btn btn-block ${c.done ? 'btn-green' : 'btn-neutral'}" style="justify-content:space-between;" data-action="toggle-check" data-id="${c.id}">
+            <span>${c.icon} ${esc(c.label)}</span>
+            <span>${c.done ? '✅ Checked' : '⬜ Tap'}</span>
+          </button>
+        `).join('');
+
+        // Reindeer Prep Barn
+        const readyCount = state.reindeer.filter(r => r.ready && (!r.isRudolph || r.glow)).length;
+        const rPct = Math.round((readyCount / state.reindeer.length) * 100);
+        document.getElementById('reindeer-ready-pct').textContent = `${rPct}%`;
+        document.getElementById('reindeer-ready-bar').style.width = `${rPct}%`;
+
+        document.getElementById('reindeer-grid').innerHTML = state.reindeer.map(r => {
+          const allGood = r.ready && (!r.isRudolph || r.glow);
+          return `
+            <div class="card" style="padding:14px; border-color:${allGood ? '#16a34a' : (r.isRudolph ? '#d62828' : '#cbd5e1')}; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4 style="font-size:1.15rem;">${r.isRudolph ? '🔴🦌' : '🦌'} ${esc(r.name)}</h4>
+                <span class="pill ${allGood ? 'pill-green' : 'pill-gold'}">${allGood ? '✅ Ready' : 'Prepping'}</span>
+              </div>
+              <div style="display:grid; grid-template-columns:${r.isRudolph ? '1fr 1fr' : '1fr'}; gap:8px;">
+                <button type="button" class="btn btn-sm ${r.ready ? 'btn-green' : 'btn-neutral'}" data-action="toggle-reindeer" data-id="${r.id}">
+                  ${r.ready ? '🥕 Fed & Harnessed' : '🥕 Prep Reindeer'}
+                </button>
+                ${r.isRudolph ? `
+                  <button type="button" class="btn btn-sm ${r.glow ? 'btn-red' : 'btn-neutral'}" data-action="toggle-rudolph-glow">
+                    ${r.glow ? '🔴 Nose Glowing!' : '⚫ Glow Check'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =========================================================
+         TAB 6: WEATHER & ATC
+         ========================================================= */
+      function getDepartureChecks() {
+        const preset = WEATHER_PRESETS[state.weather] || WEATHER_PRESETS.flurries;
+        const hasLoaded = state.gifts.some(g => g.stage === 'loaded');
+        const checklistDone = state.checklist.every(c => c.done);
+        const sleighOk = hasLoaded && checklistDone;
+
+        const rudolph = state.reindeer.find(r => r.isRudolph);
+        const allReindeerReady = state.reindeer.every(r => r.ready);
+        const rudolphGlowOk = !preset.needsRudolph || (rudolph && rudolph.glow);
+        const reindeerOk = allReindeerReady && rudolphGlowOk;
+
+        const runwayOk = !state.atc.runwayIced && state.atc.runwayLights;
+        const airspaceOk = !state.deliveries.some(d => d.status === 'unloading');
+
+        const checks = [
+          {
+            label: '1. Sleigh & Pre-Flight Ready',
+            ok: sleighOk,
+            hint: sleighOk ? 'Gifts loaded & checklist complete!' : 'Load gifts & finish checklist in Sleigh tab'
+          },
+          {
+            label: '2. Reindeer & Rudolph Ready',
+            ok: reindeerOk,
+            hint: reindeerOk ? 'All 9 reindeer & Rudolph ready!' : (rudolphGlowOk ? 'Prep all 9 reindeer in Sleigh tab' : 'Turn on Rudolph Glow Check for low visibility!')
+          },
+          {
+            label: '3. Runway 12-25 Clear & Lit',
+            ok: runwayOk,
+            hint: state.atc.runwayIced ? 'Tap De-Ice Runway!' : (!state.atc.runwayLights ? 'Turn Runway Lights ON!' : 'Candy Cane Strip de-iced & glowing!')
+          },
+          {
+            label: '4. Airspace Clear',
+            ok: airspaceOk,
+            hint: airspaceOk ? 'No cargo planes on Runway 12-25!' : 'Unload cargo or tap Clear Airspace'
+          }
+        ];
+
+        return { checks, allClear: checks.every(c => c.ok) };
+      }
+
+      function renderAtc() {
+        const preset = WEATHER_PRESETS[state.weather] || WEATHER_PRESETS.flurries;
+
+        document.getElementById('sleigh-launched-banner').classList.toggle('hidden', !state.atc.sleighLaunched);
+
+        // Weather metrics
+        document.getElementById('weather-temp').textContent = preset.temp;
+        document.getElementById('weather-wind').textContent = preset.wind;
+        document.getElementById('weather-vis').textContent = preset.vis;
+        document.getElementById('weather-snow').textContent = preset.snow;
+        document.getElementById('weather-aurora').textContent = preset.aurora;
+
+        const wBadge = document.getElementById('atc-weather-badge');
+        if (state.atc.runwayIced) {
+          wBadge.className = 'pill pill-red';
+          wBadge.textContent = '❄️ HOLD / DE-ICE RUNWAY';
+        } else if (preset.needsRudolph) {
+          wBadge.className = 'pill pill-gold';
+          wBadge.textContent = '🔴 RUDOLPH GLOW REQUIRED';
+        } else {
+          wBadge.className = 'pill pill-green';
+          wBadge.textContent = '✅ CLEAR FOR TAKEOFF';
+        }
+
+        document.querySelectorAll('.weather-btn').forEach(btn => {
+          const active = btn.dataset.weather === state.weather;
+          btn.className = `btn btn-sm weather-btn ${active ? 'btn-gold' : 'btn-ghost'}`;
+        });
+
+        // Runway Status & Lights
+        const runwayBusy = state.deliveries.some(d => d.status === 'unloading');
+        const rBadge = document.getElementById('runway-status-badge');
+        if (state.atc.runwayIced) {
+          rBadge.className = 'pill pill-sky';
+          rBadge.textContent = '❄️ Needs De-Icing';
+        } else if (runwayBusy) {
+          rBadge.className = 'pill pill-gold';
+          rBadge.textContent = '✈️ Cargo Unloading';
+        } else {
+          rBadge.className = 'pill pill-green';
+          rBadge.textContent = '✅ Clear';
+        }
+
+        const lightsText = state.atc.runwayLights ? '💡 Lights: ON' : '🌑 Lights: OFF';
+        document.getElementById('lights-btn').textContent = lightsText;
+        document.getElementById('radar-lights-pill').textContent = lightsText;
+
+        // Radar SVG Blips
+        const blips = document.getElementById('radar-blips');
+        const activeFlights = state.deliveries.filter(d => d.status !== 'delivered');
+        blips.innerHTML = activeFlights.map(f => {
+          const rad = (f.angle * Math.PI) / 180;
+          const cx = (120 + Math.cos(rad) * f.dist).toFixed(1);
+          const cy = (120 + Math.sin(rad) * f.dist).toFixed(1);
+          const color = f.status === 'unloading' ? '#38bdf8' : '#fbbf24';
+          return `
+            <g class="radar-blip">
+              <circle cx="${cx}" cy="${cy}" r="6" fill="${color}" stroke="#ffffff" stroke-width="1.5" />
+              <text x="${(Number(cx) + 8).toFixed(1)}" y="${(Number(cy) + 4).toFixed(1)}" fill="#ffffff" font-size="9" font-weight="800">${esc(f.flightId)}</text>
+            </g>
+          `;
+        }).join('');
+
+        // Departure Control 4 Status Lights
+        const { checks, allClear } = getDepartureChecks();
+        document.getElementById('departure-checks').innerHTML = checks.map(c => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; border-radius:14px; border:2px solid ${c.ok ? '#86efac' : '#fca5a5'}; background:${c.ok ? '#dcfce7' : '#fee2e2'};">
+            <div>
+              <div style="font-weight:800; color:${c.ok ? '#14532d' : '#9b1b1b'};">${esc(c.label)}</div>
+              <div style="font-size:0.85rem; font-weight:700; color:#334155;">${esc(c.hint)}</div>
+            </div>
+            <span style="font-size:1.35rem;">${c.ok ? '🟢' : '🔴'}</span>
+          </div>
+        `).join('');
+
+        const launchBtn = document.getElementById('launch-sleigh-btn');
+        if (state.atc.sleighLaunched) {
+          launchBtn.className = 'btn btn-green btn-block';
+          launchBtn.textContent = '🎅 SLEIGH IS AIRBORNE! ✨';
+        } else if (allClear) {
+          launchBtn.className = 'btn btn-red btn-block';
+          launchBtn.textContent = '🚀 GRANT SLEIGH TAKEOFF CLEARANCE!';
+        } else {
+          launchBtn.className = 'btn btn-neutral btn-block';
+          launchBtn.textContent = '🔒 Waiting for All 4 Green Lights...';
+        }
+
+        // Supply Meter & Deliveries
+        document.getElementById('atc-supply-pct').textContent = `${state.supplies}%`;
+        document.getElementById('atc-supply-bar').style.width = `${state.supplies}%`;
+
+        document.getElementById('deliveries-list').innerHTML = state.deliveries.map(d => {
+          let actionBtn = `<span class="pill pill-green">✅ Stocked</span>`;
+          if (d.status === 'approaching') {
+            actionBtn = `<button type="button" class="btn btn-sm btn-green" data-action="land-flight" data-id="${d.id}">🛬 Land</button>`;
+          } else if (d.status === 'unloading') {
+            actionBtn = `<button type="button" class="btn btn-sm btn-gold" data-action="unload-flight" data-id="${d.id}">📦 Unload Cargo</button>`;
+          }
+          return `
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:12px; border-radius:14px; border:2px solid #e2e8f0; background:${d.status === 'delivered' ? '#f8fafc' : '#ffffff'};">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:1.8rem;">${d.icon}</span>
+                <div>
+                  <div style="font-weight:800;">${esc(d.carrier)} <span class="pill pill-sky" style="font-size:0.75rem;">${esc(d.flightId)}</span></div>
+                  <div style="font-size:0.88rem; color:var(--muted); font-weight:700;">Cargo: ${esc(d.cargo)}</div>
+                </div>
+              </div>
+              ${actionBtn}
+            </div>
+          `;
+        }).join('');
+
+        // Radio Chatter Log
+        document.getElementById('atc-radio-log').innerHTML = state.radioLog.map(item => `
+          <div class="radio-item">
+            <span class="radio-time">[${esc(item.time)}]</span>${esc(item.msg)}
+          </div>
+        `).join('');
+      }
+
+      /* =========================================================
+         HEADER READINESS & BADGES
+         ========================================================= */
+      function renderHeaderAndBadges() {
+        const setBadge = (id, count) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = count;
+          el.classList.toggle('hidden', count <= 0);
+        };
+
+        setBadge('badge-letters', state.letters.filter(l => l.status === 'pending').length);
+        setBadge('badge-assembly', state.gifts.filter(g => g.stage !== 'ready' && g.stage !== 'loaded').length);
+        setBadge('badge-sleigh', state.gifts.filter(g => g.stage === 'ready').length);
+        setBadge('badge-atc', state.deliveries.filter(d => d.status !== 'delivered').length);
+
+        const totalGifts = Math.max(1, state.gifts.length);
+        const giftScore = (state.gifts.filter(g => g.stage === 'loaded').length / totalGifts) * 35;
+        const checkScore = (state.checklist.filter(c => c.done).length / state.checklist.length) * 20;
+        const reindeerScore = (state.reindeer.filter(r => r.ready && (!r.isRudolph || r.glow)).length / state.reindeer.length) * 30;
+        const avgEnergy = state.elves.reduce((s, e) => s + e.energy, 0) / state.elves.length;
+        const elfScore = (avgEnergy / 100) * 15;
+
+        const overall = Math.min(100, Math.round(giftScore + checkScore + reindeerScore + elfScore));
+        document.getElementById('header-readiness-pct').textContent = `${overall}%`;
+        document.getElementById('header-readiness-bar').style.width = `${overall}%`;
+      }
+
+      function renderAll() {
+        renderKids();
+        renderLetters();
+        renderAssembly();
+        renderElves();
+        renderSleigh();
+        renderAtc();
+        renderHeaderAndBadges();
+      }
+
+      /* =========================================================
+         EVENT LISTENERS (Clean Delegation, Zero Inline JS)
+         ========================================================= */
+      function bindEvents() {
+        // Header Snow & Reset
+        document.getElementById('snow-toggle-btn').addEventListener('click', () => {
+          state.snowEnabled = !state.snowEnabled;
+          saveState();
+          renderSnow();
+          showToast(state.snowEnabled ? '❄️ Snow enabled!' : '☀️ Snow paused!', 'info');
+        });
+
+        const modal = document.getElementById('reset-modal');
+        document.getElementById('open-reset-btn').addEventListener('click', () => modal.classList.remove('hidden'));
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => modal.classList.add('hidden'));
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+          state = getDefaultState();
+          saveState();
+          modal.classList.add('hidden');
+          renderSnow();
+          switchTab('list');
+          showToast('🎄 Workshop reset to fresh demo data!');
+        });
+
+        // Tabs
+        document.getElementById('tab-nav-grid').addEventListener('click', e => {
+          const btn = e.target.closest('.tab-btn');
+          if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+        });
+
+        // Tab 1: Kids
+        const kidForm = document.getElementById('add-kid-form');
+        document.getElementById('toggle-kid-form-btn').addEventListener('click', () => kidForm.classList.toggle('hidden'));
+        document.getElementById('cancel-kid-form-btn').addEventListener('click', () => kidForm.classList.add('hidden'));
+        kidForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('new-kid-name').value.trim();
+          const hometown = document.getElementById('new-kid-town').value.trim();
+          const status = document.getElementById('new-kid-status').value;
+          const deed = document.getElementById('new-kid-deed').value.trim();
+          if (!name || !hometown || !deed) return;
+          state.kids.unshift({ id: 'k' + Date.now(), name, hometown, status, deed });
+          saveState();
+          kidForm.reset();
+          kidForm.classList.add('hidden');
+          renderAll();
+          showToast(`📜 Added ${name} to Santa's List!`);
+        });
+
+        document.getElementById('kid-filter-group').addEventListener('click', e => {
+          const btn = e.target.closest('.kid-filter-btn');
+          if (!btn) return;
+          state.kidFilter = btn.dataset.filter;
+          saveState();
+          renderKids();
+        });
+        document.getElementById('kid-search').addEventListener('input', renderKids);
+
+        // Tab 2: Letters
+        const letterForm = document.getElementById('add-letter-form');
+        document.getElementById('toggle-letter-form-btn').addEventListener('click', () => letterForm.classList.toggle('hidden'));
+        document.getElementById('cancel-letter-form-btn').addEventListener('click', () => letterForm.classList.add('hidden'));
+        letterForm.addEventListener('submit', e => {
+          e.preventDefault();
+          const kidName = document.getElementById('letter-kid-name').value.trim();
+          const hometown = document.getElementById('letter-kid-town').value.trim();
+          const toy = document.getElementById('letter-toy').value.trim();
+          if (!kidName || !hometown || !toy) return;
+          state.letters.unshift({ id: 'l' + Date.now(), kidName, hometown, toy, status: 'pending' });
+          saveState();
+          letterForm.reset();
+          letterForm.classList.add('hidden');
+          renderAll();
+          showToast(`✉️ Logged letter from ${kidName}!`, 'info');
+        });
+
+        // Tab 4: Cocoa Party
+        document.getElementById('cocoa-party-btn').addEventListener('click', () => {
+          state.elves.forEach(e => { e.energy = Math.min(100, e.energy + 25); });
+          saveState();
+          renderAll();
+          showToast('☕ Hot Cocoa Party! All elf squads boosted!');
+        });
+
+        // Tab 5: Load All Ready Gifts
+        document.getElementById('load-all-btn').addEventListener('click', () => {
+          let count = 0;
+          state.gifts.forEach(g => {
+            if (g.stage === 'ready') { g.stage = 'loaded'; count++; }
+          });
+          if (!count) { showToast('No wrapped gifts waiting on Ready Dock!', 'warn'); return; }
+          saveState();
+          renderAll();
+          showToast(`🛷 Loaded ${count} gift(s) onto Santa's Sleigh!`);
+        });
+
+        // Tab 6: Weather & ATC Controls
+        document.getElementById('weather-presets').addEventListener('click', e => {
+          const btn = e.target.closest('.weather-btn');
+          if (!btn) return;
+          const key = btn.dataset.weather;
+          const preset = WEATHER_PRESETS[key];
+          if (!preset) return;
+          state.weather = key;
+          state.snowEnabled = preset.snowOn;
+          if (preset.causesIce) state.atc.runwayIced = true;
+          addRadioLog(`Weather: Changed to ${preset.name} (${preset.temp}).`);
+          saveState();
+          renderSnow();
+          renderAll();
+          showToast(`🌨️ Weather set to ${preset.name}!`, preset.causesIce ? 'warn' : 'info');
+        });
+
+        document.getElementById('deice-btn').addEventListener('click', () => {
+          if (!state.atc.runwayIced) { showToast('✨ Runway 12-25 is already ice-free!', 'info'); return; }
+          state.atc.runwayIced = false;
+          addRadioLog('Ground Crew: Runway 12-25 de-iced and sparkling clean!');
+          saveState();
+          renderAll();
+          showToast('🧂 Runway 12-25 De-Iced!');
+        });
+
+        document.getElementById('lights-btn').addEventListener('click', () => {
+          state.atc.runwayLights = !state.atc.runwayLights;
+          addRadioLog(`Tower: Runway 12-25 lights turned ${state.atc.runwayLights ? 'ON' : 'OFF'}.`);
+          saveState();
+          renderAll();
+          showToast(state.atc.runwayLights ? '💡 Runway Lights ON!' : '🌑 Runway Lights OFF!', 'info');
+        });
+
+        document.getElementById('clear-airspace-btn').addEventListener('click', () => {
+          state.deliveries.forEach(d => {
+            if (d.status === 'unloading') {
+              d.status = 'delivered';
+              state.supplies = Math.min(100, state.supplies + 10);
+            }
+          });
+          addRadioLog('Tower: Runway 12-25 and North Pole Airspace cleared!');
+          saveState();
+          renderAll();
+          showToast('📡 Airspace Clear for Santa!');
+        });
+
+        document.getElementById('dispatch-flight-btn').addEventListener('click', () => {
+          const tpl = SUPPLY_TEMPLATES[Math.floor(Math.random() * SUPPLY_TEMPLATES.length)];
+          const num = Math.floor(Math.random() * 800) + 100;
+          const flight = {
+            id: 'd' + Date.now(),
+            flightId: `NP-${num}`,
+            carrier: tpl.carrier,
+            cargo: tpl.cargo,
+            icon: tpl.icon,
+            status: 'approaching',
+            bonusCocoa: tpl.bonusCocoa,
+            angle: Math.floor(Math.random() * 360),
+            dist: 65 + Math.floor(Math.random() * 25)
+          };
+          state.deliveries.unshift(flight);
+          addRadioLog(`${flight.carrier} (${flight.flightId}): Approaching with ${flight.cargo}.`);
+          saveState();
+          renderAll();
+          showToast(`✈️ ${flight.carrier} dispatched on Radar!`, 'info');
+        });
+
+        document.getElementById('launch-sleigh-btn').addEventListener('click', () => {
+          const { allClear } = getDepartureChecks();
+          if (!allClear) { showToast('🔴 Complete all 4 green lights before launching!', 'warn'); return; }
+          state.atc.sleighLaunched = true;
+          addRadioLog("TOWER: SANTA'S SLEIGH CLEARED FOR TAKEOFF! MERRY CHRISTMAS!");
+          saveState();
+          renderAll();
+          showToast("🎅🛷 HO HO HO! Santa's Sleigh is Airborne!");
+        });
+
+        document.getElementById('return-sleigh-btn').addEventListener('click', () => {
+          state.atc.sleighLaunched = false;
+          addRadioLog("Tower: Santa's Sleigh safely returned to Hangar.");
+          saveState();
+          renderAll();
+          showToast('🛬 Sleigh returned to Hangar!', 'info');
+        });
+
+        // Global Action Delegation for Dynamic Cards
+        document.querySelector('main').addEventListener('click', e => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+
+          if (action === 'toggle-kid') {
+            const k = state.kids.find(x => x.id === id);
+            if (!k) return;
+            k.status = k.status === 'nice' ? 'naughty' : 'nice';
+            saveState();
+            renderAll();
+            showToast(`${k.name} is now on the ${k.status === 'nice' ? '🌟 Nice' : '🪨 Naughty'} list!`, k.status === 'nice' ? '' : 'red');
+          } else if (action === 'approve-letter') {
+            const l = state.letters.find(x => x.id === id);
+            if (!l) return;
+            l.status = 'approved';
+            state.gifts.unshift({
+              id: 'g' + Date.now(),
+              toy: l.toy,
+              kidName: l.kidName,
+              stage: 'blueprint',
+              weight: 5 + Math.floor(Math.random() * 8)
+            });
+            saveState();
+            renderAll();
+            showToast(`🎁 Sent "${l.toy}" to the Toy Line!`);
+          } else if (action === 'advance-gift') {
+            const g = state.gifts.find(x => x.id === id);
+            if (!g) return;
+            const order = ['blueprint', 'building', 'wrapping', 'ready'];
+            const idx = order.indexOf(g.stage);
+            if (idx >= 0 && idx < order.length - 1) {
+              g.stage = order[idx + 1];
+              state.supplies = Math.max(10, state.supplies - 5);
+              saveState();
+              renderAll();
+              showToast(`🎁 "${g.toy}" moved to ${g.stage.toUpperCase()}!`);
+            }
+          } else if (action === 'go-sleigh') {
+            switchTab('sleigh');
+          } else if (action === 'serve-cocoa') {
+            const elf = state.elves.find(x => x.id === id);
+            if (!elf) return;
+            elf.energy = Math.min(100, elf.energy + 20);
+            saveState();
+            renderAll();
+            showToast(`☕ ${elf.name} loved the Hot Cocoa!`);
+          } else if (action === 'load-gift') {
+            const g = state.gifts.find(x => x.id === id);
+            if (!g) return;
+            g.stage = 'loaded';
+            saveState();
+            renderAll();
+            showToast(`🛷 Loaded "${g.toy}" onto Santa's Sleigh!`);
+          } else if (action === 'toggle-check') {
+            const c = state.checklist.find(x => x.id === id);
+            if (!c) return;
+            c.done = !c.done;
+            saveState();
+            renderAll();
+          } else if (action === 'toggle-reindeer') {
+            const r = state.reindeer.find(x => x.id === id);
+            if (!r) return;
+            r.ready = !r.ready;
+            saveState();
+            renderAll();
+          } else if (action === 'toggle-rudolph-glow') {
+            const r = state.reindeer.find(x => x.isRudolph);
+            if (!r) return;
+            r.glow = !r.glow;
+            saveState();
+            renderAll();
+            showToast(r.glow ? "🔴 Rudolph's nose is glowing bright!" : "⚫ Rudolph's nose dimmed.", r.glow ? 'red' : 'info');
+          } else if (action === 'land-flight') {
+            const f = state.deliveries.find(x => x.id === id);
+            if (!f) return;
+            if (state.atc.runwayIced) { showToast('❄️ De-Ice Runway 12-25 before landing!', 'warn'); return; }
+            if (state.deliveries.some(x => x.status === 'unloading')) { showToast('🚧 Unload the current cargo on Runway 12-25 first!', 'warn'); return; }
+            f.status = 'unloading';
+            f.dist = 18;
+            addRadioLog(`Tower to ${f.carrier}: Cleared to land on Runway 12-25!`);
+            saveState();
+            renderAll();
+            showToast(`🛬 ${f.carrier} landed! Tap Unload Cargo.`, 'info');
+          } else if (action === 'unload-flight') {
+            const f = state.deliveries.find(x => x.id === id);
+            if (!f) return;
+            f.status = 'delivered';
+            f.dist = 0;
+            state.supplies = Math.min(100, state.supplies + 20);
+            if (f.bonusCocoa) {
+              state.elves.forEach(elf => { elf.energy = Math.min(100, elf.energy + 15); });
+              addRadioLog(`${f.carrier}: Unloaded ${f.cargo}! Elves got +15% energy!`);
+              showToast(`☕ Unloaded ${f.cargo}! +15% Elf Energy & +20% Supplies!`);
+            } else {
+              addRadioLog(`${f.carrier}: Unloaded ${f.cargo} at Workshop Dock.`);
+              showToast(`📦 Unloaded ${f.cargo}! Supplies now ${state.supplies}%!`);
+            }
+            saveState();
+            renderAll();
+          }
+        });
+      }
+
+      /* =========================================================
+         INITIALIZE APP
+         ========================================================= */
+      document.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        renderSnow();
+        switchTab(state.activeTab || 'list');
+      });
+    })();
+  </script>
+</body>
+</html>
