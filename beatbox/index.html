@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Kid Beat Box! — 16-Step Drum Machine</title>
+
+  <!-- Embedded SVG Favicon: Colorful Cartoon Drum -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2338bdf8'/%3E%3Cellipse cx='32' cy='46' rx='22' ry='9' fill='%23ef4444' stroke='%231e293b' stroke-width='3'/%3E%3Crect x='10' y='24' width='44' height='22' fill='%23ef4444' stroke='%231e293b' stroke-width='3'/%3E%3Cpath d='M10 28 L21 44 L32 28 L43 44 L54 28' fill='none' stroke='%23facc15' stroke-width='4' stroke-linejoin='round'/%3E%3Cellipse cx='32' cy='24' rx='22' ry='9' fill='%23fef9c3' stroke='%231e293b' stroke-width='3'/%3E%3Cline x1='14' y1='10' x2='28' y2='22' stroke='%2392400e' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='29' cy='23' r='3.5' fill='%23f59e0b' stroke='%231e293b' stroke-width='2'/%3E%3Cline x1='50' y1='10' x2='36' y2='22' stroke='%2392400e' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='35' cy='23' r='3.5' fill='%23f59e0b' stroke='%231e293b' stroke-width='2'/%3E%3C/svg%3E" />
+
+  <style>
+    /* ==========================================================================
+       1. BASE & TABLET TOUCH OPTIMIZATION
+       ========================================================================== */
+    :root {
+      --bg-sky: #e0f2fe;
+      --bg-panel: #ffffff;
+      --ink: #1e293b;
+      --ink-soft: #475569;
+      --border-thick: #cbd5e1;
+
+      /* Playful toy palette */
+      --c-play: #22c55e;
+      --c-play-dark: #15803d;
+      --c-stop: #ef4444;
+      --c-stop-dark: #b91c1c;
+      --c-surprise: #a855f7;
+      --c-surprise-dark: #7e22ce;
+      --c-clear: #f97316;
+      --c-clear-dark: #c2410c;
+      --c-preset: #0ea5e9;
+      --c-preset-dark: #0369a1;
+      --c-bpm: #eab308;
+      --c-bpm-dark: #a16207;
+
+      /* Measure alternating backgrounds */
+      --measure-a: #f8fafc;
+      --measure-b: #eef2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Nunito', 'Comic Sans MS', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #bae6fd 0%, #e0e7ff 50%, #fce7f3 100%);
+      color: var(--ink);
+    }
+
+    /* Main full-screen app container */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: clamp(6px, 1.2vmin, 14px);
+      gap: clamp(6px, 1.1vmin, 12px);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       2. CHUNKY TOY BUTTONS & CONTROLS
+       ========================================================================== */
+    .toy-btn {
+      appearance: none;
+      border: 3px solid rgba(0, 0, 0, 0.14);
+      border-bottom-width: 6px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.1s ease;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .toy-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 3px;
+    }
+
+    /* ==========================================================================
+       3. TOP CONTROL DECK
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(6px, 1vw, 12px);
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #ffffff;
+      border-radius: 22px;
+      padding: clamp(6px, 1vmin, 10px) clamp(8px, 1.4vw, 14px);
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.1);
+      flex-shrink: 0;
+    }
+
+    .brand-and-play {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.2vw, 14px);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #1d4ed8;
+      text-shadow: 0 2px 0 #bfdbfe;
+    }
+
+    .brand-title span.logo-emoji {
+      font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.15));
+    }
+
+    /* Big unmistakable Play/Stop Button */
+    #playBtn {
+      background: var(--c-play);
+      border-color: var(--c-play-dark);
+      padding: clamp(8px, 1.2vh, 12px) clamp(16px, 2.2vw, 26px);
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      min-width: clamp(110px, 13vw, 150px);
+      border-radius: 18px;
+    }
+
+    #playBtn.playing {
+      background: var(--c-stop);
+      border-color: var(--c-stop-dark);
+      animation: pulsePlay 1s infinite ease-in-out;
+    }
+
+    @keyframes pulsePlay {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+
+    /* BPM Control Cluster */
+    .bpm-box {
+      display: flex;
+      align-items: center;
+      gap: clamp(5px, 0.8vw, 10px);
+      background: #fef9c3;
+      border: 3px solid #fde047;
+      border-radius: 18px;
+      padding: 4px 10px;
+      flex: 1 1 220px;
+      max-width: 380px;
+    }
+
+    .bpm-step-btn {
+      background: var(--c-bpm);
+      border-color: var(--c-bpm-dark);
+      color: #422006;
+      text-shadow: none;
+      width: clamp(32px, 4.2vw, 42px);
+      height: clamp(32px, 4.2vw, 42px);
+      font-size: 1.4rem;
+      border-radius: 12px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .bpm-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 66px;
+      line-height: 1.05;
+    }
+
+    .bpm-emoji {
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      transition: transform 0.2s ease;
+    }
+
+    .bpm-value {
+      font-size: clamp(0.8rem, 1.4vw, 1rem);
+      font-weight: 900;
+      color: #713f12;
+    }
+
+    /* Chunky Kid-Friendly Range Slider */
+    #bpmSlider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      min-width: 70px;
+      height: 14px;
+      background: #fde047;
+      border-radius: 999px;
+      border: 2px solid #ca8a04;
+      outline: none;
+      cursor: pointer;
+    }
+
+    #bpmSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f97316;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    #bpmSlider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f97316;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    /* Presets & Utility Actions */
+    .actions-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(5px, 0.7vw, 8px);
+    }
+
+    .preset-btn {
+      background: var(--c-preset);
+      border-color: var(--c-preset-dark);
+      padding: clamp(6px, 1vh, 10px) clamp(8px, 1.2vw, 14px);
+      font-size: clamp(0.75rem, 1.35vw, 0.95rem);
+      border-radius: 14px;
+    }
+
+    .preset-btn.active-preset {
+      background: #0284c7;
+      box-shadow: 0 0 0 3px #bae6fd;
+    }
+
+    #surpriseBtn {
+      background: var(--c-surprise);
+      border-color: var(--c-surprise-dark);
+      padding: clamp(6px, 1vh, 10px) clamp(10px, 1.3vw, 15px);
+      font-size: clamp(0.78rem, 1.4vw, 0.98rem);
+      border-radius: 14px;
+    }
+
+    #clearBtn {
+      background: var(--c-clear);
+      border-color: var(--c-clear-dark);
+      padding: clamp(6px, 1vh, 10px) clamp(10px, 1.3vw, 15px);
+      font-size: clamp(0.78rem, 1.4vw, 0.98rem);
+      border-radius: 14px;
+    }
+
+    /* ==========================================================================
+       4. SEQUENCER BOARD (8 TRACKS x 16 STEPS)
+       ========================================================================== */
+    .sequencer-board {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #ffffff;
+      border-radius: 22px;
+      padding: clamp(6px, 1vmin, 12px);
+      box-shadow: 0 8px 24px rgba(30, 41, 59, 0.12);
+      gap: clamp(3px, 0.65vh, 7px);
+      overflow: hidden;
+    }
+
+    /* Beat Numbers Header Row */
+    .beat-header {
+      display: grid;
+      grid-template-columns: clamp(96px, 16vw, 165px) 1fr;
+      gap: clamp(6px, 1vw, 12px);
+      align-items: center;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+
+    .beat-header-label {
+      font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+      font-weight: 800;
+      color: var(--ink-soft);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* 4 Measure Groups container */
+    .measures-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(4px, 0.9vw, 10px);
+      height: 100%;
+    }
+
+    .measure-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(2px, 0.45vw, 6px);
+      padding: 2px 3px;
+      border-radius: 12px;
+      height: 100%;
+    }
+
+    .measure-group.m-odd {
+      background: var(--measure-a);
+    }
+
+    .measure-group.m-even {
+      background: var(--measure-b);
+    }
+
+    /* Beat Number Pills */
+    .beat-num {
+      text-align: center;
+      font-size: clamp(0.65rem, 1.15vw, 0.85rem);
+      font-weight: 900;
+      color: #64748b;
+      padding: 2px 0;
+      border-radius: 8px;
+      transition: background 0.06s, color 0.06s, transform 0.06s;
+    }
+
+    .beat-num.is-downbeat {
+      color: #1d4ed8;
+    }
+
+    .beat-num.playhead-active {
+      background: #facc15;
+      color: #713f12;
+      transform: scale(1.12);
+      box-shadow: 0 2px 6px rgba(234, 179, 8, 0.45);
+    }
+
+    /* Tracks Container */
+    .tracks-container {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3px, 0.6vh, 6px);
+    }
+
+    /* Subtle visual divider between Standard Drums and Funny Kid Sounds */
+    .tracks-divider {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #cbd5e1 15%, #cbd5e1 85%, transparent);
+      border-radius: 999px;
+      flex-shrink: 0;
+      margin: 1px 0;
+    }
+
+    .track-row {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: clamp(96px, 16vw, 165px) 1fr;
+      gap: clamp(6px, 1vw, 12px);
+      align-items: stretch;
+    }
+
+    .track-row.muted .measures-row {
+      opacity: 0.42;
+    }
+
+    /* Left Sound Preview + Mute Controls */
+    .track-controls {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .sound-preview-btn {
+      flex: 1;
+      min-width: 0;
+      border: 2px solid rgba(0, 0, 0, 0.14);
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      background: var(--track-color);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(0.7rem, 1.35vw, 0.98rem);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: clamp(4px, 0.6vw, 8px);
+      padding: 0 clamp(6px, 0.9vw, 10px);
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.08s ease;
+      overflow: hidden;
+    }
+
+    .sound-preview-btn .sound-icon {
+      font-size: clamp(1.05rem, 2.2vw, 1.55rem);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .sound-preview-btn .sound-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sound-preview-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Wiggle animation when previewed or triggered */
+    .sound-preview-btn.wiggle {
+      animation: wiggleBounce 0.26s ease;
+    }
+
+    @keyframes wiggleBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.09) rotate(-4deg); }
+      65% { transform: scale(1.06) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .mute-btn {
+      width: clamp(26px, 3.2vw, 34px);
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      border-radius: 11px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: clamp(0.75rem, 1.3vw, 1rem);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background 0.1s, transform 0.08s;
+    }
+
+    .mute-btn:active {
+      transform: translateY(2px);
+    }
+
+    .mute-btn.is-muted {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+
+    /* Individual Step Pad */
+    .step-pad {
+      appearance: none;
+      width: 100%;
+      height: 100%;
+      min-height: 24px;
+      border-radius: clamp(7px, 1.1vw, 12px);
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      background: #ffffff;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease, background-color 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease;
+      padding: 0;
+    }
+
+    .step-pad:active {
+      transform: scale(0.9);
+    }
+
+    /* Active (toggled ON) pad */
+    .step-pad.active {
+      background: var(--track-color);
+      border-color: rgba(0, 0, 0, 0.22);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Cute inner shine dot when active */
+    .step-pad.active::after {
+      content: "";
+      position: absolute;
+      top: 18%;
+      left: 22%;
+      width: 28%;
+      height: 22%;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Playhead column highlight */
+    .step-pad.playhead {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.75);
+    }
+
+    .step-pad.playhead:not(.active) {
+      background: #fef3c7;
+    }
+
+    /* Bouncy pop when an active pad is triggered by the playhead */
+    .step-pad.active.triggered {
+      transform: scale(1.13);
+      filter: brightness(1.18);
+      box-shadow: 0 0 12px var(--track-color);
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       5. RESPONSIVE TWEAKS FOR FIRE 7 / HD 8 / HD 10 (PORTRAIT & LANDSCAPE)
+       ========================================================================== */
+    @media (max-width: 820px) {
+      .brand-title {
+        display: none; /* Save space on compact portrait tablets */
+      }
+      .top-bar {
+        justify-content: center;
+      }
+      .beat-header,
+      .track-row {
+        grid-template-columns: clamp(78px, 18vw, 118px) 1fr;
+        gap: 5px;
+      }
+      .sound-preview-btn {
+        padding: 0 5px;
+        gap: 4px;
+      }
+      .sound-preview-btn .sound-name {
+        font-size: 0.72rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      /* Very narrow portrait screens: icon-only sound label to keep 16 pads roomy */
+      .beat-header,
+      .track-row {
+        grid-template-columns: 68px 1fr;
+      }
+      .sound-preview-btn {
+        justify-content: center;
+      }
+      .sound-preview-btn .sound-name {
+        display: none;
+      }
+      .mute-btn {
+        width: 24px;
+      }
+    }
+
+    @media (max-height: 540px) {
+      /* Compact landscape (e.g., Fire 7 landscape with browser chrome) */
+      .app-shell {
+        padding: 4px 8px;
+        gap: 5px;
+      }
+      .top-bar {
+        padding: 4px 8px;
+      }
+      .sequencer-board {
+        padding: 5px 8px;
+        gap: 2px;
+      }
+      .tracks-container {
+        gap: 2px;
+      }
+      .step-pad {
+        min-height: 18px;
+        border-bottom-width: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP CONTROL BAR -->
+    <header class="top-bar">
+      <div class="brand-and-play">
+        <div class="brand-title" aria-label="Kid Beat Box">
+          <span class="logo-emoji">🥁</span>
+          <span>BEAT BOX!</span>
+        </div>
+        <button id="playBtn" class="toy-btn" type="button" aria-label="Play or Stop">
+          <span id="playIcon">▶️</span>
+          <span id="playLabel">PLAY</span>
+        </button>
+      </div>
+
+      <!-- Variable BPM Control -->
+      <div class="bpm-box" aria-label="Speed Control">
+        <button id="bpmMinus" class="toy-btn bpm-step-btn" type="button" aria-label="Slower">−</button>
+        <div class="bpm-display">
+          <span id="speedEmoji" class="bpm-emoji" title="Speed">🐰</span>
+          <span class="bpm-value"><span id="bpmValue">110</span> BPM</span>
+        </div>
+        <input id="bpmSlider" type="range" min="60" max="180" value="110" step="1" aria-label="Tempo slider" />
+        <button id="bpmPlus" class="toy-btn bpm-step-btn" type="button" aria-label="Faster">+</button>
+      </div>
+
+      <!-- Kid Presets & Fun Utility Buttons -->
+      <div class="actions-group">
+        <button class="toy-btn preset-btn" data-preset="dance" type="button">🎉 Dance</button>
+        <button class="toy-btn preset-btn" data-preset="robot" type="button">🤖 Robot</button>
+        <button class="toy-btn preset-btn" data-preset="jungle" type="button">🌴 Jungle</button>
+        <button id="surpriseBtn" class="toy-btn" type="button">🎲 Surprise!</button>
+        <button id="clearBtn" class="toy-btn" type="button">🧹 Clear</button>
+      </div>
+    </header>
+
+    <!-- 16-STEP SEQUENCER BOARD -->
+    <main class="sequencer-board" aria-label="16-Step Drum Sequencer">
+      <!-- Beat Numbers Header (4 Groups of 4) -->
+      <div class="beat-header">
+        <div class="beat-header-label">Tap Sounds!</div>
+        <div id="beatNumbersRow" class="measures-row"></div>
+      </div>
+
+      <!-- 8 Sound Tracks -->
+      <div id="tracksContainer" class="tracks-container"></div>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       KID BEAT BOX — 16-STEP WEB AUDIO DRUM MACHINE
+       Zero external audio files, rock-solid lookahead scheduler.
+       ========================================================================== */
+
+    // 1. TRACK DEFINITIONS (4 Standard Drums + 4 Funny Kid Sounds)
+    const TRACKS = [
+      // Standard Drums
+      { id: 'kick',  name: 'Kick',  icon: '🥁', color: '#ef4444', group: 'drum' },
+      { id: 'snare', name: 'Snare', icon: '💥', color: '#f97316', group: 'drum' },
+      { id: 'hihat', name: 'Hi-Hat',icon: '🎩', color: '#eab308', group: 'drum' },
+      { id: 'clap',  name: 'Clap',  icon: '👏', color: '#22c55e', group: 'drum' },
+      // Funny Kid Sounds
+      { id: 'boing', name: 'Boing', icon: '🌀', color: '#06b6d4', group: 'funny' },
+      { id: 'laser', name: 'Laser', icon: '⚡', color: '#3b82f6', group: 'funny' },
+      { id: 'duck',  name: 'Quack', icon: '🦆', color: '#a855f7', group: 'funny' },
+      { id: 'toot',  name: 'Toot!', icon: '💨', color: '#ec4899', group: 'funny' }
+    ];
+
+    const STEPS = 16;
+
+    // 2. KID PRESET PATTERNS (1 = ON, 0 = OFF)
+    const PRESETS = {
+      dance: {
+        bpm: 118,
+        grid: {
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hihat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1],
+          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          boing: [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,0],
+          laser: [0,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+          duck:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1],
+          toot:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+        }
+      },
+      robot: {
+        bpm: 105,
+        grid: {
+          kick:  [1,0,0,1, 0,0,1,0, 1,0,0,0, 1,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          hihat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,0,0],
+          clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+          boing: [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+          laser: [1,0,0,0, 0,1,0,0, 1,0,0,0, 0,0,1,0],
+          duck:  [0,0,0,0, 0,0,0,0, 0,0,0,1, 0,0,0,0],
+          toot:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1]
+        }
+      },
+      jungle: {
+        bpm: 126,
+        grid: {
+          kick:  [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,0],
+          snare: [0,0,1,0, 0,0,0,1, 0,0,1,0, 0,0,1,0],
+          hihat: [1,0,1,1, 0,1,1,0, 1,0,1,1, 0,1,0,1],
+          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,1,0],
+          boing: [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,1,0,0],
+          laser: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+          duck:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 0,0,1,0],
+          toot:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0]
+        }
+      }
+    };
+
+    // 3. APPLICATION STATE
+    const state = {
+      isPlaying: false,
+      bpm: 110,
+      currentStep: 0,
+      grid: {},     // { trackId: [0|1 x 16] }
+      muted: {},    // { trackId: boolean }
+      activePreset: 'dance'
+    };
+
+    TRACKS.forEach(t => {
+      state.grid[t.id] = new Array(STEPS).fill(0);
+      state.muted[t.id] = false;
+    });
+
+    // ==========================================================================
+    // 4. WEB AUDIO API SYNTHESIZER ENGINE (100% OFFLINE)
+    // ==========================================================================
+    let audioCtx = null;
+    let noiseBuffer = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        createNoiseBuffer();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Reusable white noise buffer for snare, hi-hat, and clap
+    function createNoiseBuffer() {
+      const bufferSize = audioCtx.sampleRate * 1.0;
+      noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+    }
+
+    // Sound Synthesis Dispatch
+    function playSound(trackId, time) {
+      if (!audioCtx) return;
+      const t = time !== undefined ? time : audioCtx.currentTime;
+
+      switch (trackId) {
+        case 'kick':  synthKick(t);  break;
+        case 'snare': synthSnare(t); break;
+        case 'hihat': synthHiHat(t); break;
+        case 'clap':  synthClap(t);  break;
+        case 'boing': synthBoing(t); break;
+        case 'laser': synthLaser(t); break;
+        case 'duck':  synthDuck(t);  break;
+        case 'toot':  synthToot(t);  break;
+      }
+    }
+
+    // 1) Kick Drum: Deep punchy thump
+    function synthKick(t) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(160, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+
+      gain.gain.setValueAtTime(1.0, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.34);
+    }
+
+    // 2) Snare Drum: Crisp noise snap + body tone
+    function synthSnare(t) {
+      // Filtered noise
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(1100, t);
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.75, t);
+      noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.16);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noise.start(t);
+      noise.stop(t + 0.18);
+
+      // Drum body
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(210, t);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.08);
+      oscGain.gain.setValueAtTime(0.5, t);
+      oscGain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+
+      osc.connect(oscGain);
+      oscGain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.12);
+    }
+
+    // 3) Hi-Hat: Bright metallic tick
+    function synthHiHat(t) {
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(6500, t);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.45, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(t);
+      noise.stop(t + 0.075);
+    }
+
+    // 4) Hand Clap: Multi-burst snappy clap
+    function synthClap(t) {
+      const bursts = [0, 0.012, 0.025];
+      bursts.forEach((offset, idx) => {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400, t + offset);
+        filter.Q.setValueAtTime(1.8, t + offset);
+
+        const gain = audioCtx.createGain();
+        const dur = idx === 2 ? 0.16 : 0.025;
+        gain.gain.setValueAtTime(0.65, t + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + offset + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(t + offset);
+        noise.stop(t + offset + dur + 0.02);
+      });
+    }
+
+    // 5) Boing!: Bouncy cartoon spring pitch-bend with wobble
+    function synthBoing(t) {
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const mainGain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(520, t + 0.16);
+      osc.frequency.exponentialRampToValueAtTime(340, t + 0.38);
+
+      // Springy vibrato
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(18, t);
+      lfoGain.gain.setValueAtTime(45, t);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      mainGain.gain.setValueAtTime(0.65, t);
+      mainGain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+
+      osc.connect(mainGain);
+      mainGain.connect(audioCtx.destination);
+
+      osc.start(t);
+      lfo.start(t);
+      osc.stop(t + 0.42);
+      lfo.stop(t + 0.42);
+    }
+
+    // 6) Laser Zap!: Sci-fi pew-pew sweep
+    function synthLaser(t) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1500, t);
+      osc.frequency.exponentialRampToValueAtTime(140, t + 0.22);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(3200, t);
+      filter.frequency.exponentialRampToValueAtTime(500, t + 0.22);
+      filter.Q.setValueAtTime(5, t);
+
+      gain.gain.setValueAtTime(0.42, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.25);
+    }
+
+    // 7) Squeaky Duck Quack: Nasal formant sweep
+    function synthDuck(t) {
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(310, t);
+      osc.frequency.linearRampToValueAtTime(420, t + 0.06);
+      osc.frequency.linearRampToValueAtTime(260, t + 0.19);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(850, t);
+      filter.frequency.exponentialRampToValueAtTime(2100, t + 0.07);
+      filter.frequency.exponentialRampToValueAtTime(700, t + 0.19);
+      filter.Q.setValueAtTime(4.5, t);
+
+      gain.gain.setValueAtTime(0.01, t);
+      gain.gain.linearRampToValueAtTime(0.75, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.24);
+    }
+
+    // 8) Silly Toot!: Goofy kid-favorite fluttery cartoon toot
+    function synthToot(t) {
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(115, t);
+      osc.frequency.exponentialRampToValueAtTime(62, t + 0.28);
+
+      // Raspberry flutter
+      lfo.type = 'square';
+      lfo.frequency.setValueAtTime(26, t);
+      lfoGain.gain.setValueAtTime(28, t);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(520, t);
+      filter.Q.setValueAtTime(3, t);
+
+      gain.gain.setValueAtTime(0.01, t);
+      gain.gain.linearRampToValueAtTime(0.75, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(t);
+      lfo.start(t);
+      osc.stop(t + 0.32);
+      lfo.stop(t + 0.32);
+    }
+
+    // ==========================================================================
+    // 5. ROCK-SOLID LOOKAHEAD SCHEDULER
+    // ==========================================================================
+    const SCHEDULE_AHEAD_TIME = 0.1; // seconds
+    const LOOKAHEAD_MS = 25;         // ms
+    let nextNoteTime = 0;
+    let schedulerTimer = null;
+    const visualQueue = [];          // { step, time }
+
+    function nextStep() {
+      const secondsPerBeat = 60.0 / state.bpm;
+      const secondsPer16th = secondsPerBeat * 0.25;
+      nextNoteTime += secondsPer16th;
+      state.currentStep = (state.currentStep + 1) % STEPS;
+    }
+
+    function scheduleNote(stepNumber, time) {
+      visualQueue.push({ step: stepNumber, time });
+
+      TRACKS.forEach(track => {
+        if (!state.muted[track.id] && state.grid[track.id][stepNumber] === 1) {
+          playSound(track.id, time);
+        }
+      });
+    }
+
+    function scheduler() {
+      while (nextNoteTime < audioCtx.currentTime + SCHEDULE_AHEAD_TIME) {
+        scheduleNote(state.currentStep, nextNoteTime);
+        nextStep();
+      }
+    }
+
+    // Smooth visual playhead synced to AudioContext time
+    let lastDrawnStep = -1;
+    function drawPlayhead() {
+      if (!state.isPlaying) return;
+
+      const currentTime = audioCtx.currentTime;
+      let stepToDraw = lastDrawnStep;
+
+      while (visualQueue.length && visualQueue[0].time <= currentTime) {
+        stepToDraw = visualQueue[0].step;
+        visualQueue.shift();
+      }
+
+      if (stepToDraw !== lastDrawnStep && stepToDraw !== -1) {
+        highlightStepColumn(stepToDraw);
+        lastDrawnStep = stepToDraw;
+      }
+
+      requestAnimationFrame(drawPlayhead);
+    }
+
+    function startPlayback() {
+      ensureAudioContext();
+      if (state.isPlaying) return;
+
+      state.isPlaying = true;
+      state.currentStep = 0;
+      lastDrawnStep = -1;
+      visualQueue.length = 0;
+      nextNoteTime = audioCtx.currentTime + 0.04;
+
+      schedulerTimer = setInterval(scheduler, LOOKAHEAD_MS);
+      requestAnimationFrame(drawPlayhead);
+      updatePlayButtonUI();
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (schedulerTimer) {
+        clearInterval(schedulerTimer);
+        schedulerTimer = null;
+      }
+      visualQueue.length = 0;
+      lastDrawnStep = -1;
+      clearPlayheadHighlights();
+      updatePlayButtonUI();
+    }
+
+    // ==========================================================================
+    // 6. DOM CONSTRUCTION & INTERACTIVITY
+    // ==========================================================================
+    const beatNumbersRow = document.getElementById('beatNumbersRow');
+    const tracksContainer = document.getElementById('tracksContainer');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const playLabel = document.getElementById('playLabel');
+    const bpmSlider = document.getElementById('bpmSlider');
+    const bpmValueEl = document.getElementById('bpmValue');
+    const speedEmojiEl = document.getElementById('speedEmoji');
+    const bpmMinus = document.getElementById('bpmMinus');
+    const bpmPlus = document.getElementById('bpmPlus');
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+
+    // Quick lookup arrays for fast playhead updates
+    const beatNumEls = [];
+    const padMatrix = {}; // { trackId: [button x 16] }
+    const previewBtnMap = {};
+
+    function buildUI() {
+      // Build Beat Numbers Header (4 measures of 4)
+      beatNumbersRow.innerHTML = '';
+      for (let m = 0; m < 4; m++) {
+        const mGroup = document.createElement('div');
+        mGroup.className = `measure-group ${m % 2 === 0 ? 'm-odd' : 'm-even'}`;
+        for (let s = 0; s < 4; s++) {
+          const stepIndex = m * 4 + s;
+          const numEl = document.createElement('div');
+          numEl.className = `beat-num ${s === 0 ? 'is-downbeat' : ''}`;
+          numEl.textContent = stepIndex + 1;
+          mGroup.appendChild(numEl);
+          beatNumEls[stepIndex] = numEl;
+        }
+        beatNumbersRow.appendChild(mGroup);
+      }
+
+      // Build 8 Track Rows
+      tracksContainer.innerHTML = '';
+      TRACKS.forEach((track, idx) => {
+        // Insert divider between Standard Drums (0..3) and Funny Sounds (4..7)
+        if (idx === 4) {
+          const divider = document.createElement('div');
+          divider.className = 'tracks-divider';
+          tracksContainer.appendChild(divider);
+        }
+
+        const row = document.createElement('div');
+        row.className = 'track-row';
+        row.dataset.track = track.id;
+        row.style.setProperty('--track-color', track.color);
+
+        // Left: Sound Preview + Mute
+        const controls = document.createElement('div');
+        controls.className = 'track-controls';
+
+        const previewBtn = document.createElement('button');
+        previewBtn.type = 'button';
+        previewBtn.className = 'sound-preview-btn';
+        previewBtn.setAttribute('aria-label', `Play ${track.name} sound`);
+        previewBtn.innerHTML = `<span class="sound-icon">${track.icon}</span><span class="sound-name">${track.name}</span>`;
+        previewBtn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          ensureAudioContext();
+          playSound(track.id);
+          triggerWiggle(previewBtn);
+        });
+        previewBtnMap[track.id] = previewBtn;
+
+        const muteBtn = document.createElement('button');
+        muteBtn.type = 'button';
+        muteBtn.className = 'mute-btn';
+        muteBtn.textContent = '🔊';
+        muteBtn.setAttribute('aria-label', `Mute ${track.name}`);
+        muteBtn.addEventListener('click', () => {
+          state.muted[track.id] = !state.muted[track.id];
+          muteBtn.textContent = state.muted[track.id] ? '🔇' : '🔊';
+          muteBtn.classList.toggle('is-muted', state.muted[track.id]);
+          row.classList.toggle('muted', state.muted[track.id]);
+        });
+
+        controls.appendChild(previewBtn);
+        controls.appendChild(muteBtn);
+        row.appendChild(controls);
+
+        // Right: 16 Step Pads in 4 Measure Groups
+        const measuresRow = document.createElement('div');
+        measuresRow.className = 'measures-row';
+        padMatrix[track.id] = [];
+
+        for (let m = 0; m < 4; m++) {
+          const mGroup = document.createElement('div');
+          mGroup.className = `measure-group ${m % 2 === 0 ? 'm-odd' : 'm-even'}`;
+
+          for (let s = 0; s < 4; s++) {
+            const stepIndex = m * 4 + s;
+            const pad = document.createElement('button');
+            pad.type = 'button';
+            pad.className = 'step-pad';
+            pad.setAttribute('aria-label', `${track.name} step ${stepIndex + 1}`);
+
+            pad.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              ensureAudioContext();
+              const newVal = state.grid[track.id][stepIndex] ? 0 : 1;
+              state.grid[track.id][stepIndex] = newVal;
+              pad.classList.toggle('active', newVal === 1);
+              clearActivePresetBadge();
+
+              // Play a quick preview when turning a pad ON while paused
+              if (newVal === 1 && !state.isPlaying) {
+                playSound(track.id);
+                triggerWiggle(previewBtn);
+              }
+            });
+
+            mGroup.appendChild(pad);
+            padMatrix[track.id][stepIndex] = pad;
+          }
+          measuresRow.appendChild(mGroup);
+        }
+
+        row.appendChild(measuresRow);
+        tracksContainer.appendChild(row);
+      });
+    }
+
+    // Visual Helpers
+    function triggerWiggle(el) {
+      el.classList.remove('wiggle');
+      void el.offsetWidth; // force reflow
+      el.classList.add('wiggle');
+    }
+
+    function clearPlayheadHighlights() {
+      beatNumEls.forEach(el => el.classList.remove('playhead-active'));
+      TRACKS.forEach(t => {
+        padMatrix[t.id].forEach(pad => {
+          pad.classList.remove('playhead', 'triggered');
+        });
+      });
+    }
+
+    function highlightStepColumn(step) {
+      clearPlayheadHighlights();
+      if (beatNumEls[step]) {
+        beatNumEls[step].classList.add('playhead-active');
+      }
+      TRACKS.forEach(t => {
+        const pad = padMatrix[t.id][step];
+        if (!pad) return;
+        pad.classList.add('playhead');
+        if (!state.muted[t.id] && state.grid[t.id][step] === 1) {
+          pad.classList.add('triggered');
+          triggerWiggle(previewBtnMap[t.id]);
+        }
+      });
+    }
+
+    function syncGridToDOM() {
+      TRACKS.forEach(t => {
+        for (let s = 0; s < STEPS; s++) {
+          padMatrix[t.id][s].classList.toggle('active', state.grid[t.id][s] === 1);
+        }
+      });
+    }
+
+    function updatePlayButtonUI() {
+      if (state.isPlaying) {
+        playBtn.classList.add('playing');
+        playIcon.textContent = '⏹️';
+        playLabel.textContent = 'STOP';
+      } else {
+        playBtn.classList.remove('playing');
+        playIcon.textContent = '▶️';
+        playLabel.textContent = 'PLAY';
+      }
+    }
+
+    function setBPM(newBpm) {
+      const clamped = Math.max(60, Math.min(180, Math.round(newBpm)));
+      state.bpm = clamped;
+      bpmSlider.value = clamped;
+      bpmValueEl.textContent = clamped;
+
+      // Playful speed indicator
+      if (clamped < 95) {
+        speedEmojiEl.textContent = '🐢';
+      } else if (clamped <= 135) {
+        speedEmojiEl.textContent = '🐰';
+      } else {
+        speedEmojiEl.textContent = '🚀';
+      }
+    }
+
+    function clearActivePresetBadge() {
+      presetButtons.forEach(btn => btn.classList.remove('active-preset'));
+    }
+
+    function loadPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+
+      TRACKS.forEach(t => {
+        state.grid[t.id] = [...preset.grid[t.id]];
+      });
+      setBPM(preset.bpm);
+      syncGridToDOM();
+
+      clearActivePresetBadge();
+      const activeBtn = document.querySelector(`.preset-btn[data-preset="${presetKey}"]`);
+      if (activeBtn) activeBtn.classList.add('active-preset');
+    }
+
+    function randomizePattern() {
+      clearActivePresetBadge();
+      TRACKS.forEach(t => {
+        for (let s = 0; s < STEPS; s++) {
+          let prob = 0.2;
+          if (t.id === 'kick')  prob = (s % 4 === 0) ? 0.85 : 0.15;
+          if (t.id === 'snare') prob = (s === 4 || s === 12) ? 0.85 : 0.1;
+          if (t.id === 'hihat') prob = (s % 2 === 0) ? 0.7 : 0.2;
+          if (t.id === 'clap')  prob = (s === 4 || s === 12) ? 0.5 : 0.08;
+          if (t.group === 'funny') prob = 0.14;
+          state.grid[t.id][s] = Math.random() < prob ? 1 : 0;
+        }
+      });
+      syncGridToDOM();
+    }
+
+    function clearAll() {
+      clearActivePresetBadge();
+      TRACKS.forEach(t => {
+        state.grid[t.id].fill(0);
+      });
+      syncGridToDOM();
+    }
+
+    // ==========================================================================
+    // 7. EVENT LISTENERS & INITIALIZATION
+    // ==========================================================================
+    playBtn.addEventListener('click', () => {
+      if (state.isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    bpmSlider.addEventListener('input', (e) => setBPM(Number(e.target.value)));
+    bpmMinus.addEventListener('click', () => setBPM(state.bpm - 5));
+    bpmPlus.addEventListener('click', () => setBPM(state.bpm + 5));
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        ensureAudioContext();
+        loadPreset(btn.dataset.preset);
+      });
+    });
+
+    surpriseBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      randomizePattern();
+      if (!state.isPlaying) startPlayback();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      clearAll();
+    });
+
+    // Unlock Web Audio on very first touch anywhere on the tablet
+    window.addEventListener('pointerdown', ensureAudioContext, { once: true });
+
+    // Initialize UI & Load a fun starting beat
+    buildUI();
+    loadPreset('dance');
+  </script>
+</body>
+</html>
