@@ -32,6 +32,8 @@
       --c-clear-dark: #c2410c;
       --c-preset: #0ea5e9;
       --c-preset-dark: #0369a1;
+      --c-save: #10b981;
+      --c-save-dark: #047857;
       --c-bpm: #eab308;
       --c-bpm-dark: #a16207;
 
@@ -57,6 +59,24 @@
       font-family: 'Fredoka', 'Nunito', 'Comic Sans MS', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
       background: linear-gradient(160deg, #bae6fd 0%, #e0e7ff 50%, #fce7f3 100%);
       color: var(--ink);
+      transition: background 0.35s ease;
+    }
+
+    /* Subtle festive holiday theme when Christmas Sound Bank is active */
+    body.theme-christmas {
+      background: linear-gradient(160deg, #dcfce7 0%, #e0f2fe 48%, #fee2e2 100%);
+    }
+
+    body.theme-christmas .brand-title {
+      color: #b91c1c;
+      text-shadow: 0 2px 0 #fecaca;
+    }
+
+    body.theme-christmas .top-bar,
+    body.theme-christmas .sub-bar,
+    body.theme-christmas .sequencer-board {
+      border-color: #fef08a;
+      box-shadow: 0 6px 20px rgba(185, 28, 28, 0.12);
     }
 
     /* Main full-screen app container */
@@ -274,6 +294,281 @@
       padding: clamp(6px, 1vh, 10px) clamp(10px, 1.3vw, 15px);
       font-size: clamp(0.78rem, 1.4vw, 0.98rem);
       border-radius: 14px;
+    }
+
+    #saveBeatBtn {
+      background: var(--c-save);
+      border-color: var(--c-save-dark);
+      padding: clamp(6px, 1vh, 10px) clamp(10px, 1.3vw, 15px);
+      font-size: clamp(0.78rem, 1.4vw, 0.98rem);
+      border-radius: 14px;
+    }
+
+    /* ==========================================================================
+       3B. SOUND BANK SWITCHER & MY SAVED BEATS BAR
+       ========================================================================== */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(8px, 1.2vw, 14px);
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid #ffffff;
+      border-radius: 18px;
+      padding: clamp(4px, 0.7vmin, 7px) clamp(8px, 1.2vw, 12px);
+      box-shadow: 0 4px 14px rgba(30, 41, 59, 0.08);
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+
+    .bank-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .bank-btn {
+      appearance: none;
+      border: 2px solid transparent;
+      border-bottom-width: 4px;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(0.74rem, 1.3vw, 0.92rem);
+      padding: clamp(5px, 0.7vh, 7px) clamp(8px, 1.2vw, 14px);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .bank-btn.active-bank[data-bank="classic"] {
+      background: #3b82f6;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+
+    .bank-btn.active-bank[data-bank="christmas"] {
+      background: #dc2626;
+      border-color: #991b1b;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+
+    .saved-beats-area {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .saved-beats-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    .saved-label {
+      font-size: clamp(0.7rem, 1.15vw, 0.84rem);
+      font-weight: 800;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .saved-empty-hint {
+      font-size: clamp(0.7rem, 1.15vw, 0.84rem);
+      font-weight: 700;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .saved-beat-chip {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .saved-beat-btn {
+      background: #ec4899;
+      border-color: #be185d;
+      padding: clamp(5px, 0.7vh, 7px) clamp(26px, 2.6vw, 30px) clamp(5px, 0.7vh, 7px) clamp(9px, 1.1vw, 12px);
+      font-size: clamp(0.74rem, 1.3vw, 0.9rem);
+      border-radius: 13px;
+    }
+
+    .saved-beat-btn.active-preset {
+      background: #db2777;
+      box-shadow: 0 0 0 3px #fbcfe8;
+    }
+
+    .saved-beat-del {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-56%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .saved-beat-del:active {
+      background: #991b1b;
+      transform: translateY(-56%) scale(0.9);
+    }
+
+    /* ==========================================================================
+       3C. TOUCH-FRIENDLY MODALS (SAVE BEAT & SAFE DELETE CONFIRM)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 4px solid #38bdf8;
+      border-radius: 26px;
+      padding: clamp(16px, 3vmin, 24px);
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #1e293b;
+      text-align: center;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+    }
+
+    .emoji-picker {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .emoji-opt {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 3px solid #cbd5e1;
+      border-bottom-width: 5px;
+      background: #f8fafc;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, border-color 0.1s ease;
+    }
+
+    .emoji-opt.selected {
+      border-color: #0ea5e9;
+      background: #e0f2fe;
+      transform: scale(1.1);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 16px;
+      outline: none;
+      text-align: center;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .modal-input:focus {
+      border-color: #0ea5e9;
+      background: #ffffff;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-actions .toy-btn {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1.05rem;
+    }
+
+    .btn-cancel {
+      background: #94a3b8;
+      border-color: #64748b;
+    }
+
+    .btn-confirm-save {
+      background: var(--c-save);
+      border-color: var(--c-save-dark);
+    }
+
+    .btn-confirm-del {
+      background: var(--c-stop);
+      border-color: var(--c-stop-dark);
     }
 
     /* ==========================================================================
@@ -583,6 +878,10 @@
       .top-bar {
         padding: 4px 8px;
       }
+      .sub-bar {
+        padding: 3px 8px;
+        min-height: 36px;
+      }
       .sequencer-board {
         padding: 5px 8px;
         gap: 2px;
@@ -629,9 +928,19 @@
         <button class="toy-btn preset-btn" data-preset="robot" type="button">🤖 Robot</button>
         <button class="toy-btn preset-btn" data-preset="jungle" type="button">🌴 Jungle</button>
         <button id="surpriseBtn" class="toy-btn" type="button">🎲 Surprise!</button>
+        <button id="saveBeatBtn" class="toy-btn" type="button">💾 Save Beat</button>
         <button id="clearBtn" class="toy-btn" type="button">🧹 Clear</button>
       </div>
     </header>
+
+    <!-- SOUND BANK SWITCHER & SAVED BEATS BAR -->
+    <section class="sub-bar" aria-label="Sound Banks and Saved Beats">
+      <div class="bank-switcher" role="tablist" aria-label="Sound Banks">
+        <button class="bank-btn active-bank" data-bank="classic" type="button" role="tab" aria-selected="true">🎵 Classic Fun</button>
+        <button class="bank-btn" data-bank="christmas" type="button" role="tab" aria-selected="false">🎄 Christmas</button>
+      </div>
+      <div class="saved-beats-area" id="savedBeatsList" aria-label="My Saved Beats"></div>
+    </section>
 
     <!-- 16-STEP SEQUENCER BOARD -->
     <main class="sequencer-board" aria-label="16-Step Drum Sequencer">
@@ -646,68 +955,119 @@
     </main>
   </div>
 
+  <!-- SAVE BEAT MODAL -->
+  <div id="saveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal-card">
+      <h2 id="saveModalTitle" class="modal-title">💾 Save Your Beat!</h2>
+      <div class="emoji-picker" id="emojiPicker" aria-label="Pick an icon">
+        <button type="button" class="emoji-opt selected" data-emoji="⭐">⭐</button>
+        <button type="button" class="emoji-opt" data-emoji="🎵">🎵</button>
+        <button type="button" class="emoji-opt" data-emoji="🔥">🔥</button>
+        <button type="button" class="emoji-opt" data-emoji="🎄">🎄</button>
+        <button type="button" class="emoji-opt" data-emoji="🦖">🦖</button>
+      </div>
+      <input id="beatNameInput" class="modal-input" type="text" maxlength="16" placeholder="My Awesome Beat" autocomplete="off" />
+      <div class="modal-actions">
+        <button id="cancelSaveBtn" class="toy-btn btn-cancel" type="button">Cancel</button>
+        <button id="confirmSaveBtn" class="toy-btn btn-confirm-save" type="button">💾 Save!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAFE DELETE CONFIRMATION MODAL -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card">
+      <h2 id="deleteModalTitle" class="modal-title">🗑️ Remove Beat?</h2>
+      <p id="deleteModalDesc" class="modal-desc">Remove this saved beat?</p>
+      <div class="modal-actions">
+        <button id="cancelDeleteBtn" class="toy-btn btn-cancel" type="button">Keep It</button>
+        <button id="confirmDeleteBtn" class="toy-btn btn-confirm-del" type="button">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ==========================================================================
        KID BEAT BOX — 16-STEP WEB AUDIO DRUM MACHINE
        Zero external audio files, rock-solid lookahead scheduler.
        ========================================================================== */
 
-    // 1. TRACK DEFINITIONS (4 Standard Drums + 4 Funny Kid Sounds)
-    const TRACKS = [
-      // Standard Drums
-      { id: 'kick',  name: 'Kick',  icon: '🥁', color: '#ef4444', group: 'drum' },
-      { id: 'snare', name: 'Snare', icon: '💥', color: '#f97316', group: 'drum' },
-      { id: 'hihat', name: 'Hi-Hat',icon: '🎩', color: '#eab308', group: 'drum' },
-      { id: 'clap',  name: 'Clap',  icon: '👏', color: '#22c55e', group: 'drum' },
-      // Funny Kid Sounds
-      { id: 'boing', name: 'Boing', icon: '🌀', color: '#06b6d4', group: 'funny' },
-      { id: 'laser', name: 'Laser', icon: '⚡', color: '#3b82f6', group: 'funny' },
-      { id: 'duck',  name: 'Quack', icon: '🦆', color: '#a855f7', group: 'funny' },
-      { id: 'toot',  name: 'Toot!', icon: '💨', color: '#ec4899', group: 'funny' }
-    ];
+    // 1. SOUND BANKS (Each has 8 tracks: 4 Drums/Percussion + 4 Fun/Themed Sounds)
+    const SOUND_BANKS = {
+      classic: {
+        id: 'classic',
+        name: 'Classic Fun',
+        tracks: [
+          { sound: 'kick',  name: 'Kick',  icon: '🥁', color: '#ef4444', group: 'drum' },
+          { sound: 'snare', name: 'Snare', icon: '💥', color: '#f97316', group: 'drum' },
+          { sound: 'hihat', name: 'Hi-Hat',icon: '🎩', color: '#eab308', group: 'drum' },
+          { sound: 'clap',  name: 'Clap',  icon: '👏', color: '#22c55e', group: 'drum' },
+          { sound: 'boing', name: 'Boing', icon: '🌀', color: '#06b6d4', group: 'funny' },
+          { sound: 'laser', name: 'Laser', icon: '⚡', color: '#3b82f6', group: 'funny' },
+          { sound: 'duck',  name: 'Quack', icon: '🦆', color: '#a855f7', group: 'funny' },
+          { sound: 'toot',  name: 'Toot!', icon: '💨', color: '#ec4899', group: 'funny' }
+        ]
+      },
+      christmas: {
+        id: 'christmas',
+        name: 'Christmas',
+        tracks: [
+          { sound: 'santaKick',   name: 'Santa Kick',   icon: '🎅', color: '#dc2626', group: 'drum' },
+          { sound: 'toyDrum',     name: 'Toy Drum',     icon: '🥁', color: '#16a34a', group: 'drum' },
+          { sound: 'sleighBells', name: 'Sleigh Bells', icon: '🔔', color: '#eab308', group: 'drum' },
+          { sound: 'hoofClop',    name: 'Hoof Clop',    icon: '🦌', color: '#b45309', group: 'drum' },
+          { sound: 'jingleBell',  name: 'Jingle Bell',  icon: '✨', color: '#0284c7', group: 'funny' },
+          { sound: 'magicSnow',   name: 'Magic Snow',   icon: '❄️', color: '#38bdf8', group: 'funny' },
+          { sound: 'elfGiggle',   name: 'Elf Giggle',   icon: '🧝', color: '#10b981', group: 'funny' },
+          { sound: 'rudolphHonk', name: 'Rudolph Honk', icon: '🔴', color: '#e11d48', group: 'funny' }
+        ]
+      }
+    };
 
+    const TRACK_COUNT = 8;
     const STEPS = 16;
+    const STORAGE_KEY = 'kidBeatBox_savedBeats_v1';
 
-    // 2. KID PRESET PATTERNS (1 = ON, 0 = OFF)
+    // 2. KID PRESET PATTERNS (8 rows x 16 steps; 1 = ON, 0 = OFF)
     const PRESETS = {
       dance: {
         bpm: 118,
-        grid: {
-          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-          hihat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1],
-          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-          boing: [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,0],
-          laser: [0,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
-          duck:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1],
-          toot:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
-        }
+        grid: [
+          [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+          [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1],
+          [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          [0,0,0,0, 0,0,0,1, 0,0,0,0, 0,0,0,0],
+          [0,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+          [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1],
+          [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0]
+        ]
       },
       robot: {
         bpm: 105,
-        grid: {
-          kick:  [1,0,0,1, 0,0,1,0, 1,0,0,0, 1,0,0,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
-          hihat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,0,0],
-          clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
-          boing: [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
-          laser: [1,0,0,0, 0,1,0,0, 1,0,0,0, 0,0,1,0],
-          duck:  [0,0,0,0, 0,0,0,0, 0,0,0,1, 0,0,0,0],
-          toot:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1]
-        }
+        grid: [
+          [1,0,0,1, 0,0,1,0, 1,0,0,0, 1,0,0,0],
+          [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,0,0],
+          [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+          [0,0,1,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+          [1,0,0,0, 0,1,0,0, 1,0,0,0, 0,0,1,0],
+          [0,0,0,0, 0,0,0,0, 0,0,0,1, 0,0,0,0],
+          [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1]
+        ]
       },
       jungle: {
         bpm: 126,
-        grid: {
-          kick:  [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,0],
-          snare: [0,0,1,0, 0,0,0,1, 0,0,1,0, 0,0,1,0],
-          hihat: [1,0,1,1, 0,1,1,0, 1,0,1,1, 0,1,0,1],
-          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,1,0],
-          boing: [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,1,0,0],
-          laser: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
-          duck:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 0,0,1,0],
-          toot:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0]
-        }
+        grid: [
+          [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,0],
+          [0,0,1,0, 0,0,0,1, 0,0,1,0, 0,0,1,0],
+          [1,0,1,1, 0,1,1,0, 1,0,1,1, 0,1,0,1],
+          [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,1,0],
+          [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,1,0,0],
+          [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+          [0,0,0,0, 1,0,0,0, 0,0,0,0, 0,0,1,0],
+          [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0]
+        ]
       }
     };
 
@@ -716,15 +1076,17 @@
       isPlaying: false,
       bpm: 110,
       currentStep: 0,
-      grid: {},     // { trackId: [0|1 x 16] }
-      muted: {},    // { trackId: boolean }
-      activePreset: 'dance'
+      soundBank: 'classic',
+      grid: Array.from({ length: TRACK_COUNT }, () => new Array(STEPS).fill(0)),
+      muted: new Array(TRACK_COUNT).fill(false),
+      savedBeats: [],
+      selectedEmoji: '⭐',
+      pendingDeleteId: null
     };
 
-    TRACKS.forEach(t => {
-      state.grid[t.id] = new Array(STEPS).fill(0);
-      state.muted[t.id] = false;
-    });
+    function getCurrentTracks() {
+      return SOUND_BANKS[state.soundBank].tracks;
+    }
 
     // ==========================================================================
     // 4. WEB AUDIO API SYNTHESIZER ENGINE (100% OFFLINE)
@@ -754,11 +1116,12 @@
     }
 
     // Sound Synthesis Dispatch
-    function playSound(trackId, time) {
+    function playSound(soundId, time) {
       if (!audioCtx) return;
       const t = time !== undefined ? time : audioCtx.currentTime;
 
-      switch (trackId) {
+      switch (soundId) {
+        // Classic Fun Bank
         case 'kick':  synthKick(t);  break;
         case 'snare': synthSnare(t); break;
         case 'hihat': synthHiHat(t); break;
@@ -767,6 +1130,15 @@
         case 'laser': synthLaser(t); break;
         case 'duck':  synthDuck(t);  break;
         case 'toot':  synthToot(t);  break;
+        // Christmas Bank
+        case 'santaKick':   synthSantaKick(t);   break;
+        case 'toyDrum':     synthToyDrum(t);     break;
+        case 'sleighBells': synthSleighBells(t); break;
+        case 'hoofClop':    synthHoofClop(t);    break;
+        case 'jingleBell':  synthJingleBell(t);  break;
+        case 'magicSnow':   synthMagicSnow(t);   break;
+        case 'elfGiggle':   synthElfGiggle(t);   break;
+        case 'rudolphHonk': synthRudolphHonk(t); break;
       }
     }
 
@@ -989,6 +1361,199 @@
       lfo.stop(t + 0.32);
     }
 
+    // --- CHRISTMAS SOUND BANK SYNTHESIZERS ---
+
+    // 9) Santa Kick: Warm, deep festive bass drum
+    function synthSantaKick(t) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(135, t);
+      osc.frequency.exponentialRampToValueAtTime(38, t + 0.16);
+
+      gain.gain.setValueAtTime(1.0, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.4);
+    }
+
+    // 10) Toy Drum: Crisp nutcracker wooden marching snare
+    function synthToyDrum(t) {
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2200, t);
+      bp.Q.setValueAtTime(2.0, t);
+
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.65, t);
+      nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+
+      noise.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(t);
+      noise.stop(t + 0.12);
+
+      const osc = audioCtx.createOscillator();
+      const oGain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(310, t);
+      osc.frequency.exponentialRampToValueAtTime(175, t + 0.06);
+      oGain.gain.setValueAtTime(0.55, t);
+      oGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+
+      osc.connect(oGain);
+      oGain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.09);
+    }
+
+    // 11) Sleigh Bells: Shimmering multi-frequency metallic jingle
+    function synthSleighBells(t) {
+      const freqs = [3420, 4280, 5190, 6340, 7480];
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t + i * 0.004);
+        gain.gain.setValueAtTime(0.14, t + i * 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18 + i * 0.01);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + i * 0.004);
+        osc.stop(t + 0.22 + i * 0.01);
+      });
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(7500, t);
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.28, t);
+      nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      noise.connect(hp);
+      hp.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(t);
+      noise.stop(t + 0.15);
+    }
+
+    // 12) Hoof Clop: Crisp clip-clop woodblock percussion
+    function synthHoofClop(t) {
+      const hits = [
+        { offset: 0, freq: 820 },
+        { offset: 0.055, freq: 640 }
+      ];
+      hits.forEach(h => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(h.freq, t + h.offset);
+        osc.frequency.exponentialRampToValueAtTime(h.freq * 0.72, t + h.offset + 0.035);
+
+        gain.gain.setValueAtTime(0.65, t + h.offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + h.offset + 0.045);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + h.offset);
+        osc.stop(t + h.offset + 0.05);
+      });
+    }
+
+    // 13) Jingle Bell: Bright glockenspiel / tubular bell chime
+    function synthJingleBell(t) {
+      const baseFreq = 1046.5; // C6
+      const partials = [
+        { ratio: 1, vol: 0.45, dur: 0.42 },
+        { ratio: 2.756, vol: 0.18, dur: 0.22 }
+      ];
+      partials.forEach(p => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq * p.ratio, t);
+        gain.gain.setValueAtTime(p.vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + p.dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + p.dur + 0.02);
+      });
+    }
+
+    // 14) Magic Snow: Sparkly high-pitched twinkling arpeggio
+    function synthMagicSnow(t) {
+      const notes = [1318.5, 1567.98, 2093.0, 2637.0]; // E6, G6, C7, E7
+      notes.forEach((freq, idx) => {
+        const start = t + idx * 0.045;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.26, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.18);
+      });
+    }
+
+    // 15) Elf Giggle: Playful bouncy chirpy arpeggio ("hee-hee-hee!")
+    function synthElfGiggle(t) {
+      const chirps = [660, 880, 784, 1046];
+      chirps.forEach((freq, idx) => {
+        const start = t + idx * 0.055;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq * 0.85, start);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.15, start + 0.042);
+
+        gain.gain.setValueAtTime(0.38, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.055);
+      });
+    }
+
+    // 16) Rudolph Honk: Funny squeaky reindeer nose honk
+    function synthRudolphHonk(t) {
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(410, t);
+      osc.frequency.linearRampToValueAtTime(520, t + 0.05);
+      osc.frequency.linearRampToValueAtTime(340, t + 0.18);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1150, t);
+      filter.Q.setValueAtTime(5.5, t);
+
+      gain.gain.setValueAtTime(0.01, t);
+      gain.gain.linearRampToValueAtTime(0.72, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.24);
+    }
+
     // ==========================================================================
     // 5. ROCK-SOLID LOOKAHEAD SCHEDULER
     // ==========================================================================
@@ -1008,11 +1573,12 @@
     function scheduleNote(stepNumber, time) {
       visualQueue.push({ step: stepNumber, time });
 
-      TRACKS.forEach(track => {
-        if (!state.muted[track.id] && state.grid[track.id][stepNumber] === 1) {
-          playSound(track.id, time);
+      const tracks = getCurrentTracks();
+      for (let i = 0; i < TRACK_COUNT; i++) {
+        if (!state.muted[i] && state.grid[i][stepNumber] === 1) {
+          playSound(tracks[i].sound, time);
         }
-      });
+      }
     }
 
     function scheduler() {
@@ -1084,13 +1650,29 @@
     const bpmMinus = document.getElementById('bpmMinus');
     const bpmPlus = document.getElementById('bpmPlus');
     const surpriseBtn = document.getElementById('surpriseBtn');
+    const saveBeatBtn = document.getElementById('saveBeatBtn');
     const clearBtn = document.getElementById('clearBtn');
     const presetButtons = document.querySelectorAll('.preset-btn');
+    const bankButtons = document.querySelectorAll('.bank-btn');
+    const savedBeatsList = document.getElementById('savedBeatsList');
 
-    // Quick lookup arrays for fast playhead updates
+    // Modal elements
+    const saveModal = document.getElementById('saveModal');
+    const beatNameInput = document.getElementById('beatNameInput');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const cancelSaveBtn = document.getElementById('cancelSaveBtn');
+    const confirmSaveBtn = document.getElementById('confirmSaveBtn');
+
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteModalDesc = document.getElementById('deleteModalDesc');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+    // Quick lookup arrays for fast playhead & sound bank updates
     const beatNumEls = [];
-    const padMatrix = {}; // { trackId: [button x 16] }
-    const previewBtnMap = {};
+    const trackRowEls = [];
+    const padMatrix = [];     // [8][16]
+    const previewBtnMap = []; // [8]
 
     function buildUI() {
       // Build Beat Numbers Header (4 measures of 4)
@@ -1111,9 +1693,10 @@
 
       // Build 8 Track Rows
       tracksContainer.innerHTML = '';
-      TRACKS.forEach((track, idx) => {
-        // Insert divider between Standard Drums (0..3) and Funny Sounds (4..7)
-        if (idx === 4) {
+      const tracks = getCurrentTracks();
+      tracks.forEach((track, trackIdx) => {
+        // Insert divider between Drums/Percussion (0..3) and Funny/Themed Sounds (4..7)
+        if (trackIdx === 4) {
           const divider = document.createElement('div');
           divider.className = 'tracks-divider';
           tracksContainer.appendChild(divider);
@@ -1121,8 +1704,9 @@
 
         const row = document.createElement('div');
         row.className = 'track-row';
-        row.dataset.track = track.id;
+        row.dataset.trackIndex = trackIdx;
         row.style.setProperty('--track-color', track.color);
+        trackRowEls[trackIdx] = row;
 
         // Left: Sound Preview + Mute
         const controls = document.createElement('div');
@@ -1136,10 +1720,11 @@
         previewBtn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           ensureAudioContext();
-          playSound(track.id);
+          const currentTrack = getCurrentTracks()[trackIdx];
+          playSound(currentTrack.sound);
           triggerWiggle(previewBtn);
         });
-        previewBtnMap[track.id] = previewBtn;
+        previewBtnMap[trackIdx] = previewBtn;
 
         const muteBtn = document.createElement('button');
         muteBtn.type = 'button';
@@ -1147,10 +1732,10 @@
         muteBtn.textContent = '🔊';
         muteBtn.setAttribute('aria-label', `Mute ${track.name}`);
         muteBtn.addEventListener('click', () => {
-          state.muted[track.id] = !state.muted[track.id];
-          muteBtn.textContent = state.muted[track.id] ? '🔇' : '🔊';
-          muteBtn.classList.toggle('is-muted', state.muted[track.id]);
-          row.classList.toggle('muted', state.muted[track.id]);
+          state.muted[trackIdx] = !state.muted[trackIdx];
+          muteBtn.textContent = state.muted[trackIdx] ? '🔇' : '🔊';
+          muteBtn.classList.toggle('is-muted', state.muted[trackIdx]);
+          row.classList.toggle('muted', state.muted[trackIdx]);
         });
 
         controls.appendChild(previewBtn);
@@ -1160,7 +1745,7 @@
         // Right: 16 Step Pads in 4 Measure Groups
         const measuresRow = document.createElement('div');
         measuresRow.className = 'measures-row';
-        padMatrix[track.id] = [];
+        padMatrix[trackIdx] = [];
 
         for (let m = 0; m < 4; m++) {
           const mGroup = document.createElement('div');
@@ -1176,26 +1761,53 @@
             pad.addEventListener('pointerdown', (e) => {
               e.preventDefault();
               ensureAudioContext();
-              const newVal = state.grid[track.id][stepIndex] ? 0 : 1;
-              state.grid[track.id][stepIndex] = newVal;
+              const newVal = state.grid[trackIdx][stepIndex] ? 0 : 1;
+              state.grid[trackIdx][stepIndex] = newVal;
               pad.classList.toggle('active', newVal === 1);
               clearActivePresetBadge();
 
               // Play a quick preview when turning a pad ON while paused
               if (newVal === 1 && !state.isPlaying) {
-                playSound(track.id);
+                const currentTrack = getCurrentTracks()[trackIdx];
+                playSound(currentTrack.sound);
                 triggerWiggle(previewBtn);
               }
             });
 
             mGroup.appendChild(pad);
-            padMatrix[track.id][stepIndex] = pad;
+            padMatrix[trackIdx][stepIndex] = pad;
           }
           measuresRow.appendChild(mGroup);
         }
 
         row.appendChild(measuresRow);
         tracksContainer.appendChild(row);
+      });
+    }
+
+    // Switch Sound Bank live without clearing the current pattern
+    function switchSoundBank(bankId) {
+      if (!SOUND_BANKS[bankId]) return;
+      state.soundBank = bankId;
+
+      document.body.classList.toggle('theme-christmas', bankId === 'christmas');
+
+      bankButtons.forEach(btn => {
+        const isActive = btn.dataset.bank === bankId;
+        btn.classList.toggle('active-bank', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      const tracks = getCurrentTracks();
+      tracks.forEach((track, idx) => {
+        const row = trackRowEls[idx];
+        const previewBtn = previewBtnMap[idx];
+        if (!row || !previewBtn) return;
+
+        row.style.setProperty('--track-color', track.color);
+        previewBtn.setAttribute('aria-label', `Play ${track.name} sound`);
+        previewBtn.innerHTML = `<span class="sound-icon">${track.icon}</span><span class="sound-name">${track.name}</span>`;
+        triggerWiggle(previewBtn);
       });
     }
 
@@ -1208,11 +1820,11 @@
 
     function clearPlayheadHighlights() {
       beatNumEls.forEach(el => el.classList.remove('playhead-active'));
-      TRACKS.forEach(t => {
-        padMatrix[t.id].forEach(pad => {
+      for (let i = 0; i < TRACK_COUNT; i++) {
+        padMatrix[i].forEach(pad => {
           pad.classList.remove('playhead', 'triggered');
         });
-      });
+      }
     }
 
     function highlightStepColumn(step) {
@@ -1220,23 +1832,23 @@
       if (beatNumEls[step]) {
         beatNumEls[step].classList.add('playhead-active');
       }
-      TRACKS.forEach(t => {
-        const pad = padMatrix[t.id][step];
+      for (let i = 0; i < TRACK_COUNT; i++) {
+        const pad = padMatrix[i][step];
         if (!pad) return;
         pad.classList.add('playhead');
-        if (!state.muted[t.id] && state.grid[t.id][step] === 1) {
+        if (!state.muted[i] && state.grid[i][step] === 1) {
           pad.classList.add('triggered');
-          triggerWiggle(previewBtnMap[t.id]);
+          triggerWiggle(previewBtnMap[i]);
         }
-      });
+      }
     }
 
     function syncGridToDOM() {
-      TRACKS.forEach(t => {
+      for (let i = 0; i < TRACK_COUNT; i++) {
         for (let s = 0; s < STEPS; s++) {
-          padMatrix[t.id][s].classList.toggle('active', state.grid[t.id][s] === 1);
+          padMatrix[i][s].classList.toggle('active', state.grid[i][s] === 1);
         }
-      });
+      }
     }
 
     function updatePlayButtonUI() {
@@ -1269,15 +1881,16 @@
 
     function clearActivePresetBadge() {
       presetButtons.forEach(btn => btn.classList.remove('active-preset'));
+      document.querySelectorAll('.saved-beat-btn').forEach(btn => btn.classList.remove('active-preset'));
     }
 
     function loadPreset(presetKey) {
       const preset = PRESETS[presetKey];
       if (!preset) return;
 
-      TRACKS.forEach(t => {
-        state.grid[t.id] = [...preset.grid[t.id]];
-      });
+      for (let i = 0; i < TRACK_COUNT; i++) {
+        state.grid[i] = [...preset.grid[i]];
+      }
       setBPM(preset.bpm);
       syncGridToDOM();
 
@@ -1288,26 +1901,166 @@
 
     function randomizePattern() {
       clearActivePresetBadge();
-      TRACKS.forEach(t => {
+      for (let i = 0; i < TRACK_COUNT; i++) {
         for (let s = 0; s < STEPS; s++) {
           let prob = 0.2;
-          if (t.id === 'kick')  prob = (s % 4 === 0) ? 0.85 : 0.15;
-          if (t.id === 'snare') prob = (s === 4 || s === 12) ? 0.85 : 0.1;
-          if (t.id === 'hihat') prob = (s % 2 === 0) ? 0.7 : 0.2;
-          if (t.id === 'clap')  prob = (s === 4 || s === 12) ? 0.5 : 0.08;
-          if (t.group === 'funny') prob = 0.14;
-          state.grid[t.id][s] = Math.random() < prob ? 1 : 0;
+          if (i === 0) prob = (s % 4 === 0) ? 0.85 : 0.15;
+          if (i === 1) prob = (s === 4 || s === 12) ? 0.85 : 0.1;
+          if (i === 2) prob = (s % 2 === 0) ? 0.7 : 0.2;
+          if (i === 3) prob = (s === 4 || s === 12) ? 0.5 : 0.08;
+          if (i >= 4)  prob = 0.14;
+          state.grid[i][s] = Math.random() < prob ? 1 : 0;
         }
-      });
+      }
       syncGridToDOM();
     }
 
     function clearAll() {
       clearActivePresetBadge();
-      TRACKS.forEach(t => {
-        state.grid[t.id].fill(0);
-      });
+      for (let i = 0; i < TRACK_COUNT; i++) {
+        state.grid[i].fill(0);
+      }
       syncGridToDOM();
+    }
+
+    // ==========================================================================
+    // 6B. SAVE & LOAD CUSTOM PATTERNS (LOCALSTORAGE)
+    // ==========================================================================
+    function loadSavedBeatsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.savedBeats = parsed;
+        }
+      } catch (err) {
+        state.savedBeats = [];
+      }
+    }
+
+    function persistSavedBeats() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedBeats));
+      } catch (err) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    function renderSavedBeats(activeBeatId = null) {
+      savedBeatsList.innerHTML = '';
+
+      const label = document.createElement('span');
+      label.className = 'saved-label';
+      label.textContent = 'My Beats:';
+      savedBeatsList.appendChild(label);
+
+      if (state.savedBeats.length === 0) {
+        const hint = document.createElement('span');
+        hint.className = 'saved-empty-hint';
+        hint.textContent = 'Tap 💾 Save Beat to save your own!';
+        savedBeatsList.appendChild(hint);
+        return;
+      }
+
+      state.savedBeats.forEach(beat => {
+        const chip = document.createElement('div');
+        chip.className = 'saved-beat-chip';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'toy-btn saved-beat-btn';
+        if (beat.id === activeBeatId) loadBtn.classList.add('active-preset');
+        loadBtn.textContent = `${beat.emoji} ${beat.name}`;
+        loadBtn.addEventListener('click', () => {
+          ensureAudioContext();
+          loadSavedBeat(beat.id);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'saved-beat-del';
+        delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', `Delete ${beat.name}`);
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDeleteModal(beat);
+        });
+
+        chip.appendChild(loadBtn);
+        chip.appendChild(delBtn);
+        savedBeatsList.appendChild(chip);
+      });
+    }
+
+    function loadSavedBeat(beatId) {
+      const beat = state.savedBeats.find(b => b.id === beatId);
+      if (!beat) return;
+
+      if (beat.soundBank && SOUND_BANKS[beat.soundBank]) {
+        switchSoundBank(beat.soundBank);
+      }
+      for (let i = 0; i < TRACK_COUNT; i++) {
+        state.grid[i] = beat.grid[i] ? [...beat.grid[i]] : new Array(STEPS).fill(0);
+      }
+      setBPM(beat.bpm || 110);
+      syncGridToDOM();
+
+      clearActivePresetBadge();
+      renderSavedBeats(beat.id);
+    }
+
+    function openSaveModal() {
+      beatNameInput.value = '';
+      // Default emoji to Christmas tree if Christmas bank is active
+      state.selectedEmoji = state.soundBank === 'christmas' ? '🎄' : '⭐';
+      emojiPicker.querySelectorAll('.emoji-opt').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.emoji === state.selectedEmoji);
+      });
+      saveModal.classList.add('open');
+      setTimeout(() => beatNameInput.focus(), 80);
+    }
+
+    function closeSaveModal() {
+      saveModal.classList.remove('open');
+    }
+
+    function saveCurrentBeat() {
+      const cleanName = beatNameInput.value.trim() || `Beat ${state.savedBeats.length + 1}`;
+      const newBeat = {
+        id: 'beat_' + Date.now(),
+        name: cleanName,
+        emoji: state.selectedEmoji,
+        bpm: state.bpm,
+        soundBank: state.soundBank,
+        grid: state.grid.map(row => [...row])
+      };
+
+      state.savedBeats.push(newBeat);
+      persistSavedBeats();
+      closeSaveModal();
+      clearActivePresetBadge();
+      renderSavedBeats(newBeat.id);
+    }
+
+    function openDeleteModal(beat) {
+      state.pendingDeleteId = beat.id;
+      deleteModalDesc.textContent = `Remove "${beat.emoji} ${beat.name}"?`;
+      deleteModal.classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      state.pendingDeleteId = null;
+      deleteModal.classList.remove('open');
+    }
+
+    function confirmDeleteBeat() {
+      if (state.pendingDeleteId) {
+        state.savedBeats = state.savedBeats.filter(b => b.id !== state.pendingDeleteId);
+        persistSavedBeats();
+        renderSavedBeats();
+      }
+      closeDeleteModal();
     }
 
     // ==========================================================================
@@ -1342,11 +2095,46 @@
       clearAll();
     });
 
+    // Sound Bank Switcher
+    bankButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        ensureAudioContext();
+        switchSoundBank(btn.dataset.bank);
+      });
+    });
+
+    // Save Beat Modal Events
+    saveBeatBtn.addEventListener('click', openSaveModal);
+    cancelSaveBtn.addEventListener('click', closeSaveModal);
+    confirmSaveBtn.addEventListener('click', saveCurrentBeat);
+    beatNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveCurrentBeat();
+    });
+    saveModal.addEventListener('click', (e) => {
+      if (e.target === saveModal) closeSaveModal();
+    });
+    emojiPicker.querySelectorAll('.emoji-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedEmoji = btn.dataset.emoji;
+        emojiPicker.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+
+    // Delete Confirmation Modal Events
+    cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    confirmDeleteBtn.addEventListener('click', confirmDeleteBeat);
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+
     // Unlock Web Audio on very first touch anywhere on the tablet
     window.addEventListener('pointerdown', ensureAudioContext, { once: true });
 
-    // Initialize UI & Load a fun starting beat
+    // Initialize UI, Saved Beats & Load a fun starting beat
     buildUI();
+    loadSavedBeatsFromStorage();
+    renderSavedBeats();
     loadPreset('dance');
   </script>
 </body>
