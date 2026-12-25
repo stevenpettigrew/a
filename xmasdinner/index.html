@@ -581,6 +581,17 @@
       background: var(--cranberry-tint);
     }
 
+    .menu-tile.custom-add {
+      border: 2px dashed var(--gold);
+      background: var(--gold-tint);
+      color: #6B4E0E;
+    }
+
+    .menu-tile.custom-add .menu-price {
+      color: #8A6414;
+      font-size: 12px;
+    }
+
     .menu-emoji {
       font-size: 28px;
       line-height: 1;
@@ -1204,8 +1215,8 @@
 
           <div class="filter-row" role="tablist" aria-label="Menu categories">
             <button type="button" class="filter-pill active" data-cat="all">✨ All Menu</button>
-            <button type="button" class="filter-pill" data-cat="food">🍽️ Food (11)</button>
-            <button type="button" class="filter-pill" data-cat="drinks">🥂 Drinks (7)</button>
+            <button type="button" class="filter-pill" data-cat="food" id="filterFoodBtn">🍽️ Food (11)</button>
+            <button type="button" class="filter-pill" data-cat="drinks" id="filterDrinksBtn">🥂 Drinks (7)</button>
           </div>
 
           <div id="menuContainer"></div>
@@ -1277,6 +1288,27 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-outline btn-sm" id="addGuestCancelBtn">Cancel</button>
         <button type="button" class="btn btn-primary btn-sm" id="addGuestSaveBtn">Add Guest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM FOOD / DRINK MODAL -->
+  <div class="modal-backdrop" id="customItemModal" role="dialog" aria-modal="true" aria-labelledby="customItemTitle">
+    <div class="modal">
+      <h3 id="customItemTitle">🍽️ Custom Food</h3>
+      <p id="customItemDesc">Type a special food item to add right to the menu and order.</p>
+      <input type="text" class="text-input" id="customItemNameInput" placeholder="e.g., Gingerbread Cookies, Mac & Cheese..." maxlength="32" autocomplete="off">
+      <div style="font-size:13px;font-weight:700;color:var(--ink-muted);margin-bottom:6px;">Price</div>
+      <div class="choice-grid" id="customPricePills">
+        <button type="button" class="choice-btn" data-cprice="5">$5</button>
+        <button type="button" class="choice-btn active" data-cprice="8">$8</button>
+        <button type="button" class="choice-btn" data-cprice="12">$12</button>
+        <button type="button" class="choice-btn" data-cprice="15">$15</button>
+      </div>
+      <input type="number" class="text-input" id="customItemPriceInput" min="0" max="999" step="1" value="8" placeholder="Price ($)" inputmode="numeric">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="customItemCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="customItemSaveBtn">Add to Order</button>
       </div>
     </div>
   </div>
@@ -1419,6 +1451,20 @@
         MENU_BY_ID[item.id] = item;
       });
 
+      function getAllMenuItems() {
+        var custom = (state && Array.isArray(state.customMenuItems)) ? state.customMenuItems : [];
+        return MENU_ITEMS.concat(custom);
+      }
+
+      function getMenuItem(itemId) {
+        if (MENU_BY_ID[itemId]) return MENU_BY_ID[itemId];
+        var custom = (state && Array.isArray(state.customMenuItems)) ? state.customMenuItems : [];
+        for (var i = 0; i < custom.length; i++) {
+          if (custom[i].id === itemId) return custom[i];
+        }
+        return null;
+      }
+
       // --- Synthesized Web Audio ---
       var audioCtx = null;
 
@@ -1517,6 +1563,7 @@
           posPayMethod: 'card', // 'card', 'cash', 'vip'
           posCashTendered: null,
           guests: guests,
+          customMenuItems: [], // { id, name, category: 'food'|'drinks', price, emoji, isCustom: true }
           tickets: [], // { id, guestId, guestName, createdAt, notes, status: 'cooking'|'ready'|'served', paid: false, items: [{ itemId, qty, done }] }
           paidReceipts: [] // { id, guestName, paidAt, items, subtotal, tip, total, method }
         };
@@ -1531,6 +1578,7 @@
           if (!parsed || !Array.isArray(parsed.guests) || parsed.guests.length === 0) {
             return fallback;
           }
+          parsed.customMenuItems = Array.isArray(parsed.customMenuItems) ? parsed.customMenuItems : [];
           parsed.tickets = Array.isArray(parsed.tickets) ? parsed.tickets : [];
           parsed.paidReceipts = Array.isArray(parsed.paidReceipts) ? parsed.paidReceipts : [];
           parsed.soundOn = typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true;
@@ -1606,7 +1654,7 @@
         if (!guest || !guest.draft) return { count: 0, total: 0, entries: [] };
         Object.keys(guest.draft).forEach(function (itemId) {
           var qty = Number(guest.draft[itemId]) || 0;
-          var item = MENU_BY_ID[itemId];
+          var item = getMenuItem(itemId);
           if (qty > 0 && item) {
             count += qty;
             total += qty * item.price;
@@ -1636,7 +1684,7 @@
           if (t.status === 'ready') hasReady = true;
           if (t.status === 'served') hasServed = true;
           t.items.forEach(function (line) {
-            var item = MENU_BY_ID[line.itemId];
+            var item = getMenuItem(line.itemId);
             if (item && line.qty > 0) {
               sentCount += line.qty;
               sentTotal += line.qty * item.price;
@@ -1686,7 +1734,7 @@
         });
         var result = [];
         var subtotal = 0;
-        MENU_ITEMS.forEach(function (item) {
+        getAllMenuItems().forEach(function (item) {
           if (map[item.id] > 0) {
             var qty = map[item.id];
             subtotal += qty * item.price;
@@ -1711,7 +1759,7 @@
       // --- Actions ---
       function addDraftItem(itemId) {
         var guest = getGuest(state.selectedGuestId);
-        if (!guest || !MENU_BY_ID[itemId]) return;
+        if (!guest || !getMenuItem(itemId)) return;
         guest.draft[itemId] = (Number(guest.draft[itemId]) || 0) + 1;
         sfx.tap();
         saveState();
@@ -1890,6 +1938,85 @@
         renderAll();
       }
 
+      var pendingCustomCategory = 'food';
+
+      function openCustomItemModal(category) {
+        pendingCustomCategory = category === 'drinks' ? 'drinks' : 'food';
+        var isDrink = pendingCustomCategory === 'drinks';
+        var guest = getGuest(state.selectedGuestId);
+        document.getElementById('customItemTitle').textContent = isDrink ? '🥂 Add Custom Drink' : '🍽️ Add Custom Food';
+        document.getElementById('customItemDesc').textContent = isDrink
+          ? 'Type any special drink to add to the menu and ' + (guest ? guest.name + '\'s' : 'the') + ' order.'
+          : 'Type any special food item to add to the menu and ' + (guest ? guest.name + '\'s' : 'the') + ' order.';
+        var nameInput = document.getElementById('customItemNameInput');
+        nameInput.value = '';
+        nameInput.placeholder = isDrink
+          ? 'e.g., Hot Cocoa, Eggnog, Apple Cider...'
+          : 'e.g., Gingerbread Cookies, Mac & Cheese...';
+        var defaultPrice = isDrink ? 6 : 12;
+        document.getElementById('customItemPriceInput').value = defaultPrice;
+        syncCustomPricePills(defaultPrice);
+        document.getElementById('customItemModal').classList.add('open');
+        setTimeout(function () {
+          nameInput.focus();
+        }, 50);
+      }
+
+      function syncCustomPricePills(priceVal) {
+        var btns = document.querySelectorAll('#customPricePills button');
+        btns.forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-cprice')) === Number(priceVal));
+        });
+      }
+
+      function saveCustomMenuItem() {
+        var rawName = document.getElementById('customItemNameInput').value;
+        var name = String(rawName || '').trim().replace(/\s+/g, ' ');
+        if (!name) {
+          showToast('Type a name for your custom ' + (pendingCustomCategory === 'drinks' ? 'drink' : 'food') + '!');
+          return false;
+        }
+        var rawPrice = Number(document.getElementById('customItemPriceInput').value);
+        var price = (isNaN(rawPrice) || rawPrice < 0) ? 0 : Math.min(999, Math.round(rawPrice));
+
+        // Reuse existing menu item if exact name & category already exists
+        var all = getAllMenuItems();
+        var existing = null;
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].name.toLowerCase() === name.toLowerCase() && all[i].category === pendingCustomCategory) {
+            existing = all[i];
+            break;
+          }
+        }
+
+        var targetId;
+        if (existing) {
+          targetId = existing.id;
+        } else {
+          var newItem = {
+            id: 'custom_' + pendingCustomCategory + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            name: name,
+            category: pendingCustomCategory,
+            price: price,
+            emoji: pendingCustomCategory === 'drinks' ? '🥤' : '🍽️',
+            isCustom: true
+          };
+          state.customMenuItems = Array.isArray(state.customMenuItems) ? state.customMenuItems : [];
+          state.customMenuItems.push(newItem);
+          targetId = newItem.id;
+        }
+
+        var guest = getGuest(state.selectedGuestId);
+        if (guest) {
+          guest.draft[targetId] = (Number(guest.draft[targetId]) || 0) + 1;
+        }
+        sfx.send();
+        saveState();
+        renderAll();
+        showToast('✨ Added ' + name + ' to ' + (guest ? guest.name + '\'s order!' : 'the menu!'));
+        return true;
+      }
+
       function addNewGuest(rawName) {
         var name = String(rawName || '').trim().replace(/\s+/g, ' ');
         if (!name) return false;
@@ -2003,10 +2130,22 @@
         });
 
         var container = document.getElementById('menuContainer');
-        var foodItems = MENU_ITEMS.filter(function (i) { return i.category === 'food'; });
-        var drinkItems = MENU_ITEMS.filter(function (i) { return i.category === 'drinks'; });
+        var allItems = getAllMenuItems();
+        var foodItems = allItems.filter(function (i) { return i.category === 'food'; });
+        var drinkItems = allItems.filter(function (i) { return i.category === 'drinks'; });
 
-        function buildTiles(list) {
+        var foodBtn = document.getElementById('filterFoodBtn');
+        var drinksBtn = document.getElementById('filterDrinksBtn');
+        if (foodBtn) foodBtn.textContent = '🍽️ Food (' + foodItems.length + ')';
+        if (drinksBtn) drinksBtn.textContent = '🥂 Drinks (' + drinkItems.length + ')';
+
+        function buildTiles(list, category) {
+          var customTile =
+            '<button type="button" class="menu-tile custom-add" data-open-custom="' + category + '">' +
+              '<span class="menu-emoji" aria-hidden="true">' + (category === 'drinks' ? '✨🥤' : '✨🍽️') + '</span>' +
+              '<span class="menu-name">+ Custom ' + (category === 'drinks' ? 'Drink' : 'Food') + '</span>' +
+              '<span class="menu-price">Type any item</span>' +
+            '</button>';
           return '<div class="menu-grid">' + list.map(function (item) {
             var qty = Number(guest.draft[item.id]) || 0;
             return (
@@ -2017,15 +2156,15 @@
                 '<span class="menu-price">' + formatMoney(item.price) + '</span>' +
               '</button>'
             );
-          }).join('') + '</div>';
+          }).join('') + customTile + '</div>';
         }
 
         var html = '';
         if (state.menuCategory === 'all' || state.menuCategory === 'food') {
-          html += '<div class="menu-group-label">🍽️ Feast Food Menu</div>' + buildTiles(foodItems);
+          html += '<div class="menu-group-label">🍽️ Feast Food Menu</div>' + buildTiles(foodItems, 'food');
         }
         if (state.menuCategory === 'all' || state.menuCategory === 'drinks') {
-          html += '<div class="menu-group-label">🥂 Lounge Drinks Menu</div>' + buildTiles(drinkItems);
+          html += '<div class="menu-group-label">🥂 Lounge Drinks Menu</div>' + buildTiles(drinkItems, 'drinks');
         }
         container.innerHTML = html;
       }
@@ -2095,7 +2234,7 @@
             var statusLabel = t.status === 'cooking' ? '🔥 Cooking' : (t.status === 'ready' ? '🔔 Ready!' : '🍽️ Served');
             var badgeClass = t.status === 'cooking' ? 'badge-kitchen' : (t.status === 'ready' ? 'badge-ready' : 'badge-served');
             var summaryStr = t.items.map(function (line) {
-              var it = MENU_BY_ID[line.itemId];
+              var it = getMenuItem(line.itemId);
               return (it ? line.qty + '× ' + it.name : '');
             }).filter(Boolean).join(', ');
 
@@ -2143,7 +2282,7 @@
         list.innerHTML = activeTickets.map(function (t) {
           var isReady = t.status === 'ready';
           var itemsHtml = t.items.map(function (line, idx) {
-            var item = MENU_BY_ID[line.itemId];
+            var item = getMenuItem(line.itemId);
             if (!item) return '';
             var station = item.category === 'drinks' ? '🥂 Bar' : '🍽️ Kitchen';
             return (
@@ -2405,6 +2544,34 @@
           return;
         }
 
+        // Open custom food / drink modal
+        var openCustomCat = btn.getAttribute('data-open-custom');
+        if (openCustomCat) {
+          sfx.tap();
+          openCustomItemModal(openCustomCat);
+          return;
+        }
+
+        // Custom item price pill
+        var cprice = btn.getAttribute('data-cprice');
+        if (cprice !== null) {
+          document.getElementById('customItemPriceInput').value = cprice;
+          syncCustomPricePills(cprice);
+          sfx.tap();
+          return;
+        }
+
+        if (btn.id === 'customItemCancelBtn') {
+          document.getElementById('customItemModal').classList.remove('open');
+          return;
+        }
+        if (btn.id === 'customItemSaveBtn') {
+          if (saveCustomMenuItem()) {
+            document.getElementById('customItemModal').classList.remove('open');
+          }
+          return;
+        }
+
         // Menu item tap
         var itemId = btn.getAttribute('data-item-id');
         if (itemId) {
@@ -2572,8 +2739,23 @@
         }
       });
 
+      // Enter key in Custom Item inputs & live pill sync
+      ['customItemNameInput', 'customItemPriceInput'].forEach(function (id) {
+        document.getElementById(id).addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (saveCustomMenuItem()) {
+              document.getElementById('customItemModal').classList.remove('open');
+            }
+          }
+        });
+      });
+      document.getElementById('customItemPriceInput').addEventListener('input', function () {
+        syncCustomPricePills(this.value);
+      });
+
       // Close modals on backdrop tap
-      ['addGuestModal', 'resetModal'].forEach(function (id) {
+      ['addGuestModal', 'customItemModal', 'resetModal'].forEach(function (id) {
         document.getElementById(id).addEventListener('click', function (e) {
           if (e.target === this) this.classList.remove('open');
         });
