@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>M Restaurant and Lounge — Christmas Feast POS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231D3B2A' stroke='%23C8A048' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia, serif' font-weight='bold' font-size='30' fill='%23FAF7F0'%3EM%3C/text%3E%3Ccircle cx='50' cy='16' r='5' fill='%239B2335'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --surface-warm: #F4EFE6;
+      --ink: #1C1B19;
+      --ink-muted: #5F5B53;
+      --border: #E4DED2;
+      --pine: #1D3B2A;
+      --pine-light: #2A523B;
+      --pine-tint: #EDF4F0;
+      --cranberry: #962232;
+      --cranberry-tint: #FDF1F3;
+      --gold: #B88D32;
+      --gold-bright: #D4AA4A;
+      --gold-tint: #FBF6E8;
+      --amber: #C97A16;
+      --amber-tint: #FEF6E9;
+      --success: #246A45;
+      --success-tint: #EAF6EF;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 6px rgba(28, 27, 25, 0.05);
+      --shadow-md: 0 6px 18px rgba(28, 27, 25, 0.08);
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.4;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--pine);
+      color: #FAF8F3;
+      padding: 14px 16px 12px;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #142A1E;
+      border: 2px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: bold;
+      color: #FAF8F3;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .brand-crest::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cranberry);
+      border: 1.5px solid #FAF8F3;
+      position: absolute;
+      top: -2px;
+      right: -2px;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #E3D6B8;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FAF8F3;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-pill.muted {
+      opacity: 0.72;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tab {
+      min-height: 50px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface-warm);
+      border: 1.5px solid transparent;
+      color: var(--ink-muted);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      position: relative;
+    }
+
+    .nav-tab.active {
+      background: var(--pine);
+      color: #FFFFFF;
+      border-color: var(--pine);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--cranberry);
+      color: #FFFFFF;
+    }
+
+    .nav-tab.active .nav-badge {
+      background: var(--gold-bright);
+      color: #1C1B19;
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Cards & Sections */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-hint {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.12s ease;
+    }
+
+    .btn-primary {
+      background: var(--pine);
+      color: #FFFFFF;
+    }
+
+    .btn-festive {
+      background: var(--cranberry);
+      color: #FFFFFF;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #FFFFFF;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-soft {
+      background: var(--surface-warm);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Guest Roster Grid */
+    .guest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 10px;
+    }
+
+    .guest-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 92px;
+      position: relative;
+    }
+
+    .guest-card.selected {
+      border-color: var(--pine);
+      background: var(--pine-tint);
+      box-shadow: 0 0 0 2px rgba(29, 59, 42, 0.15);
+    }
+
+    .guest-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guest-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      color: var(--pine);
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .guest-card.selected .guest-avatar {
+      background: var(--pine);
+      color: #FFFFFF;
+      border-color: var(--pine);
+    }
+
+    .guest-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-word;
+      line-height: 1.2;
+    }
+
+    .guest-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .guest-total {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .badge-idle {
+      background: var(--surface-warm);
+      color: var(--ink-muted);
+    }
+
+    .badge-draft {
+      background: var(--gold-tint);
+      color: #8A6414;
+      border: 1px solid #E8D39B;
+    }
+
+    .badge-kitchen {
+      background: var(--amber-tint);
+      color: #9A5807;
+      border: 1px solid #F2D1A0;
+    }
+
+    .badge-ready {
+      background: var(--cranberry-tint);
+      color: var(--cranberry);
+      border: 1px solid #EAB8C0;
+    }
+
+    .badge-served {
+      background: var(--pine-tint);
+      color: var(--pine);
+      border: 1px solid #B7D4C3;
+    }
+
+    .badge-paid {
+      background: var(--success-tint);
+      color: var(--success);
+      border: 1px solid #AED8BF;
+    }
+
+    /* Order Workspace Layout */
+    .order-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .order-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Active Guest Banner */
+    .active-guest-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--pine-tint);
+      border: 1.5px solid #C5DDD0;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .active-guest-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .active-guest-name {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--pine);
+    }
+
+    /* Category Filter Pills */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-pill.active {
+      background: var(--pine);
+      color: #FFFFFF;
+      border-color: var(--pine);
+    }
+
+    /* Menu Grid */
+    .menu-group-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--ink-muted);
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .menu-group-label:first-child {
+      margin-top: 0;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+      gap: 10px;
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      min-height: 106px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .menu-tile.drink {
+      background: #FCFBF8;
+      border-color: #E6DCC8;
+    }
+
+    .menu-tile.in-cart {
+      border-color: var(--cranberry);
+      background: var(--cranberry-tint);
+    }
+
+    .menu-emoji {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .menu-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .menu-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pine);
+    }
+
+    .menu-qty-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--cranberry);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Quick Notes */
+    .note-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .note-chip {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .note-chip.active {
+      background: var(--gold-tint);
+      border-color: var(--gold);
+      color: #6B4E0E;
+    }
+
+    /* Ticket / Check Panel */
+    .ticket-block {
+      margin-bottom: 14px;
+    }
+
+    .ticket-subtitle {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ticket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .ticket-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .ticket-item-name {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .ticket-item-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .ticket-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px dashed var(--border);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .ticket-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Kitchen View */
+    .kitchen-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .kitchen-ticket {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kitchen-ticket.is-ready {
+      border-color: var(--cranberry);
+      background: #FFFDFD;
+    }
+
+    .kitchen-ticket-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kitchen-guest {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .kitchen-time {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .kitchen-note {
+      background: var(--gold-tint);
+      border: 1px solid #E8D39B;
+      color: #6B4E0E;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .kitchen-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kitchen-item-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      text-align: left;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .kitchen-item-row.done {
+      background: var(--success-tint);
+      border-color: #AED8BF;
+      color: var(--success);
+    }
+
+    .kitchen-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* POS Checkout View */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink-muted);
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--pine);
+      margin-top: 2px;
+    }
+
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .pos-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      margin-bottom: 8px;
+    }
+
+    .tab-row.selected {
+      border-color: var(--pine);
+      background: var(--pine-tint);
+    }
+
+    .receipt-box {
+      background: #FFFDF9;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .receipt-header {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border);
+      margin-bottom: 12px;
+    }
+
+    .receipt-header h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--pine);
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: 15px;
+    }
+
+    .receipt-line.total {
+      border-top: 1.5px dashed var(--border);
+      margin-top: 8px;
+      padding-top: 10px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--pine);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .choice-grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choice-grid.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .choice-btn.festive-opt {
+      background: var(--gold-tint);
+      border-color: #E3CE96;
+      color: #5C4209;
+      padding: 10px 8px;
+      line-height: 1.25;
+    }
+
+    .choice-btn.festive-opt.active {
+      background: var(--cranberry);
+      border-color: var(--cranberry);
+      color: #FFFFFF;
+    }
+
+    .holiday-challenge-card {
+      background: var(--gold-tint);
+      border: 2px dashed var(--gold);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .holiday-challenge-icon {
+      font-size: 26px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .holiday-challenge-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--cranberry);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .holiday-challenge-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .choice-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-warm);
+      border: 1.5px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .choice-btn.active {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #FFFFFF;
+    }
+
+    .change-banner {
+      background: var(--success-tint);
+      border: 1.5px solid #AED8BF;
+      color: var(--success);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--ink-muted);
+      background: var(--bg);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .empty-icon {
+      font-size: 34px;
+      margin-bottom: 6px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 21, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 20px;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--pine);
+      background: #FFFFFF;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: var(--pine);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      border: 1.5px solid var(--gold-bright);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Paid History */
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">M</div>
+        <div class="brand-text">
+          <h1>M Restaurant and Lounge</h1>
+          <div class="brand-sub">Christmas Feast · Handheld &amp; POS</div>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="icon-pill" id="soundToggleBtn" aria-label="Toggle Sound">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Sound On</span>
+        </button>
+        <button type="button" class="icon-pill" id="resetOpenBtn" aria-label="Reset Feast">
+          <span>↺</span>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="Main views">
+    <div class="nav-inner">
+      <button type="button" class="nav-tab active" data-view="order">
+        <span>📝</span>
+        <span>Take Orders</span>
+        <span class="nav-badge" id="badgeGuests">9</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="kitchen">
+        <span>👨‍🍳</span>
+        <span>Kitchen</span>
+        <span class="nav-badge" id="badgeKitchen" style="display:none;">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="pos">
+        <span>💳</span>
+        <span>POS Register</span>
+        <span class="nav-badge" id="badgeOpenTabs" style="display:none;">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- VIEW 1: GUESTS & HANDHELD ORDERING -->
+    <section class="view active" id="view-order">
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">🎄 Feast Guests</h2>
+            <div class="section-hint">Tap a person to take or update their order</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="addGuestOpenBtn">+ Add Guest</button>
+        </div>
+        <div class="guest-grid" id="guestGrid"></div>
+      </div>
+
+      <div class="order-layout">
+        <!-- Menu Pad -->
+        <div class="panel">
+          <div class="active-guest-bar" id="activeGuestBar"></div>
+
+          <div class="filter-row" role="tablist" aria-label="Menu categories">
+            <button type="button" class="filter-pill active" data-cat="all">✨ All Menu</button>
+            <button type="button" class="filter-pill" data-cat="food">🍽️ Food (11)</button>
+            <button type="button" class="filter-pill" data-cat="drinks">🥂 Drinks (7)</button>
+          </div>
+
+          <div id="menuContainer"></div>
+        </div>
+
+        <!-- Guest Check / Ticket -->
+        <div class="panel" id="guestTicketPanel">
+          <div class="section-header">
+            <h2 class="section-title" id="ticketHeading">🧾 Order Pad</h2>
+            <span class="badge badge-idle" id="ticketStatusBadge">Ready</span>
+          </div>
+
+          <div id="ticketContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: KITCHEN DISPLAY -->
+    <section class="view" id="view-kitchen">
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">🔥 Kitchen &amp; Bar Display</h2>
+            <div class="section-hint">Tap items as they finish, then ring the bell when ready to serve</div>
+          </div>
+          <span class="badge badge-kitchen" id="kitchenCountLabel">0 Active</span>
+        </div>
+        <div class="kitchen-list" id="kitchenList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: POS REGISTER & CHECKOUT -->
+    <section class="view" id="view-pos">
+      <div class="stats-strip" id="statsStrip"></div>
+
+      <div class="pos-layout">
+        <div class="panel">
+          <div class="section-header">
+            <h2 class="section-title">🧾 Guest Tabs</h2>
+            <span class="section-hint">Tap a guest to check out</span>
+          </div>
+          <div id="posGuestList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-header">
+            <h2 class="section-title">💳 Register Checkout</h2>
+          </div>
+          <div id="posCheckoutArea"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-header">
+          <h2 class="section-title">🎄 Paid Receipts</h2>
+          <span class="section-hint" id="historyCountHint">0 completed</span>
+        </div>
+        <div id="paidHistoryList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD GUEST MODAL -->
+  <div class="modal-backdrop" id="addGuestModal" role="dialog" aria-modal="true" aria-labelledby="addGuestTitle">
+    <div class="modal">
+      <h3 id="addGuestTitle">🎄 Add a Feast Guest</h3>
+      <p>Enter a name to add someone to the guest list.</p>
+      <input type="text" class="text-input" id="newGuestInput" placeholder="e.g., Grandpa, Cousin Maya..." maxlength="28" autocomplete="off">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="addGuestCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="addGuestSaveBtn">Add Guest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal">
+      <h3 id="resetTitle">Reset Christmas Feast?</h3>
+      <p>This clears all orders, kitchen tickets, and receipts, and restores the starting 9 family guests.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="resetCancelBtn">Keep Playing</button>
+        <button type="button" class="btn btn-festive btn-sm" id="resetConfirmBtn">Yes, Start Fresh</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'm_restaurant_christmas_pos_v1';
+
+      var DEFAULT_GUEST_NAMES = [
+        'Mommy',
+        'Daddy',
+        'Nani Ma',
+        'Masi',
+        'Masar Ji',
+        'Mira Didi',
+        'Ryan Bhiya',
+        'Sonu Mamu',
+        'Aunt Lydia'
+      ];
+
+      var MENU_ITEMS = [
+        // Food (11)
+        { id: 'lasagna', name: 'Lasagna', category: 'food', price: 18, emoji: '🥘' },
+        { id: 'pasta', name: 'Pasta', category: 'food', price: 15, emoji: '🍝' },
+        { id: 'chicken_parm', name: 'Chicken Parm', category: 'food', price: 19, emoji: '🍗' },
+        { id: 'caesar_salad', name: 'Caesar Salad', category: 'food', price: 11, emoji: '🥗' },
+        { id: 'prosciutto_flatbread', name: 'Prosciutto Flatbread', category: 'food', price: 14, emoji: '🍕' },
+        { id: 'cheese_board', name: 'Cheese Board', category: 'food', price: 16, emoji: '🧀' },
+        { id: 'roasted_vegetables', name: 'Roasted Vegetables', category: 'food', price: 10, emoji: '🥦' },
+        { id: 'garlic_bread', name: 'Garlic Bread', category: 'food', price: 7, emoji: '🥖' },
+        { id: 'meatballs', name: 'Meatballs', category: 'food', price: 13, emoji: '🍖' },
+        { id: 'chocolate_cake', name: 'Chocolate Cake', category: 'food', price: 9, emoji: '🍰' },
+        { id: 'lemon_bars', name: 'Lemon Bars', category: 'food', price: 8, emoji: '🍋' },
+        // Drinks (7)
+        { id: 'water', name: 'Water', category: 'drinks', price: 2, emoji: '💧' },
+        { id: 'chai', name: 'Chai', category: 'drinks', price: 5, emoji: '☕' },
+        { id: 'juice', name: 'Juice', category: 'drinks', price: 4, emoji: '🧃' },
+        { id: 'limoncello', name: 'Limoncello', category: 'drinks', price: 10, emoji: '🍸' },
+        { id: 'red_wine', name: 'Red Wine', category: 'drinks', price: 12, emoji: '🍷' },
+        { id: 'tea', name: 'Tea', category: 'drinks', price: 4, emoji: '🫖' },
+        { id: 'manhattan', name: 'Manhattan', category: 'drinks', price: 14, emoji: '🥃' }
+      ];
+
+      var QUICK_NOTES = [
+        'Extra Cheese',
+        'No Ice',
+        'Serve Warm',
+        'Extra Sauce',
+        'Kids Portion',
+        'Share Plate'
+      ];
+
+      var HOLIDAY_PAY_METHODS = [
+        {
+          id: 'joke',
+          emoji: '😂',
+          label: 'Tell a Joke',
+          shortLabel: '😂 Told a Joke',
+          prompt: 'Ask {name} to tell their funniest joke to pay the check!',
+          cta: '😂 Joke Accepted — Mark Paid!'
+        },
+        {
+          id: 'elf_dance',
+          emoji: '🧝',
+          label: 'Dance in an Elf Hat',
+          shortLabel: '🧝 Elf Hat Dance',
+          prompt: 'Ask {name} to put on an elf hat and do a silly holiday dance!',
+          cta: '🧝 Elf Dance Done — Mark Paid!'
+        },
+        {
+          id: 'carol',
+          emoji: '🎶',
+          label: 'Sing a Christmas Song',
+          shortLabel: '🎶 Sang a Carol',
+          prompt: 'Ask {name} to sing a line from a Christmas song!',
+          cta: '🎶 Song Complete — Mark Paid!'
+        },
+        {
+          id: 'hug',
+          emoji: '🤗',
+          label: 'Give a Big Hug',
+          shortLabel: '🤗 Big Holiday Hug',
+          prompt: 'Ask {name} for a big holiday hug to settle the check!',
+          cta: '🤗 Hug Received — Mark Paid!'
+        },
+        {
+          id: 'reindeer',
+          emoji: '🦌',
+          label: 'Reindeer Pose',
+          shortLabel: '🦌 Reindeer Pose',
+          prompt: 'Ask {name} to make antlers and strike their best Rudolph pose!',
+          cta: '🦌 Pose Approved — Mark Paid!'
+        },
+        {
+          id: 'santa_laugh',
+          emoji: '🎅',
+          label: 'Best Santa Laugh',
+          shortLabel: '🎅 Ho Ho Ho!',
+          prompt: 'Ask {name} for their biggest, jolliest "Ho! Ho! Ho!"',
+          cta: '🎅 Santa Laugh Accepted — Mark Paid!'
+        }
+      ];
+
+      var HOLIDAY_PAY_BY_ID = {};
+      HOLIDAY_PAY_METHODS.forEach(function (m) {
+        HOLIDAY_PAY_BY_ID[m.id] = m;
+      });
+
+      function getHolidayMethod(methodId) {
+        return HOLIDAY_PAY_BY_ID[methodId] || null;
+      }
+
+      function getPaymentMethodLabel(methodId) {
+        if (methodId === 'cash') return '💵 Cash';
+        if (methodId === 'card') return '💳 Credit Card';
+        if (methodId === 'vip') return '🎁 Family VIP';
+        var hm = getHolidayMethod(methodId);
+        return hm ? hm.shortLabel : '💳 Credit Card';
+      }
+
+      var MENU_BY_ID = {};
+      MENU_ITEMS.forEach(function (item) {
+        MENU_BY_ID[item.id] = item;
+      });
+
+      // --- Synthesized Web Audio ---
+      var audioCtx = null;
+
+      function getAudioContext() {
+        if (!state.soundOn) return null;
+        try {
+          if (!audioCtx) {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        var ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          var now = ctx.currentTime + (delay || 0);
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.14, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      var sfx = {
+        tap: function () {
+          playTone(660, 0.08, 'triangle', 0.12, 0);
+        },
+        remove: function () {
+          playTone(320, 0.09, 'sine', 0.1, 0);
+        },
+        send: function () {
+          playTone(523.25, 0.12, 'triangle', 0.14, 0);
+          playTone(659.25, 0.16, 'triangle', 0.14, 0.09);
+        },
+        bell: function () {
+          playTone(1046.5, 0.45, 'sine', 0.16, 0);
+          playTone(2093, 0.25, 'sine', 0.06, 0);
+        },
+        served: function () {
+          playTone(587.33, 0.11, 'sine', 0.12, 0);
+          playTone(880, 0.18, 'sine', 0.12, 0.08);
+        },
+        pay: function () {
+          playTone(783.99, 0.1, 'triangle', 0.14, 0);
+          playTone(987.77, 0.1, 'triangle', 0.14, 0.08);
+          playTone(1318.5, 0.32, 'sine', 0.16, 0.16);
+        },
+        holidayPay: function () {
+          playTone(659.25, 0.11, 'triangle', 0.14, 0);
+          playTone(659.25, 0.11, 'triangle', 0.14, 0.11);
+          playTone(659.25, 0.22, 'triangle', 0.15, 0.22);
+          playTone(783.99, 0.14, 'sine', 0.14, 0.36);
+          playTone(1046.5, 0.34, 'sine', 0.16, 0.46);
+        }
+      };
+
+      // --- State Helpers ---
+      function makeGuest(name, idx, isCustom) {
+        return {
+          id: 'g_' + idx + '_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+          name: name,
+          isCustom: !!isCustom,
+          draft: {},        // { itemId: qty }
+          draftNotes: [],   // ['Extra Cheese']
+          hasPaidOnce: false
+        };
+      }
+
+      function createDefaultState() {
+        var guests = DEFAULT_GUEST_NAMES.map(function (name, idx) {
+          return makeGuest(name, idx + 1, false);
+        });
+        return {
+          soundOn: true,
+          activeView: 'order',
+          selectedGuestId: guests[0].id,
+          menuCategory: 'all',
+          posSelectedGuestId: null,
+          posTipMode: '15', // '0', '10', '15', '20'
+          posPayMethod: 'card', // 'card', 'cash', 'vip'
+          posCashTendered: null,
+          guests: guests,
+          tickets: [], // { id, guestId, guestName, createdAt, notes, status: 'cooking'|'ready'|'served', paid: false, items: [{ itemId, qty, done }] }
+          paidReceipts: [] // { id, guestName, paidAt, items, subtotal, tip, total, method }
+        };
+      }
+
+      function loadState() {
+        var fallback = createDefaultState();
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.guests) || parsed.guests.length === 0) {
+            return fallback;
+          }
+          parsed.tickets = Array.isArray(parsed.tickets) ? parsed.tickets : [];
+          parsed.paidReceipts = Array.isArray(parsed.paidReceipts) ? parsed.paidReceipts : [];
+          parsed.soundOn = typeof parsed.soundOn === 'boolean' ? parsed.soundOn : true;
+          parsed.activeView = ['order', 'kitchen', 'pos'].indexOf(parsed.activeView) >= 0 ? parsed.activeView : 'order';
+          parsed.menuCategory = ['all', 'food', 'drinks'].indexOf(parsed.menuCategory) >= 0 ? parsed.menuCategory : 'all';
+          parsed.posTipMode = parsed.posTipMode || '15';
+          parsed.posPayMethod = parsed.posPayMethod || 'card';
+          if (!parsed.guests.some(function (g) { return g.id === parsed.selectedGuestId; })) {
+            parsed.selectedGuestId = parsed.guests[0].id;
+          }
+          return parsed;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      var state = loadState();
+
+      // --- Computed Helpers ---
+      function getGuest(guestId) {
+        for (var i = 0; i < state.guests.length; i++) {
+          if (state.guests[i].id === guestId) return state.guests[i];
+        }
+        return state.guests[0] || null;
+      }
+
+      function getInitials(name) {
+        var parts = String(name || '?').trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+
+      function formatMoney(amount) {
+        var n = Number(amount) || 0;
+        if (Math.abs(n - Math.round(n)) < 0.005) {
+          return '$' + Math.round(n);
+        }
+        return '$' + n.toFixed(2);
+      }
+
+      function formatTime(ts) {
+        try {
+          var d = new Date(ts);
+          return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function getDraftSummary(guest) {
+        var count = 0;
+        var total = 0;
+        var entries = [];
+        if (!guest || !guest.draft) return { count: 0, total: 0, entries: [] };
+        Object.keys(guest.draft).forEach(function (itemId) {
+          var qty = Number(guest.draft[itemId]) || 0;
+          var item = MENU_BY_ID[itemId];
+          if (qty > 0 && item) {
+            count += qty;
+            total += qty * item.price;
+            entries.push({ item: item, qty: qty });
+          }
+        });
+        return { count: count, total: total, entries: entries };
+      }
+
+      function getGuestOpenTickets(guestId) {
+        return state.tickets.filter(function (t) {
+          return t.guestId === guestId && !t.paid;
+        });
+      }
+
+      function getGuestTabSummary(guest) {
+        var draft = getDraftSummary(guest);
+        var openTickets = getGuestOpenTickets(guest.id);
+        var sentCount = 0;
+        var sentTotal = 0;
+        var hasCooking = false;
+        var hasReady = false;
+        var hasServed = false;
+
+        openTickets.forEach(function (t) {
+          if (t.status === 'cooking') hasCooking = true;
+          if (t.status === 'ready') hasReady = true;
+          if (t.status === 'served') hasServed = true;
+          t.items.forEach(function (line) {
+            var item = MENU_BY_ID[line.itemId];
+            if (item && line.qty > 0) {
+              sentCount += line.qty;
+              sentTotal += line.qty * item.price;
+            }
+          });
+        });
+
+        var status = 'idle';
+        var label = 'Ready';
+        if (hasReady) {
+          status = 'ready';
+          label = '🔔 Ready!';
+        } else if (hasCooking) {
+          status = 'kitchen';
+          label = '🔥 Cooking';
+        } else if (draft.count > 0) {
+          status = 'draft';
+          label = '📝 Ordering';
+        } else if (hasServed) {
+          status = 'served';
+          label = '🍽️ Served';
+        } else if (guest.hasPaidOnce) {
+          status = 'paid';
+          label = '✅ Paid';
+        }
+
+        return {
+          draft: draft,
+          openTickets: openTickets,
+          sentCount: sentCount,
+          sentTotal: sentTotal,
+          totalCount: draft.count + sentCount,
+          totalAmount: draft.total + sentTotal,
+          status: status,
+          label: label
+        };
+      }
+
+      function getAggregatedOpenItems(guestId) {
+        var openTickets = getGuestOpenTickets(guestId);
+        var map = {};
+        openTickets.forEach(function (t) {
+          t.items.forEach(function (line) {
+            if (!map[line.itemId]) map[line.itemId] = 0;
+            map[line.itemId] += line.qty;
+          });
+        });
+        var result = [];
+        var subtotal = 0;
+        MENU_ITEMS.forEach(function (item) {
+          if (map[item.id] > 0) {
+            var qty = map[item.id];
+            subtotal += qty * item.price;
+            result.push({ item: item, qty: qty, lineTotal: qty * item.price });
+          }
+        });
+        return { items: result, subtotal: subtotal, ticketCount: openTickets.length };
+      }
+
+      // --- Toast ---
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2100);
+      }
+
+      // --- Actions ---
+      function addDraftItem(itemId) {
+        var guest = getGuest(state.selectedGuestId);
+        if (!guest || !MENU_BY_ID[itemId]) return;
+        guest.draft[itemId] = (Number(guest.draft[itemId]) || 0) + 1;
+        sfx.tap();
+        saveState();
+        renderAll();
+      }
+
+      function updateDraftQty(itemId, delta) {
+        var guest = getGuest(state.selectedGuestId);
+        if (!guest) return;
+        var next = (Number(guest.draft[itemId]) || 0) + delta;
+        if (next <= 0) {
+          delete guest.draft[itemId];
+          sfx.remove();
+        } else {
+          guest.draft[itemId] = next;
+          sfx.tap();
+        }
+        saveState();
+        renderAll();
+      }
+
+      function toggleDraftNote(noteText) {
+        var guest = getGuest(state.selectedGuestId);
+        if (!guest) return;
+        guest.draftNotes = Array.isArray(guest.draftNotes) ? guest.draftNotes : [];
+        var idx = guest.draftNotes.indexOf(noteText);
+        if (idx >= 0) {
+          guest.draftNotes.splice(idx, 1);
+          sfx.remove();
+        } else {
+          guest.draftNotes.push(noteText);
+          sfx.tap();
+        }
+        saveState();
+        renderTicketPanel();
+      }
+
+      function clearDraft() {
+        var guest = getGuest(state.selectedGuestId);
+        if (!guest) return;
+        guest.draft = {};
+        guest.draftNotes = [];
+        sfx.remove();
+        saveState();
+        renderAll();
+      }
+
+      function sendOrderToKitchen() {
+        var guest = getGuest(state.selectedGuestId);
+        if (!guest) return;
+        var draft = getDraftSummary(guest);
+        if (draft.count === 0) return;
+
+        var ticket = {
+          id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          guestId: guest.id,
+          guestName: guest.name,
+          createdAt: Date.now(),
+          notes: (guest.draftNotes || []).slice(),
+          status: 'cooking',
+          paid: false,
+          items: draft.entries.map(function (e) {
+            return { itemId: e.item.id, qty: e.qty, done: false };
+          })
+        };
+
+        state.tickets.unshift(ticket);
+        guest.draft = {};
+        guest.draftNotes = [];
+        sfx.send();
+        saveState();
+        renderAll();
+        showToast('Sent ' + guest.name + '\'s order to the Kitchen!');
+      }
+
+      function toggleKitchenItem(ticketId, itemIdx) {
+        for (var i = 0; i < state.tickets.length; i++) {
+          var t = state.tickets[i];
+          if (t.id === ticketId && t.items[itemIdx]) {
+            t.items[itemIdx].done = !t.items[itemIdx].done;
+            var allDone = t.items.every(function (x) { return x.done; });
+            if (allDone && t.status === 'cooking') {
+              t.status = 'ready';
+              sfx.bell();
+              showToast('🔔 ' + t.guestName + '\'s order is ready!');
+            } else {
+              if (!allDone && t.status === 'ready') t.status = 'cooking';
+              sfx.tap();
+            }
+            saveState();
+            renderAll();
+            return;
+          }
+        }
+      }
+
+      function setTicketStatus(ticketId, newStatus) {
+        for (var i = 0; i < state.tickets.length; i++) {
+          var t = state.tickets[i];
+          if (t.id === ticketId) {
+            t.status = newStatus;
+            if (newStatus === 'ready' || newStatus === 'served') {
+              t.items.forEach(function (x) { x.done = true; });
+            }
+            if (newStatus === 'ready') {
+              sfx.bell();
+              showToast('🔔 Order ready for ' + t.guestName + '!');
+            } else if (newStatus === 'served') {
+              sfx.served();
+              showToast('🍽️ Served ' + t.guestName + '!');
+            }
+            saveState();
+            renderAll();
+            return;
+          }
+        }
+      }
+
+      function openCheckoutForGuest(guestId) {
+        state.posSelectedGuestId = guestId;
+        state.posCashTendered = null;
+        state.activeView = 'pos';
+        sfx.tap();
+        saveState();
+        renderAll();
+      }
+
+      function completePayment(guestId) {
+        var guest = getGuest(guestId);
+        if (!guest) return;
+        var openSummary = getAggregatedOpenItems(guestId);
+        if (openSummary.items.length === 0) return;
+
+        var subtotal = openSummary.subtotal;
+        var tipPct = Number(state.posTipMode) || 0;
+        var holidayMethod = getHolidayMethod(state.posPayMethod);
+        var isHolidayTrade = !!holidayMethod || state.posPayMethod === 'vip';
+        var tip = isHolidayTrade ? 0 : Math.round(subtotal * (tipPct / 100));
+        var total = isHolidayTrade ? 0 : subtotal + tip;
+
+        // Mark all open tickets for this guest as paid & served
+        state.tickets.forEach(function (t) {
+          if (t.guestId === guestId && !t.paid) {
+            t.paid = true;
+            t.status = 'served';
+            t.items.forEach(function (x) { x.done = true; });
+          }
+        });
+
+        guest.hasPaidOnce = true;
+
+        state.paidReceipts.unshift({
+          id: 'r_' + Date.now(),
+          guestName: guest.name,
+          paidAt: Date.now(),
+          items: openSummary.items.map(function (row) {
+            return { name: row.item.name, qty: row.qty, lineTotal: row.lineTotal };
+          }),
+          subtotal: subtotal,
+          tip: tip,
+          total: total,
+          method: state.posPayMethod
+        });
+
+        state.posCashTendered = null;
+        state.posSelectedGuestId = null;
+
+        if (holidayMethod) {
+          sfx.holidayPay();
+          showToast(holidayMethod.emoji + ' ' + guest.name + ' paid with: ' + holidayMethod.label + '!');
+        } else {
+          sfx.pay();
+          showToast('✨ ' + guest.name + '\'s check paid (' + formatMoney(total) + ')!');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function addNewGuest(rawName) {
+        var name = String(rawName || '').trim().replace(/\s+/g, ' ');
+        if (!name) return false;
+        var exists = state.guests.some(function (g) {
+          return g.name.toLowerCase() === name.toLowerCase();
+        });
+        if (exists) {
+          showToast(name + ' is already on the guest list!');
+          return false;
+        }
+        var guest = makeGuest(name, Date.now(), true);
+        state.guests.push(guest);
+        state.selectedGuestId = guest.id;
+        sfx.send();
+        saveState();
+        renderAll();
+        showToast('🎄 Added ' + name + ' to the feast!');
+        return true;
+      }
+
+      // --- Rendering ---
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderHeaderAndNav() {
+        var soundIcon = document.getElementById('soundIcon');
+        var soundLabel = document.getElementById('soundLabel');
+        var soundBtn = document.getElementById('soundToggleBtn');
+        soundIcon.textContent = state.soundOn ? '🔊' : '🔇';
+        soundLabel.textContent = state.soundOn ? 'Sound On' : 'Muted';
+        soundBtn.classList.toggle('muted', !state.soundOn);
+
+        // Nav active state
+        var tabs = document.querySelectorAll('.nav-tab');
+        tabs.forEach(function (tab) {
+          tab.classList.toggle('active', tab.getAttribute('data-view') === state.activeView);
+        });
+
+        var views = document.querySelectorAll('.view');
+        views.forEach(function (v) {
+          v.classList.toggle('active', v.id === 'view-' + state.activeView);
+        });
+
+        // Badges
+        document.getElementById('badgeGuests').textContent = state.guests.length;
+
+        var activeKitchenCount = state.tickets.filter(function (t) {
+          return !t.paid && (t.status === 'cooking' || t.status === 'ready');
+        }).length;
+        var kitchenBadge = document.getElementById('badgeKitchen');
+        kitchenBadge.textContent = activeKitchenCount;
+        kitchenBadge.style.display = activeKitchenCount > 0 ? 'inline-flex' : 'none';
+
+        var openTabsCount = state.guests.filter(function (g) {
+          return getGuestOpenTickets(g.id).length > 0;
+        }).length;
+        var posBadge = document.getElementById('badgeOpenTabs');
+        posBadge.textContent = openTabsCount;
+        posBadge.style.display = openTabsCount > 0 ? 'inline-flex' : 'none';
+      }
+
+      function renderGuestGrid() {
+        var grid = document.getElementById('guestGrid');
+        var html = state.guests.map(function (guest) {
+          var info = getGuestTabSummary(guest);
+          var isSelected = guest.id === state.selectedGuestId;
+          var totalText = info.totalCount > 0
+            ? info.totalCount + ' · ' + formatMoney(info.totalAmount)
+            : 'No order';
+          return (
+            '<button type="button" class="guest-card ' + (isSelected ? 'selected' : '') + '" data-guest-id="' + guest.id + '">' +
+              '<div class="guest-top">' +
+                '<div class="guest-avatar">' + escapeHtml(getInitials(guest.name)) + '</div>' +
+                '<div class="guest-name">' + escapeHtml(guest.name) + '</div>' +
+              '</div>' +
+              '<div class="guest-meta">' +
+                '<span class="badge badge-' + info.status + '">' + info.label + '</span>' +
+                '<span class="guest-total">' + totalText + '</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+        grid.innerHTML = html;
+      }
+
+      function renderMenuArea() {
+        var guest = getGuest(state.selectedGuestId);
+        var info = getGuestTabSummary(guest);
+
+        // Active guest banner
+        var bar = document.getElementById('activeGuestBar');
+        bar.innerHTML =
+          '<div class="active-guest-info">' +
+            '<div class="guest-avatar" style="background:var(--pine);color:#fff;border-color:var(--pine);">' + escapeHtml(getInitials(guest.name)) + '</div>' +
+            '<div>' +
+              '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--ink-muted);">Ordering For</div>' +
+              '<div class="active-guest-name">' + escapeHtml(guest.name) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="badge badge-' + info.status + '">' + info.label + '</span>';
+
+        // Filter pills
+        var pills = document.querySelectorAll('.filter-pill');
+        pills.forEach(function (p) {
+          p.classList.toggle('active', p.getAttribute('data-cat') === state.menuCategory);
+        });
+
+        var container = document.getElementById('menuContainer');
+        var foodItems = MENU_ITEMS.filter(function (i) { return i.category === 'food'; });
+        var drinkItems = MENU_ITEMS.filter(function (i) { return i.category === 'drinks'; });
+
+        function buildTiles(list) {
+          return '<div class="menu-grid">' + list.map(function (item) {
+            var qty = Number(guest.draft[item.id]) || 0;
+            return (
+              '<button type="button" class="menu-tile ' + (item.category === 'drinks' ? 'drink' : '') + ' ' + (qty > 0 ? 'in-cart' : '') + '" data-item-id="' + item.id + '">' +
+                (qty > 0 ? '<span class="menu-qty-badge">' + qty + '</span>' : '') +
+                '<span class="menu-emoji" aria-hidden="true">' + item.emoji + '</span>' +
+                '<span class="menu-name">' + escapeHtml(item.name) + '</span>' +
+                '<span class="menu-price">' + formatMoney(item.price) + '</span>' +
+              '</button>'
+            );
+          }).join('') + '</div>';
+        }
+
+        var html = '';
+        if (state.menuCategory === 'all' || state.menuCategory === 'food') {
+          html += '<div class="menu-group-label">🍽️ Feast Food Menu</div>' + buildTiles(foodItems);
+        }
+        if (state.menuCategory === 'all' || state.menuCategory === 'drinks') {
+          html += '<div class="menu-group-label">🥂 Lounge Drinks Menu</div>' + buildTiles(drinkItems);
+        }
+        container.innerHTML = html;
+      }
+
+      function renderTicketPanel() {
+        var guest = getGuest(state.selectedGuestId);
+        var info = getGuestTabSummary(guest);
+
+        document.getElementById('ticketHeading').textContent = '🧾 ' + guest.name + '\'s Check';
+        var badge = document.getElementById('ticketStatusBadge');
+        badge.className = 'badge badge-' + info.status;
+        badge.textContent = info.label;
+
+        var content = document.getElementById('ticketContent');
+        var html = '';
+
+        // 1. New Items (Draft)
+        if (info.draft.count > 0) {
+          html += '<div class="ticket-block">';
+          html += '<div class="ticket-subtitle"><span>New Items (Not Sent)</span><button type="button" class="btn-sm" style="color:var(--cranberry);font-weight:700;padding:2px 6px;" data-action="clear-draft">Clear</button></div>';
+          html += '<div class="ticket-list">';
+          info.draft.entries.forEach(function (entry) {
+            html +=
+              '<div class="ticket-item">' +
+                '<div class="ticket-item-left">' +
+                  '<span style="font-size:20px;">' + entry.item.emoji + '</span>' +
+                  '<div>' +
+                    '<div class="ticket-item-name">' + escapeHtml(entry.item.name) + '</div>' +
+                    '<div class="ticket-item-sub">' + formatMoney(entry.item.price) + ' each · ' + formatMoney(entry.item.price * entry.qty) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="qty-stepper">' +
+                  '<button type="button" class="qty-btn" data-qty-id="' + entry.item.id + '" data-qty-delta="-1" aria-label="Remove one">−</button>' +
+                  '<span class="qty-val">' + entry.qty + '</span>' +
+                  '<button type="button" class="qty-btn" data-qty-id="' + entry.item.id + '" data-qty-delta="1" aria-label="Add one">+</button>' +
+                '</div>' +
+              '</div>';
+          });
+          html += '</div>';
+
+          // Quick Notes
+          html += '<div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.6px;">Kitchen Note (Optional)</div>';
+          html += '<div class="note-chips">' + QUICK_NOTES.map(function (note) {
+            var active = (guest.draftNotes || []).indexOf(note) >= 0;
+            return '<button type="button" class="note-chip ' + (active ? 'active' : '') + '" data-note="' + escapeHtml(note) + '">' + escapeHtml(note) + '</button>';
+          }).join('') + '</div>';
+
+          html += '<div class="ticket-actions">';
+          html += '<button type="button" class="btn btn-festive btn-block" data-action="send-kitchen">🔥 Send ' + info.draft.count + ' Item' + (info.draft.count === 1 ? '' : 's') + ' to Kitchen (' + formatMoney(info.draft.total) + ')</button>';
+          html += '</div>';
+          html += '</div>';
+        } else if (info.openTickets.length === 0) {
+          html +=
+            '<div class="empty-state">' +
+              '<div class="empty-icon">🍽️</div>' +
+              '<strong>No items yet for ' + escapeHtml(guest.name) + '</strong>' +
+              '<div style="font-size:14px;margin-top:4px;">Tap Food or Drinks on the menu to start their Christmas feast order.</div>' +
+            '</div>';
+        }
+
+        // 2. Sent / Active Tickets for this Guest
+        if (info.openTickets.length > 0) {
+          html += '<div class="ticket-block" style="margin-top:14px;">';
+          html += '<div class="ticket-subtitle"><span>Sent to Kitchen / On Tab</span><span>' + formatMoney(info.sentTotal) + '</span></div>';
+          html += '<div class="ticket-list">';
+          info.openTickets.forEach(function (t) {
+            var statusLabel = t.status === 'cooking' ? '🔥 Cooking' : (t.status === 'ready' ? '🔔 Ready!' : '🍽️ Served');
+            var badgeClass = t.status === 'cooking' ? 'badge-kitchen' : (t.status === 'ready' ? 'badge-ready' : 'badge-served');
+            var summaryStr = t.items.map(function (line) {
+              var it = MENU_BY_ID[line.itemId];
+              return (it ? line.qty + '× ' + it.name : '');
+            }).filter(Boolean).join(', ');
+
+            html +=
+              '<div class="ticket-item" style="flex-direction:column;align-items:stretch;gap:6px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                  '<span class="badge ' + badgeClass + '">' + statusLabel + '</span>' +
+                  '<span style="font-size:12px;color:var(--ink-muted);">' + formatTime(t.createdAt) + '</span>' +
+                '</div>' +
+                '<div style="font-size:14px;font-weight:600;color:var(--ink);">' + escapeHtml(summaryStr) + '</div>' +
+                (t.notes && t.notes.length ? '<div style="font-size:12px;color:#8A6414;font-weight:600;">Note: ' + escapeHtml(t.notes.join(' · ')) + '</div>' : '') +
+                (t.status === 'ready' ? '<button type="button" class="btn btn-primary btn-sm" data-serve-ticket="' + t.id + '">🍽️ Mark Delivered to ' + escapeHtml(guest.name) + '</button>' : '') +
+              '</div>';
+          });
+          html += '</div>';
+
+          html += '<div class="ticket-summary-row" style="margin-top:10px;"><span>Open Tab Subtotal</span><span>' + formatMoney(info.sentTotal) + '</span></div>';
+          html += '<div class="ticket-actions">';
+          html += '<button type="button" class="btn btn-gold btn-block" data-checkout-guest="' + guest.id + '">💳 Pay ' + escapeHtml(guest.name) + '\'s Check</button>';
+          html += '</div>';
+          html += '</div>';
+        }
+
+        content.innerHTML = html;
+      }
+
+      function renderKitchenView() {
+        var activeTickets = state.tickets.filter(function (t) {
+          return !t.paid && (t.status === 'cooking' || t.status === 'ready');
+        });
+
+        document.getElementById('kitchenCountLabel').textContent = activeTickets.length + ' Active';
+        var list = document.getElementById('kitchenList');
+
+        if (activeTickets.length === 0) {
+          list.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon">✨</div>' +
+              '<strong>All orders are caught up!</strong>' +
+              '<div style="font-size:14px;margin-top:4px;">Send an order from the Take Orders screen and it will appear here right away.</div>' +
+            '</div>';
+          return;
+        }
+
+        list.innerHTML = activeTickets.map(function (t) {
+          var isReady = t.status === 'ready';
+          var itemsHtml = t.items.map(function (line, idx) {
+            var item = MENU_BY_ID[line.itemId];
+            if (!item) return '';
+            var station = item.category === 'drinks' ? '🥂 Bar' : '🍽️ Kitchen';
+            return (
+              '<button type="button" class="kitchen-item-row ' + (line.done ? 'done' : '') + '" data-kticket="' + t.id + '" data-kidx="' + idx + '">' +
+                '<span>' + (line.done ? '✅' : '⬜') + ' ' + line.qty + '× ' + item.emoji + ' ' + escapeHtml(item.name) + '</span>' +
+                '<span class="badge badge-idle">' + station + '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          return (
+            '<div class="kitchen-ticket ' + (isReady ? 'is-ready' : '') + '">' +
+              '<div class="kitchen-ticket-head">' +
+                '<div>' +
+                  '<div class="kitchen-guest">👤 ' + escapeHtml(t.guestName) + '</div>' +
+                  '<div class="kitchen-time">Ordered at ' + formatTime(t.createdAt) + '</div>' +
+                '</div>' +
+                '<span class="badge ' + (isReady ? 'badge-ready' : 'badge-kitchen') + '">' + (isReady ? '🔔 Ready to Serve' : '🔥 Cooking') + '</span>' +
+              '</div>' +
+              (t.notes && t.notes.length ? '<div class="kitchen-note">📝 ' + escapeHtml(t.notes.join(' · ')) + '</div>' : '') +
+              '<div class="kitchen-items">' + itemsHtml + '</div>' +
+              '<div class="kitchen-actions">' +
+                (!isReady ? '<button type="button" class="btn btn-gold" data-ticket-ready="' + t.id + '">🔔 Ring Bell — Ready!</button>' : '') +
+                '<button type="button" class="btn btn-primary" data-ticket-served="' + t.id + '">🍽️ Mark Served</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderPosView() {
+        // Stats
+        var totalSales = 0;
+        var totalTips = 0;
+        state.paidReceipts.forEach(function (r) {
+          totalSales += Number(r.total) || 0;
+          totalTips += Number(r.tip) || 0;
+        });
+
+        var openGuests = state.guests.filter(function (g) {
+          return getGuestOpenTickets(g.id).length > 0;
+        });
+
+        document.getElementById('statsStrip').innerHTML =
+          '<div class="stat-card"><div class="stat-label">Open Tabs</div><div class="stat-value">' + openGuests.length + '</div></div>' +
+          '<div class="stat-card"><div class="stat-label">Paid Checks</div><div class="stat-value">' + state.paidReceipts.length + '</div></div>' +
+          '<div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value">' + formatMoney(totalSales) + '</div></div>' +
+          '<div class="stat-card"><div class="stat-label">Holiday Tips</div><div class="stat-value">' + formatMoney(totalTips) + '</div></div>';
+
+        // Default select first open guest if none selected
+        if (!state.posSelectedGuestId || getGuestOpenTickets(state.posSelectedGuestId).length === 0) {
+          state.posSelectedGuestId = openGuests.length > 0 ? openGuests[0].id : null;
+        }
+
+        // Open Tabs list
+        var listEl = document.getElementById('posGuestList');
+        if (openGuests.length === 0) {
+          listEl.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon">🧾</div>' +
+              '<strong>No open checks right now</strong>' +
+              '<div style="font-size:14px;margin-top:4px;">Once you send orders to the kitchen, each person\'s tab shows up here ready to pay.</div>' +
+            '</div>';
+        } else {
+          listEl.innerHTML = openGuests.map(function (g) {
+            var summary = getAggregatedOpenItems(g.id);
+            var info = getGuestTabSummary(g);
+            var isSel = g.id === state.posSelectedGuestId;
+            return (
+              '<button type="button" class="tab-row ' + (isSel ? 'selected' : '') + '" data-pos-guest="' + g.id + '">' +
+                '<div>' +
+                  '<div style="font-size:16px;font-weight:700;">' + escapeHtml(g.name) + '</div>' +
+                  '<div style="font-size:13px;color:var(--ink-muted);">' + summary.items.reduce(function (a, b) { return a + b.qty; }, 0) + ' items · <span class="badge badge-' + info.status + '">' + info.label + '</span></div>' +
+                '</div>' +
+                '<div style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--pine);">' + formatMoney(summary.subtotal) + '</div>' +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        // Checkout Area
+        var checkoutEl = document.getElementById('posCheckoutArea');
+        if (!state.posSelectedGuestId) {
+          checkoutEl.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon">💳</div>' +
+              '<strong>Select a guest tab to check out</strong>' +
+            '</div>';
+        } else {
+          var guest = getGuest(state.posSelectedGuestId);
+          var agg = getAggregatedOpenItems(guest.id);
+          var tipPct = Number(state.posTipMode) || 0;
+          var holidayMethod = getHolidayMethod(state.posPayMethod);
+          var isHolidayTrade = !!holidayMethod || state.posPayMethod === 'vip';
+          var tip = isHolidayTrade ? 0 : Math.round(agg.subtotal * (tipPct / 100));
+          var grandTotal = isHolidayTrade ? 0 : agg.subtotal + tip;
+
+          var tipSectionHtml = '';
+          if (!isHolidayTrade) {
+            tipSectionHtml =
+              '<div style="margin-top:14px;font-size:13px;font-weight:700;color:var(--ink-muted);">Add a Tip</div>' +
+              '<div class="choice-grid">' +
+                ['0', '10', '15', '20'].map(function (pct) {
+                  return '<button type="button" class="choice-btn ' + (state.posTipMode === pct ? 'active' : '') + '" data-tip="' + pct + '">' + (pct === '0' ? 'No Tip' : pct + '%') + '</button>';
+                }).join('') +
+              '</div>';
+          }
+
+          var cashHtml = '';
+          if (state.posPayMethod === 'cash') {
+            var tendered = state.posCashTendered;
+            var change = tendered !== null ? Math.max(0, tendered - grandTotal) : null;
+            var quickBills = [grandTotal, 20, 50, 100].filter(function (v, idx, arr) {
+              return v >= grandTotal && arr.indexOf(v) === idx;
+            });
+            if (quickBills.indexOf(grandTotal) < 0) quickBills.unshift(grandTotal);
+
+            cashHtml =
+              '<div style="font-size:13px;font-weight:700;color:var(--ink-muted);margin-bottom:6px;">Cash Given</div>' +
+              '<div class="choice-grid">' +
+                quickBills.slice(0, 4).map(function (amt, i) {
+                  var lbl = i === 0 ? 'Exact (' + formatMoney(amt) + ')' : formatMoney(amt);
+                  return '<button type="button" class="choice-btn ' + (tendered === amt ? 'active' : '') + '" data-cash="' + amt + '">' + lbl + '</button>';
+                }).join('') +
+              '</div>' +
+              (change !== null ? '<div class="change-banner"><span>Change Due</span><span>' + formatMoney(change) + '</span></div>' : '');
+          }
+
+          var challengeHtml = '';
+          if (holidayMethod) {
+            challengeHtml =
+              '<div class="holiday-challenge-card">' +
+                '<div class="holiday-challenge-icon">' + holidayMethod.emoji + '</div>' +
+                '<div>' +
+                  '<div class="holiday-challenge-title">Holiday Payment Challenge</div>' +
+                  '<div class="holiday-challenge-text">' + escapeHtml(holidayMethod.prompt.replace('{name}', guest.name)) + '</div>' +
+                '</div>' +
+              '</div>';
+          }
+
+          var payBtnText = holidayMethod
+            ? holidayMethod.cta
+            : '✨ Complete Payment (' + formatMoney(grandTotal) + ')';
+          var payBtnClass = holidayMethod ? 'btn btn-festive btn-block' : 'btn btn-success btn-block';
+
+          checkoutEl.innerHTML =
+            '<div class="receipt-box">' +
+              '<div class="receipt-header">' +
+                '<h3>M Restaurant and Lounge</h3>' +
+                '<div style="font-size:13px;color:var(--ink-muted);">Christmas Feast Guest Check · <strong>' + escapeHtml(guest.name) + '</strong></div>' +
+              '</div>' +
+              agg.items.map(function (row) {
+                return '<div class="receipt-line"><span>' + row.qty + '× ' + escapeHtml(row.item.name) + '</span><span>' + formatMoney(row.lineTotal) + '</span></div>';
+              }).join('') +
+              '<div class="receipt-line" style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;"><span>Subtotal</span><span>' + formatMoney(agg.subtotal) + '</span></div>' +
+              (isHolidayTrade
+                ? '<div class="receipt-line" style="color:var(--cranberry);font-weight:700;"><span>Holiday Trade (' + escapeHtml(holidayMethod ? holidayMethod.label : 'VIP') + ')</span><span>−' + formatMoney(agg.subtotal) + '</span></div>'
+                : '<div class="receipt-line"><span>Holiday Tip (' + tipPct + '%)</span><span>' + formatMoney(tip) + '</span></div>') +
+              '<div class="receipt-line total"><span>Total Due</span><span>' + (holidayMethod ? holidayMethod.emoji + ' ' + escapeHtml(holidayMethod.label) : formatMoney(grandTotal)) + '</span></div>' +
+            '</div>' +
+
+            '<div style="margin-top:14px;font-size:13px;font-weight:700;color:var(--ink-muted);">Standard Payment</div>' +
+            '<div class="choice-grid two">' +
+              '<button type="button" class="choice-btn ' + (state.posPayMethod === 'card' ? 'active' : '') + '" data-pay="card">💳 Credit Card</button>' +
+              '<button type="button" class="choice-btn ' + (state.posPayMethod === 'cash' ? 'active' : '') + '" data-pay="cash">💵 Cash</button>' +
+            '</div>' +
+
+            '<div style="font-size:13px;font-weight:700;color:var(--cranberry);">🎄 Fun Holiday Ways to Pay</div>' +
+            '<div class="choice-grid two">' +
+              HOLIDAY_PAY_METHODS.map(function (m) {
+                return '<button type="button" class="choice-btn festive-opt ' + (state.posPayMethod === m.id ? 'active' : '') + '" data-pay="' + m.id + '">' + m.emoji + ' ' + escapeHtml(m.label) + '</button>';
+              }).join('') +
+            '</div>' +
+
+            tipSectionHtml +
+            cashHtml +
+            challengeHtml +
+
+            '<button type="button" class="' + payBtnClass + '" data-complete-pay="' + guest.id + '">' + payBtnText + '</button>';
+        }
+
+        // Paid History
+        document.getElementById('historyCountHint').textContent = state.paidReceipts.length + ' completed';
+        var histEl = document.getElementById('paidHistoryList');
+        if (state.paidReceipts.length === 0) {
+          histEl.innerHTML = '<div style="font-size:14px;color:var(--ink-muted);">No paid checks yet.</div>';
+        } else {
+          histEl.innerHTML = state.paidReceipts.map(function (r) {
+            var methodLabel = getPaymentMethodLabel(r.method);
+            var isHoliday = !!getHolidayMethod(r.method) || r.method === 'vip';
+            var itemsText = r.items.map(function (i) { return i.qty + '× ' + i.name; }).join(', ');
+            return (
+              '<div class="history-item">' +
+                '<div>' +
+                  '<strong>' + escapeHtml(r.guestName) + '</strong> · <span style="font-size:13px;color:var(--ink-muted);">' + formatTime(r.paidAt) + ' · ' + escapeHtml(methodLabel) + '</span>' +
+                  '<div style="font-size:13px;color:var(--ink-muted);margin-top:2px;">' + escapeHtml(itemsText) + '</div>' +
+                '</div>' +
+                '<div style="text-align:right;">' +
+                  '<div style="font-weight:800;color:' + (isHoliday ? 'var(--cranberry)' : 'var(--success)') + ';font-size:16px;">' + (isHoliday ? 'Paid in Cheer!' : formatMoney(r.total)) + '</div>' +
+                  (r.tip > 0 ? '<div style="font-size:12px;color:var(--ink-muted);">incl. ' + formatMoney(r.tip) + ' tip</div>' : '') +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        renderHeaderAndNav();
+        renderGuestGrid();
+        renderMenuArea();
+        renderTicketPanel();
+        renderKitchenView();
+        renderPosView();
+      }
+
+      // --- Event Delegation ---
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn) return;
+
+        // Top nav tabs
+        if (btn.classList.contains('nav-tab')) {
+          state.activeView = btn.getAttribute('data-view');
+          sfx.tap();
+          saveState();
+          renderAll();
+          return;
+        }
+
+        // Sound toggle
+        if (btn.id === 'soundToggleBtn') {
+          state.soundOn = !state.soundOn;
+          if (state.soundOn) sfx.tap();
+          saveState();
+          renderHeaderAndNav();
+          return;
+        }
+
+        // Guest select
+        var guestId = btn.getAttribute('data-guest-id');
+        if (guestId) {
+          state.selectedGuestId = guestId;
+          sfx.tap();
+          saveState();
+          renderGuestGrid();
+          renderMenuArea();
+          renderTicketPanel();
+          return;
+        }
+
+        // Menu category filter
+        var cat = btn.getAttribute('data-cat');
+        if (cat) {
+          state.menuCategory = cat;
+          sfx.tap();
+          saveState();
+          renderMenuArea();
+          return;
+        }
+
+        // Menu item tap
+        var itemId = btn.getAttribute('data-item-id');
+        if (itemId) {
+          addDraftItem(itemId);
+          return;
+        }
+
+        // Draft quantity stepper
+        var qtyId = btn.getAttribute('data-qty-id');
+        if (qtyId) {
+          updateDraftQty(qtyId, Number(btn.getAttribute('data-qty-delta')));
+          return;
+        }
+
+        // Draft notes
+        var note = btn.getAttribute('data-note');
+        if (note) {
+          toggleDraftNote(note);
+          return;
+        }
+
+        // Ticket panel actions
+        var action = btn.getAttribute('data-action');
+        if (action === 'clear-draft') {
+          clearDraft();
+          return;
+        }
+        if (action === 'send-kitchen') {
+          sendOrderToKitchen();
+          return;
+        }
+
+        // Deliver ready ticket from Order view
+        var serveTicket = btn.getAttribute('data-serve-ticket');
+        if (serveTicket) {
+          setTicketStatus(serveTicket, 'served');
+          return;
+        }
+
+        // Jump to POS checkout
+        var checkoutGuest = btn.getAttribute('data-checkout-guest');
+        if (checkoutGuest) {
+          openCheckoutForGuest(checkoutGuest);
+          return;
+        }
+
+        // Kitchen item checkoff
+        var kticket = btn.getAttribute('data-kticket');
+        if (kticket) {
+          toggleKitchenItem(kticket, Number(btn.getAttribute('data-kidx')));
+          return;
+        }
+
+        var tReady = btn.getAttribute('data-ticket-ready');
+        if (tReady) {
+          setTicketStatus(tReady, 'ready');
+          return;
+        }
+
+        var tServed = btn.getAttribute('data-ticket-served');
+        if (tServed) {
+          setTicketStatus(tServed, 'served');
+          return;
+        }
+
+        // POS guest select
+        var posGuest = btn.getAttribute('data-pos-guest');
+        if (posGuest) {
+          state.posSelectedGuestId = posGuest;
+          state.posCashTendered = null;
+          sfx.tap();
+          saveState();
+          renderPosView();
+          return;
+        }
+
+        // POS tip
+        var tip = btn.getAttribute('data-tip');
+        if (tip) {
+          state.posTipMode = tip;
+          state.posCashTendered = null;
+          sfx.tap();
+          saveState();
+          renderPosView();
+          return;
+        }
+
+        // POS pay method
+        var pay = btn.getAttribute('data-pay');
+        if (pay) {
+          state.posPayMethod = pay;
+          state.posCashTendered = null;
+          sfx.tap();
+          saveState();
+          renderPosView();
+          return;
+        }
+
+        // POS cash bill
+        var cash = btn.getAttribute('data-cash');
+        if (cash) {
+          state.posCashTendered = Number(cash);
+          sfx.tap();
+          saveState();
+          renderPosView();
+          return;
+        }
+
+        // POS complete payment
+        var completePayGuest = btn.getAttribute('data-complete-pay');
+        if (completePayGuest) {
+          completePayment(completePayGuest);
+          return;
+        }
+
+        // Add Guest Modal
+        if (btn.id === 'addGuestOpenBtn') {
+          document.getElementById('newGuestInput').value = '';
+          document.getElementById('addGuestModal').classList.add('open');
+          setTimeout(function () {
+            document.getElementById('newGuestInput').focus();
+          }, 50);
+          return;
+        }
+        if (btn.id === 'addGuestCancelBtn') {
+          document.getElementById('addGuestModal').classList.remove('open');
+          return;
+        }
+        if (btn.id === 'addGuestSaveBtn') {
+          var val = document.getElementById('newGuestInput').value;
+          if (addNewGuest(val)) {
+            document.getElementById('addGuestModal').classList.remove('open');
+          }
+          return;
+        }
+
+        // Reset Modal
+        if (btn.id === 'resetOpenBtn') {
+          document.getElementById('resetModal').classList.add('open');
+          return;
+        }
+        if (btn.id === 'resetCancelBtn') {
+          document.getElementById('resetModal').classList.remove('open');
+          return;
+        }
+        if (btn.id === 'resetConfirmBtn') {
+          var keepSound = state.soundOn;
+          state = createDefaultState();
+          state.soundOn = keepSound;
+          saveState();
+          document.getElementById('resetModal').classList.remove('open');
+          renderAll();
+          showToast('🎄 Christmas Feast reset!');
+          return;
+        }
+      });
+
+      // Enter key in Add Guest input
+      document.getElementById('newGuestInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (addNewGuest(this.value)) {
+            document.getElementById('addGuestModal').classList.remove('open');
+          }
+        }
+      });
+
+      // Close modals on backdrop tap
+      ['addGuestModal', 'resetModal'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function (e) {
+          if (e.target === this) this.classList.remove('open');
+        });
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
