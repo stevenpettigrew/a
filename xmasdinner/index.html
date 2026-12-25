@@ -382,6 +382,11 @@
       flex-shrink: 0;
     }
 
+    .guest-avatar.has-emoji {
+      font-size: 20px;
+      line-height: 1;
+    }
+
     .guest-card.selected .guest-avatar {
       background: var(--pine);
       color: #FFFFFF;
@@ -1163,7 +1168,7 @@
       <button type="button" class="nav-tab active" data-view="order">
         <span>📝</span>
         <span>Take Orders</span>
-        <span class="nav-badge" id="badgeGuests">9</span>
+        <span class="nav-badge" id="badgeGuests">10</span>
       </button>
       <button type="button" class="nav-tab" data-view="kitchen">
         <span>👨‍🍳</span>
@@ -1280,7 +1285,7 @@
   <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
     <div class="modal">
       <h3 id="resetTitle">Reset Christmas Feast?</h3>
-      <p>This clears all orders, kitchen tickets, and receipts, and restores the starting 9 family guests.</p>
+      <p>This clears all orders, kitchen tickets, and receipts, and restores the starting 10 family guests.</p>
       <div class="modal-actions">
         <button type="button" class="btn btn-outline btn-sm" id="resetCancelBtn">Keep Playing</button>
         <button type="button" class="btn btn-festive btn-sm" id="resetConfirmBtn">Yes, Start Fresh</button>
@@ -1296,16 +1301,17 @@
 
       var STORAGE_KEY = 'm_restaurant_christmas_pos_v1';
 
-      var DEFAULT_GUEST_NAMES = [
-        'Mommy',
-        'Daddy',
-        'Nani Ma',
-        'Masi',
-        'Masar Ji',
-        'Mira Didi',
-        'Ryan Bhiya',
-        'Sonu Mamu',
-        'Aunt Lydia'
+      var DEFAULT_GUESTS = [
+        { name: 'Mommy' },
+        { name: 'Daddy' },
+        { name: 'Nani Ma' },
+        { name: 'Masi' },
+        { name: 'Masar Ji' },
+        { name: 'Mira Didi' },
+        { name: 'Ryan Bhiya' },
+        { name: 'Sonu Mamu' },
+        { name: 'Aunt Lydia' },
+        { name: 'Myles', emoji: '🎅' }
       ];
 
       var MENU_ITEMS = [
@@ -1485,10 +1491,11 @@
       };
 
       // --- State Helpers ---
-      function makeGuest(name, idx, isCustom) {
+      function makeGuest(name, idx, isCustom, emoji) {
         return {
           id: 'g_' + idx + '_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
           name: name,
+          emoji: emoji || '',
           isCustom: !!isCustom,
           draft: {},        // { itemId: qty }
           draftNotes: [],   // ['Extra Cheese']
@@ -1497,8 +1504,8 @@
       }
 
       function createDefaultState() {
-        var guests = DEFAULT_GUEST_NAMES.map(function (name, idx) {
-          return makeGuest(name, idx + 1, false);
+        var guests = DEFAULT_GUESTS.map(function (entry, idx) {
+          return makeGuest(entry.name, idx + 1, false, entry.emoji);
         });
         return {
           soundOn: true,
@@ -1531,6 +1538,19 @@
           parsed.menuCategory = ['all', 'food', 'drinks'].indexOf(parsed.menuCategory) >= 0 ? parsed.menuCategory : 'all';
           parsed.posTipMode = parsed.posTipMode || '15';
           parsed.posPayMethod = parsed.posPayMethod || 'card';
+          // Ensure Myles (🎅) is present even when loading prior saved sessions
+          var myles = null;
+          for (var mi = 0; mi < parsed.guests.length; mi++) {
+            if (String(parsed.guests[mi].name || '').toLowerCase() === 'myles') {
+              myles = parsed.guests[mi];
+              break;
+            }
+          }
+          if (!myles) {
+            parsed.guests.push(makeGuest('Myles', parsed.guests.length + 1, false, '🎅'));
+          } else if (!myles.emoji) {
+            myles.emoji = '🎅';
+          }
           if (!parsed.guests.some(function (g) { return g.id === parsed.selectedGuestId; })) {
             parsed.selectedGuestId = parsed.guests[0].id;
           }
@@ -1947,7 +1967,7 @@
           return (
             '<button type="button" class="guest-card ' + (isSelected ? 'selected' : '') + '" data-guest-id="' + guest.id + '">' +
               '<div class="guest-top">' +
-                '<div class="guest-avatar">' + escapeHtml(getInitials(guest.name)) + '</div>' +
+                '<div class="guest-avatar' + (guest.emoji ? ' has-emoji' : '') + '">' + (guest.emoji ? guest.emoji : escapeHtml(getInitials(guest.name))) + '</div>' +
                 '<div class="guest-name">' + escapeHtml(guest.name) + '</div>' +
               '</div>' +
               '<div class="guest-meta">' +
@@ -1968,7 +1988,7 @@
         var bar = document.getElementById('activeGuestBar');
         bar.innerHTML =
           '<div class="active-guest-info">' +
-            '<div class="guest-avatar" style="background:var(--pine);color:#fff;border-color:var(--pine);">' + escapeHtml(getInitials(guest.name)) + '</div>' +
+            '<div class="guest-avatar' + (guest.emoji ? ' has-emoji' : '') + '" style="background:var(--pine);color:#fff;border-color:var(--pine);">' + (guest.emoji ? guest.emoji : escapeHtml(getInitials(guest.name))) + '</div>' +
             '<div>' +
               '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--ink-muted);">Ordering For</div>' +
               '<div class="active-guest-name">' + escapeHtml(guest.name) + '</div>' +
@@ -2138,7 +2158,7 @@
             '<div class="kitchen-ticket ' + (isReady ? 'is-ready' : '') + '">' +
               '<div class="kitchen-ticket-head">' +
                 '<div>' +
-                  '<div class="kitchen-guest">👤 ' + escapeHtml(t.guestName) + '</div>' +
+                  '<div class="kitchen-guest">' + (function () { var gg = getGuest(t.guestId); return (gg && gg.id === t.guestId && gg.emoji) ? gg.emoji : '👤'; })() + ' ' + escapeHtml(t.guestName) + '</div>' +
                   '<div class="kitchen-time">Ordered at ' + formatTime(t.createdAt) + '</div>' +
                 '</div>' +
                 '<span class="badge ' + (isReady ? 'badge-ready' : 'badge-kitchen') + '">' + (isReady ? '🔔 Ready to Serve' : '🔥 Cooking') + '</span>' +
@@ -2195,7 +2215,7 @@
             return (
               '<button type="button" class="tab-row ' + (isSel ? 'selected' : '') + '" data-pos-guest="' + g.id + '">' +
                 '<div>' +
-                  '<div style="font-size:16px;font-weight:700;">' + escapeHtml(g.name) + '</div>' +
+                  '<div style="font-size:16px;font-weight:700;">' + (g.emoji ? g.emoji + ' ' : '') + escapeHtml(g.name) + '</div>' +
                   '<div style="font-size:13px;color:var(--ink-muted);">' + summary.items.reduce(function (a, b) { return a + b.qty; }, 0) + ' items · <span class="badge badge-' + info.status + '">' + info.label + '</span></div>' +
                 '</div>' +
                 '<div style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--pine);">' + formatMoney(summary.subtotal) + '</div>' +
