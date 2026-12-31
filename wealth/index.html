@@ -291,7 +291,45 @@
       transition: border-color 0.15s, background 0.15s;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
+    }
+    .uplift-card:hover { border-color: var(--border-strong); background: var(--surface); }
+    .uplift-card.active { border-color: var(--sage); background: var(--sage-tint); }
+    .uplift-nw { font-family: var(--font-serif); font-size: 22px; font-weight: 500; line-height: 1.15; }
+    .uplift-breakout {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+    .uplift-bar {
+      display: flex;
+      height: 6px;
+      width: 100%;
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--border);
+    }
+    .uplift-bar-p { background: var(--sage); height: 100%; }
+    .uplift-bar-r { background: var(--bronze); height: 100%; }
+    .uplift-kv { display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--muted); }
+    .uplift-kv strong { color: var(--ink); font-weight: 600; }
+
+    /* Part I Individual Breakdown Table */
+    .cf-breakdown-wrap {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .cf-footnote {
+      padding: 9px 18px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--canvas);
+      border-top: 1px solid var(--border);
+      margin: 0;
     }
     .uplift-card:hover { border-color: var(--border-strong); background: var(--surface); }
     .uplift-card.active { border-color: var(--sage); background: var(--sage-tint); }
@@ -541,6 +579,25 @@
             <div id="cf-residual" class="kpi-val tone-bronze tabular">$0</div>
             <div id="cf-residual-sub" class="kpi-sub tabular">After $0 general annual spend</div>
           </div>
+        </div>
+        <!-- Individual & Combined Breakdown Table -->
+        <div class="cf-breakdown-wrap">
+          <div class="table-wrap">
+            <table class="matrix-table tabular">
+              <thead>
+                <tr>
+                  <th>Full-Year W-2 Income &amp; Tax Breakdown</th>
+                  <th id="cf-col-p1">Person 1</th>
+                  <th id="cf-col-p2">Person 2</th>
+                  <th class="tone-sage">Combined Household</th>
+                </tr>
+              </thead>
+              <tbody id="cf-breakdown-tbody"></tbody>
+            </table>
+          </div>
+          <p class="cf-footnote">
+            Note: Federal &amp; State taxes are approximated on a Married Filing Jointly (MFJ) W-2 basis and allocated pro-rata by each principal&rsquo;s W-2 income share, while FICA is computed individually per earner so individual totals reconcile exactly to the combined household total.
+          </p>
         </div>
         <div class="bridge-bar tabular">
           <div class="bridge-metrics">
@@ -1133,16 +1190,32 @@
 
         const fedTax = calcFederalTaxMFJ(gross);
         const ssCap = 176100;
-        const ssTax = Math.min(p1Gross, ssCap) * 0.062 + Math.min(p2Gross, ssCap) * 0.062;
-        const medTax = gross * 0.0145 + Math.max(0, gross - 250000) * 0.009;
-        const ficaTax = ssTax + medTax;
+        const p1Ss = Math.min(p1Gross, ssCap) * 0.062;
+        const p2Ss = Math.min(p2Gross, ssCap) * 0.062;
+        const addMedTotal = Math.max(0, gross - 250000) * 0.009;
+        const p1Share = gross > 0 ? p1Gross / gross : 0.5;
+        const p2Share = gross > 0 ? p2Gross / gross : 0.5;
+
+        const p1Fica = p1Ss + p1Gross * 0.0145 + addMedTotal * p1Share;
+        const p2Fica = p2Ss + p2Gross * 0.0145 + addMedTotal * p2Share;
+        const ficaTax = p1Fica + p2Fica;
+
         const stateRate = STATE_RATE_MAP[cfg.residentState] || 0;
         const stateTax = Math.max(0, gross - 10000) * (stateRate / 100);
-        const totalTax = fedTax + ficaTax + stateTax;
+        const fedStateTotal = fedTax + stateTax;
+        const p1FedState = fedStateTotal * p1Share;
+        const p2FedState = fedStateTotal * p2Share;
+
+        const p1TotalTax = p1FedState + p1Fica;
+        const p2TotalTax = p2FedState + p2Fica;
+        const totalTax = fedStateTotal + ficaTax;
+
+        const p1Net = Math.max(0, p1Gross - p1TotalTax);
+        const p2Net = Math.max(0, p2Gross - p2TotalTax);
         const netTakeHome = Math.max(0, gross - totalTax);
         const residual = netTakeHome - cfg.annualSpend;
 
-        // Planned Part II Annual Contributions (excluding RSU auto-invest if already separate, or note it)
+        // Planned Part II Annual Contributions
         const plannedContrib = ['p1', 'p2'].reduce((sum, id) => {
           const a = cfg[id].accounts;
           return sum + a.savings.contrib + a.k401.contrib + a.brokerage.contrib + (a.c529.enabled ? a.c529.contrib : 0);
@@ -1162,6 +1235,22 @@
         resEl.textContent = fmtCur(residual);
         resEl.className = `kpi-val tabular ${residual < 0 ? 'tone-terra' : 'tone-bronze'}`;
         document.getElementById('cf-residual-sub').textContent = `After ${fmtCur(cfg.annualSpend)} general annual spend`;
+
+        // Render Individual & Combined Breakdown Table
+        document.getElementById('cf-col-p1').textContent = cfg.p1.name;
+        document.getElementById('cf-col-p2').textContent = cfg.p2.name;
+        const pct = (t, g) => (g > 0 ? ((t / g) * 100).toFixed(1) + '%' : '0.0%');
+        const cfRows = [
+          ['Base Cash Salary', fmtCur(p1Base), fmtCur(p2Base), fmtCur(p1Base + p2Base)],
+          ['Cash Bonus', fmtCur(p1Bonus), fmtCur(p2Bonus), fmtCur(p1Bonus + p2Bonus)],
+          ['Vested RSUs', fmtCur(p1Rsu), fmtCur(p2Rsu), fmtCur(p1Rsu + p2Rsu)],
+          ['<strong>Total Gross W-2 Income</strong>', `<strong>${fmtCur(p1Gross)}</strong>`, `<strong>${fmtCur(p2Gross)}</strong>`, `<strong class="tone-sage">${fmtCur(gross)}</strong>`],
+          [`Est. Federal + ${cfg.residentState} State Tax (MFJ Pro-Rata)`, fmtCur(p1FedState), fmtCur(p2FedState), fmtCur(fedStateTotal)],
+          ['Est. FICA Taxes (SS + Medicare)', fmtCur(p1Fica), fmtCur(p2Fica), fmtCur(ficaTax)],
+          ['<strong>Total Est. Taxes (Effective Rate)</strong>', `<strong>${fmtCur(p1TotalTax)}</strong> <span class="hint">(${pct(p1TotalTax, p1Gross)})</span>`, `<strong>${fmtCur(p2TotalTax)}</strong> <span class="hint">(${pct(p2TotalTax, p2Gross)})</span>`, `<strong>${fmtCur(totalTax)}</strong> <span class="hint">(${pct(totalTax, gross)})</span>`],
+          ['<strong class="tone-sage">Approx. After-Tax Take-Home</strong>', `<strong class="tone-sage">${fmtCur(p1Net)}</strong>`, `<strong class="tone-sage">${fmtCur(p2Net)}</strong>`, `<strong class="tone-sage">${fmtCur(netTakeHome)}</strong>`]
+        ];
+        document.getElementById('cf-breakdown-tbody').innerHTML = cfRows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 
         document.getElementById('bridge-planned').textContent = fmtCur(plannedContrib);
         const diffEl = document.getElementById('bridge-diff');
@@ -1195,6 +1284,7 @@
         const rows = [];
         const sumB = (b) => b.savings + b.k401 + b.brokerage + b.c529;
         let year1TotalContrib = 0;
+        let totalContributions = 0;
 
         for (let step = 0; step <= horizon; step++) {
           const year = baseYear + step;
@@ -1254,6 +1344,7 @@
             });
 
             if (step === 0) year1TotalContrib += personContrib;
+            totalContributions += personContrib;
             st.bal = nextBal;
             if (st.age === RETIRE_AGE && st.retireYear === null) st.retireYear = year;
 
@@ -1285,6 +1376,7 @@
             totalDraw: s1.totalDraw + s2.totalDraw,
             residual529: last.p1.bal.c529 + last.p2.bal.c529,
             year1TotalContrib,
+            totalContributions,
             active529Count: (config.p1.accounts.c529.enabled ? 1 : 0) + (config.p2.accounts.c529.enabled ? 1 : 0)
           }
         };
@@ -1415,13 +1507,22 @@
       function renderUpliftCards() {
         const baseNw = state.base.summary.combinedNw;
         const baseC = state.base.summary.year1TotalContrib;
+        const baseTotalC = state.base.summary.totalContributions;
+        const baseDraw = state.base.summary.totalDraw;
         const grid = document.getElementById('uplift-grid');
         grid.innerHTML = UPLIFT_TIERS.map((pct) => {
           const res = state.uplifts[pct];
           const addYr1 = res.summary.year1TotalContrib - baseC;
           const gain = res.summary.combinedNw - baseNw;
           const gainPct = baseNw > 0 ? (gain / baseNw) * 100 : 0;
+
+          const addPrincipal = Math.max(0, res.summary.totalContributions - baseTotalC);
+          const addReturn = gain - addPrincipal;
+          const extraDraw = Math.max(0, res.summary.totalDraw - baseDraw);
+          const pShare = gain > 0 ? Math.max(0, Math.min(100, (addPrincipal / gain) * 100)) : 0;
+          const rShare = gain > 0 ? Math.max(0, 100 - pShare) : 0;
           const isActive = state.selectedUplift === pct;
+
           return `
             <div class="uplift-card ${isActive ? 'active' : ''}" data-uplift-card="${pct}" role="button" tabindex="0">
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1430,6 +1531,21 @@
               </div>
               <div class="uplift-nw">${fmtCur(res.summary.combinedNw)}</div>
               <div class="hint tone-sage"><strong>+${fmtCur(gain)}</strong> (+${gainPct.toFixed(1)}% vs. Base)</div>
+              <div class="uplift-breakout">
+                <div class="uplift-bar" aria-label="Principal vs Return Share">
+                  <div class="uplift-bar-p" style="width:${pShare.toFixed(1)}%;"></div>
+                  <div class="uplift-bar-r" style="width:${rShare.toFixed(1)}%;"></div>
+                </div>
+                <div class="uplift-kv">
+                  <span><span class="swatch" style="background:var(--sage);margin-right:5px;"></span>Add&rsquo;l Principal</span>
+                  <span><strong>+${fmtCur(addPrincipal)}</strong> (${pShare.toFixed(0)}%)</span>
+                </div>
+                <div class="uplift-kv">
+                  <span><span class="swatch" style="background:var(--bronze);margin-right:5px;"></span>Add&rsquo;l Return</span>
+                  <span><strong class="tone-bronze">${addReturn >= 0 ? '+' : ''}${fmtCur(addReturn)}</strong> (${rShare.toFixed(0)}%)</span>
+                </div>
+                ${extraDraw > 1 ? `<div class="hint" style="font-size:10.5px;">+${fmtCur(extraDraw)} extra 529 college draw funded</div>` : ''}
+              </div>
             </div>
           `;
         }).join('');
