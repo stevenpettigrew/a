@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Horizon — Executive Financial Projection</title>
+  <title>Horizon Wealth Projector — Executive Financial Model</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
@@ -11,20 +11,20 @@
     :root {
       --canvas: #FAF9F6;
       --surface: #FFFFFF;
-      --subtle: #F4F2EC;
+      --subtle: #F3F1EC;
       --ink: #161614;
-      --muted: #66635C;
+      --muted: #6B6860;
       --border: #E5E2DC;
       --border-strong: #CFCBC2;
       --sage: #2C3E35;
-      --sage-hover: #213029;
+      --sage-hover: #202E27;
       --sage-tint: #EEF2F0;
       --bronze: #8C6D46;
       --bronze-tint: #F8F4ED;
       --slate: #5B6D78;
-      --taupe: #A89F91;
-      --oxblood: #9E4747;
-      --oxblood-tint: #FBF1F1;
+      --stone: #A89F91;
+      --terracotta: #9B4A3C;
+      --terracotta-tint: #FBF1EF;
       --font-serif: 'Newsreader', Georgia, serif;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --radius: 4px;
@@ -54,13 +54,16 @@
       margin: 0;
     }
     .eyebrow-sage { color: var(--sage); }
+    .tone-sage { color: var(--sage); }
+    .tone-bronze { color: var(--bronze); }
+    .tone-terra { color: var(--terracotta); }
 
-    /* Masthead */
+    /* Masthead & Anchor Bar */
     .masthead {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(250, 249, 246, 0.94);
+      background: rgba(250, 249, 246, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -69,8 +72,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 16px 0;
+      gap: 12px;
+      padding: 14px 0;
     }
     .brand-title {
       font-family: var(--font-serif);
@@ -81,17 +84,33 @@
       line-height: 1.15;
     }
     .brand-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
-
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .save-status {
-      font-size: 11.5px;
-      color: var(--muted);
-      padding-right: 6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .save-status { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding-right: 4px; }
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); }
+
+    .anchor-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .anchor-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+    }
+    .anchor-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .anchor-links a {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .anchor-links a:hover { color: var(--sage); }
 
     /* Buttons & Inputs */
     .btn {
@@ -99,7 +118,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 13px;
+      padding: 7px 12px;
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 500;
@@ -115,8 +134,8 @@
     .btn-primary { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
     .btn-primary:hover { background: var(--sage-hover); border-color: var(--sage-hover); }
     .btn-lg { padding: 11px 22px; font-size: 13px; }
-    .btn-danger { color: var(--oxblood); }
-    .btn-danger:hover { background: var(--oxblood-tint); border-color: #E5C7C7; }
+    .btn-danger { color: var(--terracotta); }
+    .btn-danger:hover { background: var(--terracotta-tint); border-color: #E3C2BC; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .select-input, .text-input {
@@ -133,39 +152,47 @@
     .select-input:focus, .text-input:focus { border-color: var(--sage); }
     .text-input:disabled { background: var(--subtle); color: var(--muted); cursor: not-allowed; }
 
-    /* Main Sections */
-    main { padding: 36px 0 72px; display: flex; flex-direction: column; gap: 48px; }
-    .section-block { display: flex; flex-direction: column; gap: 20px; }
+    /* Part Banners & Sections */
+    main { padding: 32px 0 72px; display: flex; flex-direction: column; gap: 44px; }
+    .part-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 0 10px;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--border);
+    }
+    .part-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--sage);
+    }
+    .part-desc { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+    .section-block { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 84px; }
     .section-header {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
       gap: 14px;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
     .section-title-wrap { display: flex; align-items: baseline; gap: 14px; }
-    .section-index {
-      font-family: var(--font-serif);
-      font-size: 32px;
-      font-weight: 400;
-      line-height: 1;
-      color: var(--border-strong);
-    }
-    .section-heading {
-      font-family: var(--font-serif);
-      font-size: 24px;
-      font-weight: 500;
-      margin: 2px 0 0;
-      letter-spacing: -0.015em;
-      line-height: 1.2;
-    }
-    .section-sub { font-size: 12.5px; color: var(--muted); margin: 0; max-width: 460px; }
+    .section-index { font-family: var(--font-serif); font-size: 32px; font-weight: 400; line-height: 1; color: var(--border-strong); }
+    .section-heading { font-family: var(--font-serif); font-size: 24px; font-weight: 500; margin: 2px 0 0; letter-spacing: -0.015em; line-height: 1.2; }
+    .section-sub { font-size: 12.5px; color: var(--muted); margin: 0; max-width: 480px; }
 
     /* Grids & Panels */
-    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    .panel { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .four-col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .panel { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
     .panel-top {
       display: flex;
       align-items: center;
@@ -177,10 +204,10 @@
     .swatch-label { display: inline-flex; align-items: center; gap: 8px; }
     .swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
 
-    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
     .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-    .field input { width: 100%; }
+    .field label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .field input, .field select { width: 100%; }
 
     .bar-row {
       padding: 13px 18px;
@@ -188,13 +215,27 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
-    .toggle-label { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; cursor: pointer; }
+    .toggle-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
     .toggle-label input { width: 15px; height: 15px; accent-color: var(--sage); cursor: pointer; }
     .hint { font-size: 12px; color: var(--muted); }
 
-    /* Account Tables */
+    /* Cash Flow Bridge Bar */
+    .bridge-bar {
+      padding: 14px 20px;
+      background: var(--subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .bridge-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+
+    /* Account Tables & 529 Block */
     .table-wrap { overflow-x: auto; }
     .acc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .acc-table th {
@@ -202,7 +243,7 @@
       font-size: 10px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.09em;
       color: var(--muted);
       padding: 0 6px 8px;
       border-bottom: 1px solid var(--border);
@@ -218,37 +259,48 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      transition: opacity 0.15s;
     }
+    .c529-box.disabled { opacity: 0.55; }
+    .c529-box.disabled .c529-body { display: none; }
+    .c529-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .c529-note { font-size: 11.5px; color: var(--muted); margin: 0; line-height: 1.45; }
 
     /* KPI Strips */
     .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .kpi-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .kpi-cell {
-      padding: 22px 24px;
+      padding: 20px 22px;
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
     .kpi-cell:last-child { border-right: none; }
-    .kpi-val {
-      font-family: var(--font-serif);
-      font-size: 32px;
-      font-weight: 400;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
+    .kpi-val { font-family: var(--font-serif); font-size: 30px; font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Uplift Impact Cards */
+    .uplift-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--canvas);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .kpi-sub { font-size: 12px; color: var(--muted); }
-    .tone-bronze { color: var(--bronze); }
-    .tone-oxblood { color: var(--oxblood); }
-    .tone-sage { color: var(--sage); }
+    .uplift-card:hover { border-color: var(--border-strong); background: var(--surface); }
+    .uplift-card.active { border-color: var(--sage); background: var(--sage-tint); }
+    .uplift-nw { font-family: var(--font-serif); font-size: 22px; font-weight: 500; line-height: 1.15; }
 
     /* Chart Card */
-    .chart-card { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+    .chart-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
     .chart-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .chart-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--muted); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .chart-stage { position: relative; width: 100%; }
     .chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -260,7 +312,7 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
       padding: 10px 12px;
-      min-width: 215px;
+      min-width: 220px;
       box-shadow: 0 8px 24px rgba(22, 22, 20, 0.08);
       font-size: 12px;
       opacity: 0;
@@ -268,21 +320,14 @@
       z-index: 10;
     }
     .chart-tooltip.visible { opacity: 1; }
-    .tt-head {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 600;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-    }
+    .tt-head { display: flex; justify-content: space-between; font-weight: 600; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
     .tt-row { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; }
     .tt-div { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
 
     /* Tabs */
     .tab-group { display: inline-flex; background: var(--subtle); padding: 3px; border-radius: var(--radius); border: 1px solid var(--border); flex-wrap: wrap; }
     .tab-btn {
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-size: 12px;
       font-weight: 500;
       border: none;
@@ -295,7 +340,7 @@
 
     /* Ledger & Matrix Tables */
     .ledger-toolbar {
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -303,10 +348,10 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .ledger-scroll { overflow-x: auto; max-height: 500px; overflow-y: auto; }
+    .ledger-scroll { overflow-x: auto; max-height: 480px; overflow-y: auto; }
     .ledger-table, .matrix-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .ledger-table th, .ledger-table td, .matrix-table th, .matrix-table td {
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-bottom: 1px solid var(--border);
       text-align: right;
       white-space: nowrap;
@@ -325,8 +370,7 @@
     .sticky-col { position: sticky; left: 0; background: var(--surface); z-index: 4; text-align: left !important; border-right: 1px solid var(--border); }
     .ledger-table thead th.sticky-col { background: var(--canvas); z-index: 6; }
     .matrix-table th:first-child, .matrix-table td:first-child { text-align: left; font-weight: 500; }
-    .row-milestone td { background: var(--sage-tint); }
-    .row-milestone td.sticky-col { background: var(--sage-tint); }
+    .row-milestone td, .row-milestone td.sticky-col { background: var(--sage-tint); }
 
     /* Badges */
     .badge {
@@ -337,11 +381,12 @@
       text-transform: uppercase;
       padding: 2px 6px;
       border-radius: 3px;
-      margin-left: 6px;
+      margin-left: 5px;
       vertical-align: middle;
     }
     .badge-sage { background: var(--sage-tint); color: var(--sage); border: 1px solid #C8D6CE; }
     .badge-bronze { background: var(--bronze-tint); color: var(--bronze); border: 1px solid #DFD2BE; }
+    .badge-terra { background: var(--terracotta-tint); color: var(--terracotta); border: 1px solid #E3C2BC; }
     .badge-muted { background: var(--subtle); color: var(--muted); border: 1px solid var(--border); }
 
     /* Modal & Toast */
@@ -376,7 +421,7 @@
 
     /* Responsive */
     @media (max-width: 980px) {
-      .two-col, .kpi-grid-4, .kpi-grid-3 { grid-template-columns: 1fr; }
+      .two-col, .three-col, .four-col, .kpi-grid-4, .kpi-grid-3 { grid-template-columns: 1fr; }
       .kpi-cell { border-right: none; border-bottom: 1px solid var(--border); }
       .kpi-cell:last-child { border-bottom: none; }
     }
@@ -391,84 +436,170 @@
   <header class="masthead">
     <div class="container masthead-inner">
       <div>
-        <h1 class="brand-title">Horizon Wealth Advisory</h1>
-        <p class="brand-sub">Dual-Principal Financial Projection &amp; Downside Stress Model</p>
+        <h1 class="brand-title">Horizon Wealth Projector</h1>
+        <p class="brand-sub">Executive Dual-Principal Income, Savings &amp; Stress Model</p>
       </div>
       <div class="toolbar">
         <span id="save-status" class="save-status"><span class="status-dot"></span><span>Ready</span></span>
         <button id="btn-save-inputs" class="btn" type="button">Save Inputs</button>
-        <button id="btn-save-scenario" class="btn" type="button">Save Scenario</button>
+        <button id="btn-save-scenario" class="btn" type="button">Save As Scenario</button>
         <select id="scenario-select" class="select-input" aria-label="Saved Scenarios">
           <option value="">Active Draft</option>
         </select>
-        <button id="btn-delete-scenario" class="btn btn-danger" type="button" disabled>Delete</button>
+        <button id="btn-delete-scenario" class="btn btn-danger" type="button" disabled>Delete Scenario</button>
         <button id="btn-reset" class="btn" type="button">Reset Defaults</button>
       </div>
     </div>
+    <nav class="anchor-bar" aria-label="Section Navigation">
+      <div class="container anchor-inner">
+        <div class="anchor-links">
+          <a href="#part-1">Part I &middot; Income &amp; Cash Flow</a>
+          <a href="#part-2">Part II &middot; Savings &amp; Wealth</a>
+          <a href="#sec-03">03 &middot; Trajectory &amp; Uplift</a>
+          <a href="#sec-04">04 &middot; Annual Ledger</a>
+          <a href="#sec-05">05 &middot; Downside Stress</a>
+        </div>
+        <span class="hint">MFJ W-2 Tax Approximation &middot; Local Auto-Save</span>
+      </div>
+    </nav>
   </header>
 
   <main class="container">
-    <!-- SECTION 01: HOUSEHOLD & COMPENSATION -->
-    <section class="section-block" aria-labelledby="s01-title">
+    <!-- ==================== PART I ==================== -->
+    <div id="part-1" class="part-banner">
+      <span class="part-label">Part I &mdash; Income &amp; Cash Flow Projections</span>
+      <p class="part-desc">Model combined W-2 earnings, approximate after-tax take-home, and residual cash flow to inform Part II savings.</p>
+    </div>
+
+    <!-- SECTION 01 -->
+    <section id="sec-01" class="section-block" aria-labelledby="s01-title">
       <div class="section-header">
         <div class="section-title-wrap">
           <span class="section-index">01</span>
           <div>
-            <p class="eyebrow eyebrow-sage">Principals &amp; Earnings</p>
-            <h2 id="s01-title" class="section-heading">Household &amp; Compensation</h2>
+            <p class="eyebrow eyebrow-sage">Principals, Compensation &amp; Tax Context</p>
+            <h2 id="s01-title" class="section-heading">Household Profiles, Compensation &amp; Tax Context</h2>
           </div>
         </div>
-        <p class="section-sub">Configure base salary, annual growth, cash bonus, and 3-year even-vesting RSU grants for each principal.</p>
+        <div class="tab-group" role="tablist" aria-label="RSU Snapshot Basis">
+          <button class="tab-btn active" data-rsu-basis="year1" type="button">Year 1 (1/3 Vesting)</button>
+          <button class="tab-btn" data-rsu-basis="steady" type="button">Steady-State (3/3 Vesting)</button>
+        </div>
       </div>
 
+      <!-- Household Tax & Spending Context -->
+      <div class="surface panel">
+        <div class="panel-top">
+          <span class="eyebrow">Household Tax &amp; Spending Context</span>
+          <span class="badge badge-muted">Married Filing Jointly &middot; W-2 Only</span>
+        </div>
+        <div class="three-col">
+          <div class="field">
+            <label for="resident-state">Resident State (W-2 State Tax)</label>
+            <select id="resident-state" class="select-input"></select>
+          </div>
+          <div class="field">
+            <label for="annual-spend">General Annual Household Spend ($/Yr)</label>
+            <input id="annual-spend" class="text-input tabular" type="number" min="0" step="2500" />
+          </div>
+          <div class="field">
+            <label>Filing Status Note</label>
+            <div class="text-input" style="background:var(--subtle); color:var(--muted); font-size:12px;">
+              2026 MFJ progressive federal + FICA + state approximation
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Person 1 & Person 2 Compensation Cards -->
       <div id="comp-grid" class="two-col"></div>
 
-      <div class="surface bar-row">
-        <label class="toggle-label" for="auto-invest-rsu">
-          <input id="auto-invest-rsu" type="checkbox" checked />
-          <span><strong>Auto-reinvest vested RSUs into Brokerage account</strong></span>
-        </label>
-        <span class="hint">Vested RSU tranches (1/3 per year over 3 years) are added to annual Brokerage contributions while active.</span>
+      <!-- Live Full-Year Combined Income & After-Tax Take-Home Summary -->
+      <div class="surface" style="overflow:hidden;">
+        <div class="ledger-toolbar" style="background:var(--canvas);">
+          <span class="eyebrow eyebrow-sage">Full-Year Combined Income &amp; After-Tax Take-Home Summary</span>
+          <span id="tax-basis-note" class="hint">Approximate W-2 Tax Liability (MFJ)</span>
+        </div>
+        <div class="kpi-grid-4">
+          <div class="kpi-cell">
+            <p class="eyebrow">Combined Gross W-2 Income</p>
+            <div id="cf-gross" class="kpi-val tabular">$0</div>
+            <div id="cf-gross-sub" class="kpi-sub tabular">Base $0 &middot; Bonus $0 &middot; RSU $0</div>
+          </div>
+          <div class="kpi-cell">
+            <p class="eyebrow">Est. Fed + State + FICA Taxes</p>
+            <div id="cf-tax" class="kpi-val tabular">$0</div>
+            <div id="cf-tax-sub" class="kpi-sub tabular">Effective rate: 0.0%</div>
+          </div>
+          <div class="kpi-cell">
+            <p class="eyebrow eyebrow-sage">Approx. After-Tax Take-Home</p>
+            <div id="cf-net" class="kpi-val tone-sage tabular">$0</div>
+            <div id="cf-net-sub" class="kpi-sub tabular">Monthly avg: $0/mo</div>
+          </div>
+          <div class="kpi-cell">
+            <p class="eyebrow tone-bronze">Residual Available for Saving</p>
+            <div id="cf-residual" class="kpi-val tone-bronze tabular">$0</div>
+            <div id="cf-residual-sub" class="kpi-sub tabular">After $0 general annual spend</div>
+          </div>
+        </div>
+        <div class="bridge-bar tabular">
+          <div class="bridge-metrics">
+            <span><strong>Part II Planned Annual Contributions:</strong> <span id="bridge-planned">$0</span></span>
+            <span><strong>Unallocated Surplus / (Shortfall):</strong> <strong id="bridge-diff">$0</strong></span>
+          </div>
+          <span class="badge badge-sage">Informs Part II Savings</span>
+        </div>
       </div>
     </section>
 
-    <!-- SECTION 02: CAPITAL ACCOUNTS & RETURN ASSUMPTIONS -->
-    <section class="section-block" aria-labelledby="s02-title">
+    <!-- ==================== PART II ==================== -->
+    <div id="part-2" class="part-banner">
+      <span class="part-label">Part II &mdash; Savings &amp; Wealth Projections</span>
+      <p class="part-desc">Configure starting balances, annual contributions, 0&ndash;2 529 plans, return assumptions, and savings uplift scenarios.</p>
+    </div>
+
+    <!-- SECTION 02 -->
+    <section id="sec-02" class="section-block" aria-labelledby="s02-title">
       <div class="section-header">
         <div class="section-title-wrap">
           <span class="section-index">02</span>
           <div>
-            <p class="eyebrow eyebrow-sage">Balance Sheet &amp; Education Funding</p>
-            <h2 id="s02-title" class="section-heading">Capital Accounts &amp; Return Assumptions</h2>
+            <p class="eyebrow eyebrow-sage">Balance Sheet, 529 Plans &amp; Return Assumptions</p>
+            <h2 id="s02-title" class="section-heading">Capital Accounts, 529 Plans &amp; Return Assumptions</h2>
           </div>
         </div>
-        <p class="section-sub">Configure starting balances, annual contributions, return rates, and 529 college drawdown schedules.</p>
+        <span id="pill-529-count" class="badge badge-sage" style="font-size:11px; padding:5px 10px;">Active 529 Plans: 2 of 2</span>
       </div>
 
+      <!-- Global Controls Bar -->
       <div class="surface bar-row">
         <label class="toggle-label" for="sync-returns">
           <input id="sync-returns" type="checkbox" />
           <span><strong>Sync Account Return Assumptions Across Both People</strong></span>
         </label>
-        <span id="sync-hint" class="hint">Return rates are configured independently per principal.</span>
+        <label class="toggle-label" for="auto-invest-rsu">
+          <input id="auto-invest-rsu" type="checkbox" checked />
+          <span><strong>Auto-Invest Vested RSUs into Brokerage</strong></span>
+        </label>
       </div>
 
+      <!-- Dynamic Person 1 & Person 2 Account Cards -->
       <div id="accounts-grid" class="two-col"></div>
 
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-        <p class="hint" style="margin:0;">When the first principal exceeds age 65, their earnings and contributions pause while existing balances compound until both reach age 65.</p>
+        <p class="hint" style="margin:0;">When the first principal exceeds age 65, their earnings and new contributions stop while existing balances continue compounding until both reach age 65.</p>
         <button id="btn-run" class="btn btn-primary btn-lg" type="button">Run Financial Projection</button>
       </div>
     </section>
 
-    <!-- SECTION 03: EXECUTIVE SUMMARY & TRAJECTORY -->
+    <!-- SECTION 03 -->
     <section id="sec-03" class="section-block" aria-labelledby="s03-title">
       <div class="section-header">
         <div class="section-title-wrap">
           <span class="section-index">03</span>
           <div>
-            <p class="eyebrow eyebrow-sage">Projected Outcomes</p>
-            <h2 id="s03-title" class="section-heading">Executive Summary &amp; Trajectory</h2>
+            <p class="eyebrow eyebrow-sage">Projected Outcomes &amp; Savings Sensitivity</p>
+            <h2 id="s03-title" class="section-heading">Executive Summary, Savings Uplift Impact &amp; Trajectory</h2>
           </div>
         </div>
         <div class="tab-group" role="tablist" aria-label="Chart View">
@@ -477,35 +608,58 @@
         </div>
       </div>
 
-      <div class="surface">
+      <div class="surface" style="overflow:hidden;">
         <div class="kpi-grid-4">
           <div class="kpi-cell">
             <p class="eyebrow eyebrow-sage">Final Combined Net Worth</p>
             <div id="kpi-combined" class="kpi-val tabular">$0</div>
-            <div id="kpi-horizon" class="kpi-sub">Horizon: 0 years</div>
+            <div id="kpi-combined-sub" class="kpi-sub">Terminal wealth</div>
           </div>
           <div class="kpi-cell">
             <p id="kpi-p1-label" class="eyebrow">Person 1 Final Net Worth</p>
             <div id="kpi-p1" class="kpi-val tabular">$0</div>
-            <div id="kpi-p1-sub" class="kpi-sub">Age 65 in —</div>
+            <div id="kpi-p1-sub" class="kpi-sub">Age 65 in &mdash;</div>
           </div>
           <div class="kpi-cell">
             <p id="kpi-p2-label" class="eyebrow">Person 2 Final Net Worth</p>
             <div id="kpi-p2" class="kpi-val tabular">$0</div>
-            <div id="kpi-p2-sub" class="kpi-sub">Age 65 in —</div>
+            <div id="kpi-p2-sub" class="kpi-sub">Age 65 in &mdash;</div>
           </div>
           <div class="kpi-cell">
-            <p class="eyebrow tone-bronze">Total 529 Drawdowns Funded</p>
-            <div id="kpi-529" class="kpi-val tone-bronze tabular">$0</div>
-            <div id="kpi-529-sub" class="kpi-sub">Residual 529: $0</div>
+            <p class="eyebrow">Projection Horizon</p>
+            <div id="kpi-horizon" class="kpi-val tabular">0 Yrs</div>
+            <div id="kpi-horizon-sub" class="kpi-sub">Ending ages &mdash;</div>
           </div>
+        </div>
+        <div id="substrip-529" class="bridge-bar tabular" style="background:var(--bronze-tint);">
+          <span><strong class="tone-bronze">Total 529 College Drawdowns Funded:</strong> <strong id="kpi-529-draw" class="tone-bronze">$0</strong></span>
+          <span class="hint">Residual 529 Balance at End: <strong id="kpi-529-res">$0</strong></span>
         </div>
       </div>
 
+      <!-- Savings Uplift Impact Module -->
+      <div class="surface panel">
+        <div class="chart-top">
+          <div>
+            <p class="eyebrow eyebrow-sage">Compounding Impact of Saving More</p>
+            <h3 style="font-family:var(--font-serif); font-size:20px; font-weight:500; margin:2px 0 0;">Savings Uplift Impact (+5%, +10%, +15%, +20% / Yr)</h3>
+          </div>
+          <div id="uplift-pills" class="tab-group" role="tablist" aria-label="Savings Uplift Overlay">
+            <button class="tab-btn active" data-uplift="0" type="button">Base</button>
+            <button class="tab-btn" data-uplift="5" type="button">+5%</button>
+            <button class="tab-btn" data-uplift="10" type="button">+10%</button>
+            <button class="tab-btn" data-uplift="15" type="button">+15%</button>
+            <button class="tab-btn" data-uplift="20" type="button">+20%</button>
+          </div>
+        </div>
+        <div id="uplift-grid" class="four-col tabular"></div>
+      </div>
+
+      <!-- Main Trajectory Chart -->
       <div class="surface chart-card">
         <div class="chart-top">
           <div>
-            <p class="eyebrow">Wealth Accumulation Curve</p>
+            <p class="eyebrow">Wealth Accumulation Trajectory</p>
             <h3 id="main-chart-title" style="font-family:var(--font-serif); font-size:20px; font-weight:500; margin:2px 0 0;">Net Worth by Person</h3>
           </div>
           <div id="main-chart-legend" class="chart-legend"></div>
@@ -517,8 +671,8 @@
       </div>
     </section>
 
-    <!-- SECTION 04: ANNUAL LEDGER & EXPORT -->
-    <section class="section-block" aria-labelledby="s04-title">
+    <!-- SECTION 04 -->
+    <section id="sec-04" class="section-block" aria-labelledby="s04-title">
       <div class="section-header">
         <div class="section-title-wrap">
           <span class="section-index">04</span>
@@ -538,10 +692,10 @@
           <div class="tab-group" role="tablist" aria-label="Ledger View">
             <button class="tab-btn active" data-table-view="all" type="button">All Data</button>
             <button class="tab-btn" data-table-view="accounts" type="button">Accounts &amp; Net Worth</button>
-            <button class="tab-btn" data-table-view="earnings" type="button">Earnings &amp; RSUs</button>
+            <button class="tab-btn" data-table-view="earnings" type="button">Earnings &amp; RSU Vesting</button>
             <button class="tab-btn" data-table-view="education" type="button">529 &amp; Education</button>
           </div>
-          <span class="hint">End-of-year balances · Tabular figures</span>
+          <span class="hint">End-of-year balances &middot; Tabular figures</span>
         </div>
         <div class="ledger-scroll">
           <table class="ledger-table tabular">
@@ -552,8 +706,8 @@
       </div>
     </section>
 
-    <!-- SECTION 05: DOWNSIDE RISK & STRESS TESTING -->
-    <section class="section-block" aria-labelledby="s05-title">
+    <!-- SECTION 05 -->
+    <section id="sec-05" class="section-block" aria-labelledby="s05-title">
       <div class="section-header">
         <div class="section-title-wrap">
           <span class="section-index">05</span>
@@ -578,9 +732,9 @@
             <div id="stress-50-delta" class="kpi-sub tone-bronze tabular">&mdash; vs. Base Case</div>
           </div>
           <div class="kpi-cell">
-            <p class="eyebrow tone-oxblood">Severe Downside (&minus;75% Returns)</p>
-            <div id="stress-75" class="kpi-val tone-oxblood tabular">$0</div>
-            <div id="stress-75-delta" class="kpi-sub tone-oxblood tabular">&mdash; vs. Base Case</div>
+            <p class="eyebrow tone-terra">Severe Downside (&minus;75% Returns)</p>
+            <div id="stress-75" class="kpi-val tone-terra tabular">$0</div>
+            <div id="stress-75-delta" class="kpi-sub tone-terra tabular">&mdash; vs. Base Case</div>
           </div>
         </div>
       </div>
@@ -611,7 +765,7 @@
                 <th>Metric</th>
                 <th class="tone-sage">Base Case (100%)</th>
                 <th class="tone-bronze">Moderate (&minus;50%)</th>
-                <th class="tone-oxblood">Severe (&minus;75%)</th>
+                <th class="tone-terra">Severe (&minus;75%)</th>
               </tr>
             </thead>
             <tbody id="stress-matrix-tbody"></tbody>
@@ -624,7 +778,7 @@
           <span class="eyebrow">Year-by-Year Stress Ledger</span>
           <span class="hint">Combined household net worth across all three return regimes</span>
         </div>
-        <div class="ledger-scroll" style="max-height:420px;">
+        <div class="ledger-scroll" style="max-height:400px;">
           <table class="ledger-table tabular">
             <thead>
               <tr>
@@ -632,9 +786,9 @@
                 <th>Ages</th>
                 <th class="tone-sage">Base Combined NW</th>
                 <th class="tone-bronze">&minus;50% Combined NW</th>
-                <th class="tone-oxblood">&minus;75% Combined NW</th>
+                <th class="tone-terra">&minus;75% Combined NW</th>
                 <th class="tone-bronze">&minus;50% Spread</th>
-                <th class="tone-oxblood">&minus;75% Spread</th>
+                <th class="tone-terra">&minus;75% Spread</th>
               </tr>
             </thead>
             <tbody id="stress-ledger-tbody"></tbody>
@@ -648,7 +802,7 @@
   <div id="scenario-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="surface modal-card">
       <p class="eyebrow eyebrow-sage">Archive Snapshot</p>
-      <h3 id="modal-title" style="font-family:var(--font-serif); font-size:22px; font-weight:500; margin:0;">Save Named Scenario</h3>
+      <h3 id="modal-title" style="font-family:var(--font-serif); font-size:22px; font-weight:500; margin:0;">Save As Scenario</h3>
       <div class="field">
         <label for="scenario-name-input">Scenario Name</label>
         <input id="scenario-name-input" class="text-input" type="text" placeholder="e.g., Base Case 2026" maxlength="50" />
@@ -664,10 +818,12 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const STORAGE_DRAFT = 'horizon_wealth_draft_v2';
-      const STORAGE_SCENARIOS = 'horizon_wealth_scenarios_v2';
+      const STORAGE_DRAFT = 'horizon_wealth_draft_v3';
+      const STORAGE_SCENARIOS = 'horizon_wealth_scenarios_v3';
       const RETIRE_AGE = 65;
       const C529_CAP = 500000;
+      const UPLIFT_TIERS = [5, 10, 15, 20];
+
       const ACCOUNTS = [
         { key: 'savings',   label: 'Savings',   color: '#A89F91' },
         { key: 'k401',      label: '401(k)',    color: '#2C3E35' },
@@ -675,26 +831,45 @@
         { key: 'c529',      label: '529',       color: '#8C6D46' }
       ];
 
+      // All 50 US States + DC: [Code, Name, Effective W-2 Rate Approx %]
+      const STATES = [
+        ['AL','Alabama',4.7],['AK','Alaska',0],['AZ','Arizona',2.5],['AR','Arkansas',3.9],['CA','California',9.3],
+        ['CO','Colorado',4.4],['CT','Connecticut',5.8],['DE','Delaware',5.9],['DC','District of Columbia',8.5],['FL','Florida',0],
+        ['GA','Georgia',5.39],['HI','Hawaii',8.25],['ID','Idaho',5.695],['IL','Illinois',4.95],['IN','Indiana',3.0],
+        ['IA','Iowa',3.8],['KS','Kansas',5.4],['KY','Kentucky',4.0],['LA','Louisiana',3.0],['ME','Maine',6.75],
+        ['MD','Maryland',5.5],['MA','Massachusetts',5.0],['MI','Michigan',4.25],['MN','Minnesota',7.85],['MS','Mississippi',4.4],
+        ['MO','Missouri',4.7],['MT','Montana',5.9],['NE','Nebraska',5.2],['NV','Nevada',0],['NH','New Hampshire',0],
+        ['NJ','New Jersey',6.37],['NM','New Mexico',4.9],['NY','New York',6.85],['NC','North Carolina',4.25],['ND','North Dakota',2.2],
+        ['OH','Ohio',3.2],['OK','Oklahoma',4.75],['OR','Oregon',8.75],['PA','Pennsylvania',3.07],['RI','Rhode Island',5.2],
+        ['SC','South Carolina',6.2],['SD','South Dakota',0],['TN','Tennessee',0],['TX','Texas',0],['UT','Utah',4.55],
+        ['VT','Vermont',6.6],['VA','Virginia',5.5],['WA','Washington',0],['WV','West Virginia',4.8],['WI','Wisconsin',5.8],['WY','Wyoming',0]
+      ];
+      const STATE_RATE_MAP = Object.fromEntries(STATES.map(([c, , r]) => [c, r]));
+
       function getDefaultConfig() {
         return {
+          residentState: 'VA',
+          annualSpend: 140000,
+          rsuBasis: 'year1',
           autoInvestRsu: true,
           syncReturns: false,
+          selectedUplift: 0,
           p1: {
-            name: 'Person 1', age: 36, salary: 220000, growth: 4.0, bonus: 20, rsu: 35,
+            name: 'Person 1', age: 34, salary: 185000, growth: 3.5, bonus: 15, rsu: 25,
             accounts: {
-              savings:   { start: 65000,  contrib: 10000, rate: 4.0 },
-              k401:      { start: 310000, contrib: 23500, rate: 7.0 },
-              brokerage: { start: 185000, contrib: 24000, rate: 7.2 },
-              c529:      { start: 28000,  contrib: 6000,  rate: 6.2, childAge: 5, annualDrawdown: 120000 }
+              savings:   { start: 55000,  contrib: 10000, rate: 4.0 },
+              k401:      { start: 260000, contrib: 23500, rate: 7.0 },
+              brokerage: { start: 140000, contrib: 20000, rate: 7.2 },
+              c529:      { enabled: true, start: 25000, contrib: 6000, rate: 6.2, childAge: 5, annualDrawdown: 120000 }
             }
           },
           p2: {
-            name: 'Person 2', age: 34, salary: 185000, growth: 4.0, bonus: 15, rsu: 25,
+            name: 'Person 2', age: 32, salary: 160000, growth: 3.5, bonus: 12, rsu: 20,
             accounts: {
-              savings:   { start: 45000,  contrib: 8000,  rate: 4.0 },
-              k401:      { start: 220000, contrib: 23500, rate: 7.0 },
-              brokerage: { start: 120000, contrib: 18000, rate: 7.2 },
-              c529:      { start: 20000,  contrib: 5000,  rate: 6.2, childAge: 8, annualDrawdown: 120000 }
+              savings:   { start: 40000,  contrib: 8000,  rate: 4.0 },
+              k401:      { start: 195000, contrib: 23500, rate: 7.0 },
+              brokerage: { start: 95000,  contrib: 15000, rate: 7.2 },
+              c529:      { enabled: true, start: 18000, contrib: 5000, rate: 6.2, childAge: 8, annualDrawdown: 120000 }
             }
           }
         };
@@ -713,6 +888,7 @@
             const da = d.accounts[key];
             accs[key] = { start: num(ra.start, da.start), contrib: num(ra.contrib, da.contrib), rate: num(ra.rate, da.rate) };
             if (key === 'c529') {
+              accs[key].enabled = ra.enabled !== undefined ? Boolean(ra.enabled) : da.enabled;
               accs[key].childAge = num(ra.childAge, da.childAge);
               accs[key].annualDrawdown = num(ra.annualDrawdown, da.annualDrawdown);
             }
@@ -724,14 +900,18 @@
           };
         };
         return {
+          residentState: STATE_RATE_MAP[raw.residentState] !== undefined ? raw.residentState : def.residentState,
+          annualSpend: num(raw.annualSpend, def.annualSpend),
+          rsuBasis: raw.rsuBasis === 'steady' ? 'steady' : 'year1',
           autoInvestRsu: raw.autoInvestRsu !== undefined ? Boolean(raw.autoInvestRsu) : def.autoInvestRsu,
           syncReturns: raw.syncReturns !== undefined ? Boolean(raw.syncReturns) : def.syncReturns,
+          selectedUplift: [0, 5, 10, 15, 20].includes(Number(raw.selectedUplift)) ? Number(raw.selectedUplift) : 0,
           p1: mergeP(raw.p1, def.p1),
           p2: mergeP(raw.p2, def.p2)
         };
       }
 
-      // Formatters & Helpers
+      // Formatters
       const fmtCur = (v) => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
       const fmtCompact = (v) => {
         const a = Math.abs(v), s = v < 0 ? '-' : '';
@@ -747,19 +927,21 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
       }
 
-      // 1. Schema-Driven Dynamic Form Rendering
+      // 1. Schema-Driven DOM Renderer
       function renderForms() {
-        const compGrid = document.getElementById('comp-grid');
-        const accGrid = document.getElementById('accounts-grid');
+        document.getElementById('resident-state').innerHTML = STATES.map(([c, n, r]) =>
+          `<option value="${c}">${n} (${r === 0 ? '0% No State Tax' : '~' + r + '%'})</option>`
+        ).join('');
+
         const principals = [
           { id: 'p1', title: 'Principal One', color: '#5B6D78' },
           { id: 'p2', title: 'Principal Two', color: '#8C6D46' }
         ];
 
-        compGrid.innerHTML = principals.map((p) => `
+        document.getElementById('comp-grid').innerHTML = principals.map((p) => `
           <div class="surface panel">
             <div class="panel-top">
               <span class="swatch-label"><span class="swatch" style="background:${p.color};"></span><span class="eyebrow">${p.title}</span></span>
@@ -776,7 +958,8 @@
           </div>
         `).join('');
 
-        accGrid.innerHTML = principals.map((p) => `
+        const coreAccs = ACCOUNTS.filter((a) => a.key !== 'c529');
+        document.getElementById('accounts-grid').innerHTML = principals.map((p) => `
           <div class="surface panel">
             <div class="panel-top">
               <span class="swatch-label"><span class="swatch" style="background:${p.color};"></span><span id="${p.id}-acc-head" class="eyebrow">${p.title} &mdash; Accounts</span></span>
@@ -786,7 +969,7 @@
               <table class="acc-table">
                 <thead><tr><th>Account</th><th>Starting ($)</th><th>Annual Contrib ($)</th><th>Return (%)</th></tr></thead>
                 <tbody>
-                  ${ACCOUNTS.map((a) => `
+                  ${coreAccs.map((a) => `
                     <tr>
                       <td><span class="swatch-label"><span class="swatch" style="background:${a.color};"></span><strong>${a.label}</strong></span></td>
                       <td><input id="${p.id}-${a.key}-start" class="text-input tabular" type="number" min="0" step="1000" /></td>
@@ -797,21 +980,41 @@
                 </tbody>
               </table>
             </div>
-            <div class="c529-box">
-              <div class="field-grid">
-                <div class="field"><label for="${p.id}-c529-childAge">529 Child Current Age (Yrs)</label><input id="${p.id}-c529-childAge" class="text-input tabular" type="number" min="0" max="35" step="1" /></div>
-                <div class="field"><label for="${p.id}-c529-drawdown">Annual College Drawdown ($/Yr)</label><input id="${p.id}-c529-drawdown" class="text-input tabular" type="number" min="0" step="5000" /></div>
+            <div id="${p.id}-c529-box" class="c529-box">
+              <div class="c529-head">
+                <label class="toggle-label" for="${p.id}-c529-enabled">
+                  <input id="${p.id}-c529-enabled" type="checkbox" checked />
+                  <span class="swatch-label"><span class="swatch" style="background:#8C6D46;"></span><strong>Enable 529 Plan</strong></span>
+                </label>
+                <span id="${p.id}-c529-status" class="badge badge-bronze">Active</span>
               </div>
-              <p class="c529-note">Contributions stop at child age 17 or once the 529 balance reaches $500,000; draws down configured amount/yr for 4 years (child ages 18&ndash;21, floored at $0); residual balance continues compounding.</p>
+              <div class="c529-body" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="three-col" style="gap:10px;">
+                  <div class="field"><label for="${p.id}-c529-start">Starting ($)</label><input id="${p.id}-c529-start" class="text-input tabular" type="number" min="0" step="1000" /></div>
+                  <div class="field"><label for="${p.id}-c529-contrib">Annual Contrib ($)</label><input id="${p.id}-c529-contrib" class="text-input tabular" type="number" min="0" step="500" /></div>
+                  <div class="field"><label for="${p.id}-c529-rate">Return (%)</label><input id="${p.id}-c529-rate" class="text-input tabular" type="number" step="0.25" /></div>
+                </div>
+                <div class="field-grid" style="gap:10px;">
+                  <div class="field"><label for="${p.id}-c529-childAge">Child Current Age (Yrs)</label><input id="${p.id}-c529-childAge" class="text-input tabular" type="number" min="0" max="35" step="1" /></div>
+                  <div class="field"><label for="${p.id}-c529-drawdown">Annual College Drawdown ($/Yr)</label><input id="${p.id}-c529-drawdown" class="text-input tabular" type="number" min="0" step="5000" /></div>
+                </div>
+                <p class="c529-note">Contributions stop when child reaches age 17 or balance hits $500,000; draws down configured amount/yr across ages 18&ndash;21 (floored at $0); residual compounds.</p>
+              </div>
             </div>
           </div>
         `).join('');
       }
 
-      // 2. Form State & Sync Helpers
+      // 2. Form State & UI Sync
       function populateForm(cfg) {
+        document.getElementById('resident-state').value = cfg.residentState;
+        document.getElementById('annual-spend').value = cfg.annualSpend;
         document.getElementById('auto-invest-rsu').checked = Boolean(cfg.autoInvestRsu);
         document.getElementById('sync-returns').checked = Boolean(cfg.syncReturns);
+
+        document.querySelectorAll('[data-rsu-basis]').forEach((b) => b.classList.toggle('active', b.dataset.rsuBasis === cfg.rsuBasis));
+        document.querySelectorAll('[data-uplift]').forEach((b) => b.classList.toggle('active', Number(b.dataset.uplift) === cfg.selectedUplift));
+
         ['p1', 'p2'].forEach((id) => {
           const p = cfg[id];
           document.getElementById(`${id}-name`).value = p.name;
@@ -825,25 +1028,37 @@
             document.getElementById(`${id}-${key}-contrib`).value = p.accounts[key].contrib;
             document.getElementById(`${id}-${key}-rate`).value = p.accounts[key].rate;
           });
+          document.getElementById(`${id}-c529-enabled`).checked = Boolean(p.accounts.c529.enabled);
           document.getElementById(`${id}-c529-childAge`).value = p.accounts.c529.childAge;
           document.getElementById(`${id}-c529-drawdown`).value = p.accounts.c529.annualDrawdown;
         });
         applySyncReturns();
+        update529UI();
         updateHeadings();
       }
 
       function applySyncReturns() {
         const synced = document.getElementById('sync-returns').checked;
         document.getElementById('p2-sync-badge').style.display = synced ? 'inline-block' : 'none';
-        document.getElementById('sync-hint').textContent = synced
-          ? 'Principal Two mirrors Principal One’s account return rates.'
-          : 'Return rates are configured independently per principal.';
         ACCOUNTS.forEach(({ key }) => {
           const p1El = document.getElementById(`p1-${key}-rate`);
           const p2El = document.getElementById(`p2-${key}-rate`);
           if (synced) { p2El.value = p1El.value; p2El.disabled = true; }
           else { p2El.disabled = false; }
         });
+      }
+
+      function update529UI() {
+        let activeCount = 0;
+        ['p1', 'p2'].forEach((id) => {
+          const on = document.getElementById(`${id}-c529-enabled`).checked;
+          if (on) activeCount++;
+          document.getElementById(`${id}-c529-box`).classList.toggle('disabled', !on);
+          const st = document.getElementById(`${id}-c529-status`);
+          st.textContent = on ? 'Active' : 'Disabled';
+          st.className = on ? 'badge badge-bronze' : 'badge badge-muted';
+        });
+        document.getElementById('pill-529-count').textContent = `Active 529 Plans: ${activeCount} of 2`;
       }
 
       function updateHeadings() {
@@ -855,6 +1070,8 @@
 
       function readFormConfig() {
         const synced = document.getElementById('sync-returns').checked;
+        const rsuBasis = document.querySelector('[data-rsu-basis].active')?.dataset.rsuBasis || 'year1';
+        const selectedUplift = Number(document.querySelector('[data-uplift].active')?.dataset.uplift || 0);
         const readP = (id, fb) => {
           const accounts = {};
           ACCOUNTS.forEach(({ key }) => {
@@ -865,6 +1082,7 @@
               rate: num(document.getElementById(`${rSrc}-${key}-rate`).value, 0)
             };
           });
+          accounts.c529.enabled = document.getElementById(`${id}-c529-enabled`).checked;
           accounts.c529.childAge = Math.max(0, Math.round(num(document.getElementById(`${id}-c529-childAge`).value, 0)));
           accounts.c529.annualDrawdown = Math.max(0, num(document.getElementById(`${id}-c529-drawdown`).value, 120000));
           return {
@@ -878,52 +1096,96 @@
           };
         };
         return {
+          residentState: document.getElementById('resident-state').value || 'VA',
+          annualSpend: Math.max(0, num(document.getElementById('annual-spend').value, 0)),
+          rsuBasis,
           autoInvestRsu: document.getElementById('auto-invest-rsu').checked,
           syncReturns: synced,
+          selectedUplift,
           p1: readP('p1', 'Person 1'),
           p2: readP('p2', 'Person 2')
         };
       }
 
-      // 3. LocalStorage Persistence
-      let activeScenario = '';
-      let autoSaveTimer = null;
-
-      function setStatus(text) {
-        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        document.getElementById('save-status').innerHTML = `<span class="status-dot"></span><span>${esc(text)} · ${t}</span>`;
+      // 3. Part I: Full-Year W-2 Tax & Cash Flow Calculator (2026 MFJ Approx)
+      function calcFederalTaxMFJ(gross) {
+        const taxable = Math.max(0, gross - 30000);
+        const brackets = [
+          [23850, 0.10], [96950, 0.12], [206700, 0.22], [394600, 0.24],
+          [501050, 0.32], [751600, 0.35], [Infinity, 0.37]
+        ];
+        let tax = 0, prev = 0;
+        for (const [cap, rate] of brackets) {
+          if (taxable <= prev) break;
+          tax += (Math.min(taxable, cap) - prev) * rate;
+          prev = cap;
+        }
+        return tax;
       }
 
-      function loadScenarios() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_SCENARIOS) || '{}'); }
-        catch { return {}; }
+      function renderPartISummary(cfg) {
+        const rsuMult = cfg.rsuBasis === 'steady' ? 1.0 : 1 / 3;
+        const p1Base = cfg.p1.salary, p1Bonus = p1Base * (cfg.p1.bonus / 100), p1Rsu = p1Base * (cfg.p1.rsu / 100) * rsuMult;
+        const p2Base = cfg.p2.salary, p2Bonus = p2Base * (cfg.p2.bonus / 100), p2Rsu = p2Base * (cfg.p2.rsu / 100) * rsuMult;
+        const p1Gross = p1Base + p1Bonus + p1Rsu;
+        const p2Gross = p2Base + p2Bonus + p2Rsu;
+        const gross = p1Gross + p2Gross;
+
+        const fedTax = calcFederalTaxMFJ(gross);
+        const ssCap = 176100;
+        const ssTax = Math.min(p1Gross, ssCap) * 0.062 + Math.min(p2Gross, ssCap) * 0.062;
+        const medTax = gross * 0.0145 + Math.max(0, gross - 250000) * 0.009;
+        const ficaTax = ssTax + medTax;
+        const stateRate = STATE_RATE_MAP[cfg.residentState] || 0;
+        const stateTax = Math.max(0, gross - 10000) * (stateRate / 100);
+        const totalTax = fedTax + ficaTax + stateTax;
+        const netTakeHome = Math.max(0, gross - totalTax);
+        const residual = netTakeHome - cfg.annualSpend;
+
+        // Planned Part II Annual Contributions (excluding RSU auto-invest if already separate, or note it)
+        const plannedContrib = ['p1', 'p2'].reduce((sum, id) => {
+          const a = cfg[id].accounts;
+          return sum + a.savings.contrib + a.k401.contrib + a.brokerage.contrib + (a.c529.enabled ? a.c529.contrib : 0);
+        }, 0);
+        const diff = residual - plannedContrib;
+
+        document.getElementById('tax-basis-note').textContent =
+          `Approximate W-2 Tax Liability (MFJ · ${cfg.residentState} · ${cfg.rsuBasis === 'steady' ? 'Steady-State 3/3 RSU' : 'Year 1 1/3 RSU'})`;
+        document.getElementById('cf-gross').textContent = fmtCur(gross);
+        document.getElementById('cf-gross-sub').textContent = `Base ${fmtCompact(p1Base + p2Base)} · Bonus ${fmtCompact(p1Bonus + p2Bonus)} · RSU ${fmtCompact(p1Rsu + p2Rsu)}`;
+        document.getElementById('cf-tax').textContent = fmtCur(totalTax);
+        document.getElementById('cf-tax-sub').textContent = `Eff. ${gross > 0 ? ((totalTax / gross) * 100).toFixed(1) : '0.0'}% (Fed ${fmtCompact(fedTax)} · ${cfg.residentState} ${fmtCompact(stateTax)} · FICA ${fmtCompact(ficaTax)})`;
+        document.getElementById('cf-net').textContent = fmtCur(netTakeHome);
+        document.getElementById('cf-net-sub').textContent = `Monthly avg: ${fmtCur(netTakeHome / 12)}/mo`;
+
+        const resEl = document.getElementById('cf-residual');
+        resEl.textContent = fmtCur(residual);
+        resEl.className = `kpi-val tabular ${residual < 0 ? 'tone-terra' : 'tone-bronze'}`;
+        document.getElementById('cf-residual-sub').textContent = `After ${fmtCur(cfg.annualSpend)} general annual spend`;
+
+        document.getElementById('bridge-planned').textContent = fmtCur(plannedContrib);
+        const diffEl = document.getElementById('bridge-diff');
+        diffEl.textContent = (diff >= 0 ? '+' : '') + fmtCur(diff) + (diff >= 0 ? ' surplus' : ' shortfall');
+        diffEl.className = diff >= 0 ? 'tone-sage' : 'tone-terra';
       }
 
-      function refreshScenarioDropdown() {
-        const map = loadScenarios();
-        const sel = document.getElementById('scenario-select');
-        const names = Object.keys(map).sort();
-        sel.innerHTML = '<option value="">Active Draft</option>' + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-        sel.value = activeScenario && map[activeScenario] ? activeScenario : '';
-        document.getElementById('btn-delete-scenario').disabled = !sel.value;
-      }
-
-      function saveDraft(cfg, label = 'Auto-saved') {
-        try { localStorage.setItem(STORAGE_DRAFT, JSON.stringify(cfg)); setStatus(label); }
-        catch { /* ignore quota errors */ }
-      }
-
-      // 4. Projection Engine
-      function runProjection(config, returnMultiplier = 1.0) {
+      // 4. Projection Engine (supports returnMultiplier & contribMultiplier)
+      function runProjection(config, returnMultiplier = 1.0, contribMultiplier = 1.0) {
         const baseYear = new Date().getFullYear();
         const horizon = Math.max(0, RETIRE_AGE - Math.min(config.p1.age, config.p2.age));
+
         const initState = (p) => ({
           cfg: p,
           age: p.age,
           childAge: p.accounts.c529.childAge,
           salary: p.salary,
           vest: {},
-          bal: { savings: p.accounts.savings.start, k401: p.accounts.k401.start, brokerage: p.accounts.brokerage.start, c529: p.accounts.c529.start },
+          bal: {
+            savings: p.accounts.savings.start,
+            k401: p.accounts.k401.start,
+            brokerage: p.accounts.brokerage.start,
+            c529: p.accounts.c529.enabled ? p.accounts.c529.start : 0
+          },
           totalDraw: 0,
           retireYear: p.age === RETIRE_AGE ? baseYear : null
         });
@@ -931,8 +1193,8 @@
         const s1 = initState(config.p1);
         const s2 = initState(config.p2);
         const rows = [];
-
         const sumB = (b) => b.savings + b.k401 + b.brokerage + b.c529;
+        let year1TotalContrib = 0;
 
         for (let step = 0; step <= horizon; step++) {
           const year = baseYear + step;
@@ -954,23 +1216,26 @@
               totalComp = baseSal + bonus + vestedRsu;
             }
 
-            let draw529 = 0, capHit = false;
-            const drawActive = st.childAge >= 18 && st.childAge <= 21;
+            let draw529 = 0, capHit = false, personContrib = 0;
+            const c529On = st.cfg.accounts.c529.enabled;
+            const drawActive = c529On && st.childAge >= 18 && st.childAge <= 21;
             const nextBal = {};
 
             ACCOUNTS.forEach(({ key }) => {
               const prev = st.bal[key];
               const effRate = (st.cfg.accounts[key].rate / 100) * returnMultiplier;
               if (key === 'c529') {
+                if (!c529On) { nextBal.c529 = 0; return; }
                 let contrib = 0;
                 if (working && st.childAge < 17) {
-                  const cfgC = st.cfg.accounts.c529.contrib;
+                  const cfgC = st.cfg.accounts.c529.contrib * contribMultiplier;
                   if (prev >= C529_CAP) { contrib = 0; if (cfgC > 0) capHit = true; }
                   else {
                     contrib = Math.min(cfgC, C529_CAP - prev);
                     if (contrib < cfgC) capHit = true;
                   }
                 }
+                personContrib += contrib;
                 const grown = (prev + contrib) * (1 + effRate);
                 if (drawActive) {
                   draw529 = Math.min(Math.max(0, grown), st.cfg.accounts.c529.annualDrawdown);
@@ -980,19 +1245,22 @@
                   nextBal.c529 = grown;
                 }
               } else {
-                let contrib = working ? st.cfg.accounts[key].contrib : 0;
-                if (working && key === 'brokerage' && config.autoInvestRsu) contrib += vestedRsu;
-                nextBal[key] = (prev + contrib) * (1 + effRate);
+                const baseC = working ? st.cfg.accounts[key].contrib * contribMultiplier : 0;
+                personContrib += baseC;
+                let totalC = baseC;
+                if (working && key === 'brokerage' && config.autoInvestRsu) totalC += vestedRsu;
+                nextBal[key] = (prev + totalC) * (1 + effRate);
               }
             });
 
+            if (step === 0) year1TotalContrib += personContrib;
             st.bal = nextBal;
             if (st.age === RETIRE_AGE && st.retireYear === null) st.retireYear = year;
 
             return {
               age: st.age, childAge: st.childAge, working, milestone65: st.age === RETIRE_AGE,
               baseSal, bonus, rsuGrant, vestedRsu, totalComp,
-              draw529, capHit, drawActive, bal: { ...st.bal }, nw: sumB(st.bal)
+              c529On, draw529, capHit, drawActive, bal: { ...st.bal }, nw: sumB(st.bal)
             };
           };
 
@@ -1008,18 +1276,21 @@
 
         const last = rows[rows.length - 1];
         return {
-          config, returnMultiplier, rows,
+          config, returnMultiplier, contribMultiplier, rows,
           summary: {
             horizon, finalYear: last.year,
+            endAges: `${last.p1.age} & ${last.p2.age}`,
             combinedNw: last.combinedNw, p1Nw: last.p1.nw, p2Nw: last.p2.nw,
             p1RetireYear: s1.retireYear, p2RetireYear: s2.retireYear,
             totalDraw: s1.totalDraw + s2.totalDraw,
-            residual529: last.p1.bal.c529 + last.p2.bal.c529
+            residual529: last.p1.bal.c529 + last.p2.bal.c529,
+            year1TotalContrib,
+            active529Count: (config.p1.accounts.c529.enabled ? 1 : 0) + (config.p2.accounts.c529.enabled ? 1 : 0)
           }
         };
       }
 
-      // 5. Shared Interactive Inline SVG Chart Renderer
+      // 5. Interactive Inline SVG Chart Renderer
       function renderSVGChart({ svgId, stageId, tooltipId, legendId, years, ages, series, showSpread = false }) {
         const svg = document.getElementById(svgId);
         const stage = document.getElementById(stageId);
@@ -1043,18 +1314,18 @@
         for (let t = 0; t <= 4; t++) {
           const v = (niceMax / 4) * t, y = yAt(v);
           parts.push(`<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="${t === 0 ? '#CFCBC2' : '#E5E2DC'}" stroke-width="1" ${t > 0 ? 'stroke-dasharray="3 3"' : ''}/>`);
-          parts.push(`<text x="${pad.l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#66635C" font-size="11">${fmtCompact(v)}</text>`);
+          parts.push(`<text x="${pad.l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#6B6860" font-size="11">${fmtCompact(v)}</text>`);
         }
 
         const xStep = n <= 1 ? 1 : Math.max(1, Math.ceil((n - 1) / 8));
         for (let i = 0; i < n; i += xStep) {
-          parts.push(`<text x="${xAt(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#66635C" font-size="11">${years[i]}</text>`);
+          parts.push(`<text x="${xAt(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#6B6860" font-size="11">${years[i]}</text>`);
         }
 
         if (showSpread && series.length >= 3 && n > 1) {
           const top = series[0].values.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
           const bot = series[2].values.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).reverse();
-          parts.push(`<path d="M ${top.join(' L ')} L ${bot.join(' L ')} Z" fill="rgba(158,71,71,0.06)"/>`);
+          parts.push(`<path d="M ${top.join(' L ')} L ${bot.join(' L ')} Z" fill="rgba(155,74,60,0.06)"/>`);
         }
 
         series.forEach((s) => {
@@ -1093,14 +1364,14 @@
           if (showSpread && series.length >= 3) {
             const sp50 = series[1].values[idx] - series[0].values[idx];
             const sp75 = series[2].values[idx] - series[0].values[idx];
-            rowsHtml += `<div class="tt-row tt-div"><span>&minus;50% Spread</span><strong style="color:#8C6D46;">${fmtCur(sp50)}</strong></div>`;
-            rowsHtml += `<div class="tt-row"><span>&minus;75% Spread</span><strong style="color:#9E4747;">${fmtCur(sp75)}</strong></div>`;
+            rowsHtml += `<div class="tt-row tt-div"><span>&minus;50% Spread</span><strong class="tone-bronze">${fmtCur(sp50)}</strong></div>`;
+            rowsHtml += `<div class="tt-row"><span>&minus;75% Spread</span><strong class="tone-terra">${fmtCur(sp75)}</strong></div>`;
           }
           tip.innerHTML = `<div class="tt-head"><span>${years[idx]}</span><span style="color:var(--muted);font-weight:400;">Ages ${ages[idx]}</span></div>${rowsHtml}`;
 
           const stRect = stage.getBoundingClientRect();
           const px = (xp / W) * rect.width;
-          tip.style.left = `${px + 240 > stRect.width ? Math.max(8, px - 235) : Math.min(stRect.width - 230, px + 14)}px`;
+          tip.style.left = `${px + 245 > stRect.width ? Math.max(8, px - 240) : Math.min(stRect.width - 235, px + 14)}px`;
           tip.classList.add('visible');
         };
 
@@ -1112,28 +1383,68 @@
       }
 
       // 6. Render Sections 03, 04, 05
-      let state = { base: null, down50: null, down75: null, chartMode: 'person', tableView: 'all' };
+      let state = { base: null, uplifts: {}, down50: null, down75: null, chartMode: 'person', tableView: 'all', selectedUplift: 0 };
 
       function renderAll() {
-        const { base, down50, down75 } = state;
-        const { config, summary, rows } = base;
+        const { base } = state;
+        const { config, summary } = base;
         const n1 = config.p1.name, n2 = config.p2.name;
 
-        // Section 03 KPIs
         document.getElementById('kpi-combined').textContent = fmtCur(summary.combinedNw);
-        document.getElementById('kpi-horizon').textContent = `${summary.horizon} yrs · Terminal ${summary.finalYear}`;
+        document.getElementById('kpi-combined-sub').textContent = `Terminal year ${summary.finalYear}`;
         document.getElementById('kpi-p1-label').textContent = `${n1} Final Net Worth`;
         document.getElementById('kpi-p1').textContent = fmtCur(summary.p1Nw);
         document.getElementById('kpi-p1-sub').textContent = `Age 65 in ${summary.p1RetireYear || '—'}`;
         document.getElementById('kpi-p2-label').textContent = `${n2} Final Net Worth`;
         document.getElementById('kpi-p2').textContent = fmtCur(summary.p2Nw);
         document.getElementById('kpi-p2-sub').textContent = `Age 65 in ${summary.p2RetireYear || '—'}`;
-        document.getElementById('kpi-529').textContent = fmtCur(summary.totalDraw);
-        document.getElementById('kpi-529-sub').textContent = `Residual 529: ${fmtCur(summary.residual529)}`;
+        document.getElementById('kpi-horizon').textContent = `${summary.horizon} Yrs`;
+        document.getElementById('kpi-horizon-sub').textContent = `Ending ages ${summary.endAges}`;
 
+        const sub529 = document.getElementById('substrip-529');
+        sub529.style.display = summary.active529Count > 0 ? 'flex' : 'none';
+        document.getElementById('kpi-529-draw').textContent = fmtCur(summary.totalDraw);
+        document.getElementById('kpi-529-res').textContent = fmtCur(summary.residual529);
+
+        renderUpliftCards();
         renderMainChart();
         renderLedger();
         renderStress();
+      }
+
+      function renderUpliftCards() {
+        const baseNw = state.base.summary.combinedNw;
+        const baseC = state.base.summary.year1TotalContrib;
+        const grid = document.getElementById('uplift-grid');
+        grid.innerHTML = UPLIFT_TIERS.map((pct) => {
+          const res = state.uplifts[pct];
+          const addYr1 = res.summary.year1TotalContrib - baseC;
+          const gain = res.summary.combinedNw - baseNw;
+          const gainPct = baseNw > 0 ? (gain / baseNw) * 100 : 0;
+          const isActive = state.selectedUplift === pct;
+          return `
+            <div class="uplift-card ${isActive ? 'active' : ''}" data-uplift-card="${pct}" role="button" tabindex="0">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="eyebrow eyebrow-sage">+${pct}% Annual Savings</span>
+                <span class="hint">+${fmtCur(addYr1)}/yr</span>
+              </div>
+              <div class="uplift-nw">${fmtCur(res.summary.combinedNw)}</div>
+              <div class="hint tone-sage"><strong>+${fmtCur(gain)}</strong> (+${gainPct.toFixed(1)}% vs. Base)</div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-uplift-card]').forEach((card) => {
+          card.addEventListener('click', () => selectUplift(Number(card.dataset.upliftCard)));
+        });
+      }
+
+      function selectUplift(pct) {
+        state.selectedUplift = pct;
+        document.querySelectorAll('[data-uplift]').forEach((b) => b.classList.toggle('active', Number(b.dataset.uplift) === pct));
+        renderUpliftCards();
+        renderMainChart();
+        saveDraft(readFormConfig(), 'Auto-saved');
       }
 
       function renderMainChart() {
@@ -1143,14 +1454,28 @@
         const isPerson = state.chartMode === 'person';
         document.getElementById('main-chart-title').textContent = isPerson ? 'Net Worth by Person' : 'Combined Net Worth by Account Type';
 
-        const series = isPerson ? [
-          { label: 'Combined Net Worth', color: '#2C3E35', width: 2.6, values: rows.map((r) => r.combinedNw) },
-          { label: config.p1.name, color: '#5B6D78', width: 2.0, values: rows.map((r) => r.p1.nw) },
-          { label: config.p2.name, color: '#8C6D46', width: 2.0, values: rows.map((r) => r.p2.nw) }
-        ] : ACCOUNTS.map((a) => ({
-          label: a.label, color: a.color, width: 2.2,
-          values: rows.map((r) => r.p1.bal[a.key] + r.p2.bal[a.key])
-        }));
+        let series;
+        if (isPerson) {
+          series = [
+            { label: 'Combined Net Worth', color: '#2C3E35', width: 2.6, values: rows.map((r) => r.combinedNw) },
+            { label: config.p1.name, color: '#5B6D78', width: 2.0, values: rows.map((r) => r.p1.nw) },
+            { label: config.p2.name, color: '#8C6D46', width: 2.0, values: rows.map((r) => r.p2.nw) }
+          ];
+          if (state.selectedUplift > 0 && state.uplifts[state.selectedUplift]) {
+            series.unshift({
+              label: `+${state.selectedUplift}% Savings Uplift`,
+              color: '#2C3E35',
+              width: 2.0,
+              dash: '6 4',
+              values: state.uplifts[state.selectedUplift].rows.map((r) => r.combinedNw)
+            });
+          }
+        } else {
+          series = ACCOUNTS.map((a) => ({
+            label: a.label, color: a.color, width: 2.2,
+            values: rows.map((r) => r.p1.bal[a.key] + r.p2.bal[a.key])
+          }));
+        }
 
         renderSVGChart({ svgId: 'main-svg', stageId: 'main-chart-stage', tooltipId: 'main-tooltip', legendId: 'main-chart-legend', years, ages, series });
       }
@@ -1171,7 +1496,7 @@
 
         const ageBadges = (r) => {
           let b = `${r.p1.age} / ${r.p2.age}`;
-          if (r.p1.milestone65 || r.p2.milestone65) b += '<span class="badge badge-sage">AGE 65</span>';
+          if (r.p1.milestone65 || r.p2.milestone65) b += '<span class="badge badge-sage">AGE 65 · RETIRED</span>';
           if (r.p1.capHit || r.p2.capHit) b += '<span class="badge badge-muted">529 CAP</span>';
           if (r.combinedDraw > 0) b += '<span class="badge badge-bronze">529 DRAW</span>';
           return b;
@@ -1183,12 +1508,12 @@
             return `<tr${cls}><td class="sticky-col"><strong>${r.year}</strong></td><td>${ageBadges(r)}</td><td>${fmtCur(r.p1.totalComp)}</td><td>${fmtCur(r.p2.totalComp)}</td><td>${fmtCur(r.p1.nw)}</td><td>${fmtCur(r.p2.nw)}</td><td class="tone-sage"><strong>${fmtCur(r.combinedNw)}</strong></td><td class="tone-bronze">${r.combinedDraw ? fmtCur(r.combinedDraw) : '—'}</td></tr>`;
           }
           if (v === 'accounts') {
-            return `<tr${cls}><td class="sticky-col"><strong>${r.year}</strong></td><td>${ageBadges(r)}</td><td>${fmtCur(r.p1.bal.savings)}</td><td>${fmtCur(r.p1.bal.k401)}</td><td>${fmtCur(r.p1.bal.brokerage)}</td><td>${fmtCur(r.p1.bal.c529)}</td><td>${fmtCur(r.p2.bal.savings)}</td><td>${fmtCur(r.p2.bal.k401)}</td><td>${fmtCur(r.p2.bal.brokerage)}</td><td>${fmtCur(r.p2.bal.c529)}</td><td class="tone-sage"><strong>${fmtCur(r.combinedNw)}</strong></td></tr>`;
+            return `<tr${cls}><td class="sticky-col"><strong>${r.year}</strong></td><td>${ageBadges(r)}</td><td>${fmtCur(r.p1.bal.savings)}</td><td>${fmtCur(r.p1.bal.k401)}</td><td>${fmtCur(r.p1.bal.brokerage)}</td><td>${r.p1.c529On ? fmtCur(r.p1.bal.c529) : '—'}</td><td>${fmtCur(r.p2.bal.savings)}</td><td>${fmtCur(r.p2.bal.k401)}</td><td>${fmtCur(r.p2.bal.brokerage)}</td><td>${r.p2.c529On ? fmtCur(r.p2.bal.c529) : '—'}</td><td class="tone-sage"><strong>${fmtCur(r.combinedNw)}</strong></td></tr>`;
           }
           if (v === 'earnings') {
             return `<tr${cls}><td class="sticky-col"><strong>${r.year}</strong></td><td>${ageBadges(r)}</td><td>${fmtCur(r.p1.baseSal)}</td><td>${fmtCur(r.p1.bonus)}</td><td>${fmtCur(r.p1.vestedRsu)}</td><td>${fmtCur(r.p2.baseSal)}</td><td>${fmtCur(r.p2.bonus)}</td><td>${fmtCur(r.p2.vestedRsu)}</td><td class="tone-sage"><strong>${fmtCur(r.combinedComp)}</strong></td></tr>`;
           }
-          return `<tr${cls}><td class="sticky-col"><strong>${r.year}</strong></td><td>${r.p1.childAge}${r.p1.capHit ? '<span class="badge badge-muted">529 CAP</span>' : ''}${r.p1.drawActive ? '<span class="badge badge-bronze">529 DRAW</span>' : ''}</td><td>${fmtCur(r.p1.bal.c529)}</td><td class="tone-bronze">${r.p1.draw529 ? fmtCur(r.p1.draw529) : '—'}</td><td>${r.p2.childAge}${r.p2.capHit ? '<span class="badge badge-muted">529 CAP</span>' : ''}${r.p2.drawActive ? '<span class="badge badge-bronze">529 DRAW</span>' : ''}</td><td>${fmtCur(r.p2.bal.c529)}</td><td class="tone-bronze">${r.p2.draw529 ? fmtCur(r.p2.draw529) : '—'}</td><td class="tone-bronze"><strong>${r.combinedDraw ? fmtCur(r.combinedDraw) : '—'}</strong></td></tr>`;
+          return `<tr${cls}><td class="sticky-col"><strong>${r.year}</strong></td><td>${r.p1.c529On ? r.p1.childAge : 'Off'}${r.p1.capHit ? '<span class="badge badge-muted">529 CAP</span>' : ''}${r.p1.drawActive ? '<span class="badge badge-bronze">529 DRAW</span>' : ''}</td><td>${r.p1.c529On ? fmtCur(r.p1.bal.c529) : '—'}</td><td class="tone-bronze">${r.p1.draw529 ? fmtCur(r.p1.draw529) : '—'}</td><td>${r.p2.c529On ? r.p2.childAge : 'Off'}${r.p2.capHit ? '<span class="badge badge-muted">529 CAP</span>' : ''}${r.p2.drawActive ? '<span class="badge badge-bronze">529 DRAW</span>' : ''}</td><td>${r.p2.c529On ? fmtCur(r.p2.bal.c529) : '—'}</td><td class="tone-bronze">${r.p2.draw529 ? fmtCur(r.p2.draw529) : '—'}</td><td class="tone-bronze"><strong>${r.combinedDraw ? fmtCur(r.combinedDraw) : '—'}</strong></td></tr>`;
         }).join('');
       }
 
@@ -1213,17 +1538,17 @@
           series: [
             { label: 'Base Case (100%)', color: '#2C3E35', width: 2.6, values: base.rows.map((r) => r.combinedNw) },
             { label: 'Moderate (-50%)', color: '#8C6D46', width: 2.1, values: down50.rows.map((r) => r.combinedNw) },
-            { label: 'Severe (-75%)', color: '#9E4747', width: 2.1, dash: '5 3', values: down75.rows.map((r) => r.combinedNw) }
+            { label: 'Severe (-75%)', color: '#9B4A3C', width: 2.1, dash: '5 3', values: down75.rows.map((r) => r.combinedNw) }
           ]
         });
 
         const n1 = esc(base.config.p1.name), n2 = esc(base.config.p2.name);
         const mRows = [
-          ['Combined Final Net Worth', `<strong>${fmtCur(bNw)}</strong>`, `<strong class="tone-bronze">${fmtCur(n50)}</strong>`, `<strong class="tone-oxblood">${fmtCur(n75)}</strong>`],
+          ['Final Combined Net Worth', `<strong>${fmtCur(bNw)}</strong>`, `<strong class="tone-bronze">${fmtCur(n50)}</strong>`, `<strong class="tone-terra">${fmtCur(n75)}</strong>`],
           [`${n1} Final Net Worth`, fmtCur(base.summary.p1Nw), fmtCur(down50.summary.p1Nw), fmtCur(down75.summary.p1Nw)],
           [`${n2} Final Net Worth`, fmtCur(base.summary.p2Nw), fmtCur(down50.summary.p2Nw), fmtCur(down75.summary.p2Nw)],
-          ['Dollar Variance vs. Base', '—', `<span class="tone-bronze">${fmtCur(d50)}</span>`, `<span class="tone-oxblood">${fmtCur(d75)}</span>`],
-          ['% Variance vs. Base', '0.0%', `<span class="tone-bronze">${p50.toFixed(1)}%</span>`, `<span class="tone-oxblood">${p75.toFixed(1)}%</span>`],
+          ['Variance vs. Base ($)', '—', `<span class="tone-bronze">${fmtCur(d50)}</span>`, `<span class="tone-terra">${fmtCur(d75)}</span>`],
+          ['Variance vs. Base (%)', '0.0%', `<span class="tone-bronze">${p50.toFixed(1)}%</span>`, `<span class="tone-terra">${p75.toFixed(1)}%</span>`],
           ['Total 529 Drawdowns Funded', fmtCur(base.summary.totalDraw), fmtCur(down50.summary.totalDraw), fmtCur(down75.summary.totalDraw)],
           ['Residual 529 Balance', fmtCur(base.summary.residual529), fmtCur(down50.summary.residual529), fmtCur(down75.summary.residual529)]
         ];
@@ -1231,11 +1556,37 @@
 
         document.getElementById('stress-ledger-tbody').innerHTML = base.rows.map((rb, i) => {
           const r50 = down50.rows[i], r75 = down75.rows[i];
-          return `<tr><td class="sticky-col"><strong>${rb.year}</strong></td><td>${rb.p1.age} / ${rb.p2.age}</td><td class="tone-sage">${fmtCur(rb.combinedNw)}</td><td class="tone-bronze">${fmtCur(r50.combinedNw)}</td><td class="tone-oxblood">${fmtCur(r75.combinedNw)}</td><td class="tone-bronze">${fmtCur(r50.combinedNw - rb.combinedNw)}</td><td class="tone-oxblood">${fmtCur(r75.combinedNw - rb.combinedNw)}</td></tr>`;
+          return `<tr><td class="sticky-col"><strong>${rb.year}</strong></td><td>${rb.p1.age} / ${rb.p2.age}</td><td class="tone-sage">${fmtCur(rb.combinedNw)}</td><td class="tone-bronze">${fmtCur(r50.combinedNw)}</td><td class="tone-terra">${fmtCur(r75.combinedNw)}</td><td class="tone-bronze">${fmtCur(r50.combinedNw - rb.combinedNw)}</td><td class="tone-terra">${fmtCur(r75.combinedNw - rb.combinedNw)}</td></tr>`;
         }).join('');
       }
 
-      // 7. Exports
+      // 7. LocalStorage & Exports
+      let activeScenario = '';
+      let autoSaveTimer = null;
+
+      function setStatus(text) {
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('save-status').innerHTML = `<span class="status-dot"></span><span>${esc(text)} &middot; ${t}</span>`;
+      }
+
+      function loadScenarios() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_SCENARIOS) || '{}'); }
+        catch { return {}; }
+      }
+
+      function refreshScenarioDropdown() {
+        const map = loadScenarios();
+        const sel = document.getElementById('scenario-select');
+        sel.innerHTML = '<option value="">Active Draft</option>' + Object.keys(map).sort().map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        sel.value = activeScenario && map[activeScenario] ? activeScenario : '';
+        document.getElementById('btn-delete-scenario').disabled = !sel.value;
+      }
+
+      function saveDraft(cfg, label = 'Auto-saved') {
+        try { localStorage.setItem(STORAGE_DRAFT, JSON.stringify(cfg)); setStatus(label); }
+        catch { /* ignore quota errors */ }
+      }
+
       function download(content, name, mime) {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -1245,11 +1596,11 @@
       }
 
       function exportCSV() {
-        const { rows, config } = state.base;
-        const head = ['Year', 'P1 Age', 'P2 Age', 'P1 Child Age', 'P2 Child Age', 'P1 Base', 'P1 Bonus', 'P1 Vested RSU', 'P2 Base', 'P2 Bonus', 'P2 Vested RSU', 'P1 Savings', 'P1 401k', 'P1 Brokerage', 'P1 529', 'P1 529 Draw', 'P2 Savings', 'P2 401k', 'P2 Brokerage', 'P2 529', 'P2 529 Draw', 'P1 NW', 'P2 NW', 'Combined NW'];
+        const { rows } = state.base;
+        const head = ['Year', 'P1 Age', 'P2 Age', 'P1 Base', 'P1 Bonus', 'P1 Vested RSU', 'P2 Base', 'P2 Bonus', 'P2 Vested RSU', 'P1 Savings', 'P1 401k', 'P1 Brokerage', 'P1 529', 'P1 529 Draw', 'P2 Savings', 'P2 401k', 'P2 Brokerage', 'P2 529', 'P2 529 Draw', 'P1 NW', 'P2 NW', 'Combined NW'];
         const lines = [head.join(',')];
         rows.forEach((r) => {
-          lines.push([r.year, r.p1.age, r.p2.age, r.p1.childAge, r.p2.childAge, Math.round(r.p1.baseSal), Math.round(r.p1.bonus), Math.round(r.p1.vestedRsu), Math.round(r.p2.baseSal), Math.round(r.p2.bonus), Math.round(r.p2.vestedRsu), Math.round(r.p1.bal.savings), Math.round(r.p1.bal.k401), Math.round(r.p1.bal.brokerage), Math.round(r.p1.bal.c529), Math.round(r.p1.draw529), Math.round(r.p2.bal.savings), Math.round(r.p2.bal.k401), Math.round(r.p2.bal.brokerage), Math.round(r.p2.bal.c529), Math.round(r.p2.draw529), Math.round(r.p1.nw), Math.round(r.p2.nw), Math.round(r.combinedNw)].join(','));
+          lines.push([r.year, r.p1.age, r.p2.age, Math.round(r.p1.baseSal), Math.round(r.p1.bonus), Math.round(r.p1.vestedRsu), Math.round(r.p2.baseSal), Math.round(r.p2.bonus), Math.round(r.p2.vestedRsu), Math.round(r.p1.bal.savings), Math.round(r.p1.bal.k401), Math.round(r.p1.bal.brokerage), Math.round(r.p1.bal.c529), Math.round(r.p1.draw529), Math.round(r.p2.bal.savings), Math.round(r.p2.bal.k401), Math.round(r.p2.bal.brokerage), Math.round(r.p2.bal.c529), Math.round(r.p2.draw529), Math.round(r.p1.nw), Math.round(r.p2.nw), Math.round(r.combinedNw)].join(','));
         });
         download(lines.join('\n'), `horizon_projection_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
         showToast('Exported annual ledger CSV.');
@@ -1268,22 +1619,24 @@
           lines.push([rb.year, rb.p1.age, rb.p2.age, Math.round(rb.combinedNw), Math.round(r50.combinedNw), Math.round(r75.combinedNw), Math.round(r50.combinedNw - rb.combinedNw), Math.round(r75.combinedNw - rb.combinedNw)].join(','));
         });
         download(lines.join('\n'), `horizon_stress_test_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
-        showToast('Exported downside stress test CSV.');
+        showToast('Exported stress test CSV.');
       }
 
-      // 8. Orchestration & Event Wiring
+      // 8. Execution & Event Wiring
       function execute(scroll = false) {
         const cfg = readFormConfig();
-        state.base = runProjection(cfg, 1.0);
-        state.down50 = runProjection(cfg, 0.5);
-        state.down75 = runProjection(cfg, 0.25);
+        state.selectedUplift = cfg.selectedUplift;
+        renderPartISummary(cfg);
+        state.base = runProjection(cfg, 1.0, 1.0);
+        UPLIFT_TIERS.forEach((pct) => { state.uplifts[pct] = runProjection(cfg, 1.0, 1 + pct / 100); });
+        state.down50 = runProjection(cfg, 0.5, 1.0);
+        state.down75 = runProjection(cfg, 0.25, 1.0);
         renderAll();
         if (scroll) document.getElementById('sec-03').scrollIntoView({ behavior: 'smooth' });
       }
 
       renderForms();
 
-      // Load saved draft
       let initialCfg = getDefaultConfig();
       try {
         const saved = localStorage.getItem(STORAGE_DRAFT);
@@ -1295,23 +1648,72 @@
       setStatus('Loaded');
       execute(false);
 
-      // Input delegation for auto-save & live sync
+      // Live input delegation (updates Part I cash flow immediately & auto-saves)
       document.querySelector('main').addEventListener('input', (e) => {
-        if (!e.target.matches('input')) return;
+        if (!e.target.matches('input, select')) return;
         if (e.target.id === 'p1-name' || e.target.id === 'p2-name') updateHeadings();
         if (e.target.id.startsWith('p1-') && e.target.id.endsWith('-rate') && document.getElementById('sync-returns').checked) applySyncReturns();
+        const cfg = readFormConfig();
+        renderPartISummary(cfg);
         clearTimeout(autoSaveTimer);
-        autoSaveTimer = setTimeout(() => saveDraft(readFormConfig(), 'Auto-saved'), 350);
+        autoSaveTimer = setTimeout(() => saveDraft(cfg, 'Auto-saved'), 350);
       });
 
-      document.getElementById('sync-returns').addEventListener('change', () => {
-        applySyncReturns();
-        saveDraft(readFormConfig(), 'Auto-saved');
+      document.getElementById('resident-state').addEventListener('change', () => {
+        const cfg = readFormConfig();
+        renderPartISummary(cfg);
+        saveDraft(cfg, 'Auto-saved');
       });
+
+      ['p1-c529-enabled', 'p2-c529-enabled'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', () => {
+          update529UI();
+          const cfg = readFormConfig();
+          renderPartISummary(cfg);
+          saveDraft(cfg, 'Auto-saved');
+        });
+      });
+
+      document.getElementById('sync-returns').addEventListener('change', () => { applySyncReturns(); saveDraft(readFormConfig(), 'Auto-saved'); });
       document.getElementById('auto-invest-rsu').addEventListener('change', () => saveDraft(readFormConfig(), 'Auto-saved'));
-      document.getElementById('btn-run').addEventListener('click', () => { saveDraft(readFormConfig(), 'Saved'); execute(true); showToast('Projection updated.'); });
+      document.getElementById('btn-run').addEventListener('click', () => { saveDraft(readFormConfig(), 'Saved'); execute(true); showToast('Financial projection updated.'); });
 
-      // Masthead controls
+      // Part I RSU Basis Toggle
+      document.querySelectorAll('[data-rsu-basis]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-rsu-basis]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const cfg = readFormConfig();
+          renderPartISummary(cfg);
+          saveDraft(cfg, 'Auto-saved');
+        });
+      });
+
+      // Uplift Pills
+      document.querySelectorAll('[data-uplift]').forEach((btn) => {
+        btn.addEventListener('click', () => selectUplift(Number(btn.dataset.uplift)));
+      });
+
+      // Chart & Ledger Tabs
+      document.querySelectorAll('[data-chart-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-chart-mode]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.chartMode = btn.dataset.chartMode;
+          renderMainChart();
+        });
+      });
+
+      document.querySelectorAll('[data-table-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-table-view]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.tableView = btn.dataset.tableView;
+          renderLedger();
+        });
+      });
+
+      // Masthead Actions
       document.getElementById('btn-save-inputs').addEventListener('click', () => { saveDraft(readFormConfig(), 'Saved'); showToast('Inputs saved to browser storage.'); });
       document.getElementById('btn-reset').addEventListener('click', () => {
         activeScenario = '';
@@ -1338,7 +1740,7 @@
         saveDraft(map[name], `Saved "${name}"`);
         refreshScenarioDropdown();
         modal.classList.remove('open');
-        showToast(`Scenario "${name}" archived.`);
+        showToast(`Scenario "${name}" saved.`);
       });
 
       document.getElementById('scenario-select').addEventListener('change', (e) => {
@@ -1366,25 +1768,6 @@
         activeScenario = '';
         refreshScenarioDropdown();
         showToast(`Deleted scenario "${deleted}".`);
-      });
-
-      // Chart & Table Tabs
-      document.querySelectorAll('[data-chart-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-chart-mode]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.chartMode = btn.dataset.chartMode;
-          renderMainChart();
-        });
-      });
-
-      document.querySelectorAll('[data-table-view]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-table-view]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.tableView = btn.dataset.tableView;
-          renderLedger();
-        });
       });
 
       // Exports
