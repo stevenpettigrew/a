@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BOMAD">
+  <meta name="theme-color" content="#FAF9F6">
+  <title>BOMAD - Bank of Mom and Dad</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23FAF9F6'/%3E%3Cg fill='%232C3E35'%3E%3Ccircle cx='56' cy='32' r='3.1'/%3E%3Ccircle cx='52.78' cy='44' r='3.1'/%3E%3Ccircle cx='44' cy='52.78' r='3.1'/%3E%3Ccircle cx='32' cy='56' r='3.1'/%3E%3Ccircle cx='20' cy='52.78' r='3.1'/%3E%3Ccircle cx='11.22' cy='44' r='3.1'/%3E%3Ccircle cx='8' cy='32' r='3.1'/%3E%3Ccircle cx='11.22' cy='20' r='3.1'/%3E%3Ccircle cx='20' cy='11.22' r='3.1'/%3E%3Ccircle cx='32' cy='8' r='3.1'/%3E%3Ccircle cx='44' cy='11.22' r='3.1'/%3E%3Ccircle cx='52.78' cy='20' r='3.1'/%3E%3C/g%3E%3Ctext x='32' y='42.5' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='600' fill='%23161614'%3E%24%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF9F6'/%3E%3Cg fill='%232C3E35'%3E%3Ccircle cx='54' cy='32' r='2.8'/%3E%3Ccircle cx='51.05' cy='43' r='2.8'/%3E%3Ccircle cx='43' cy='51.05' r='2.8'/%3E%3Ccircle cx='32' cy='54' r='2.8'/%3E%3Ccircle cx='21' cy='51.05' r='2.8'/%3E%3Ccircle cx='12.95' cy='43' r='2.8'/%3E%3Ccircle cx='10' cy='32' r='2.8'/%3E%3Ccircle cx='12.95' cy='21' r='2.8'/%3E%3Ccircle cx='21' cy='12.95' r='2.8'/%3E%3Ccircle cx='32' cy='10' r='2.8'/%3E%3Ccircle cx='43' cy='12.95' r='2.8'/%3E%3Ccircle cx='51.05' cy='21' r='2.8'/%3E%3C/g%3E%3Ctext x='32' y='41.5' text-anchor='middle' font-family='Georgia,serif' font-size='28' font-weight='600' fill='%23161614'%3E%24%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3F1EC;
+      --bg-hover: #EEECE6;
+      --ink-primary: #161614;
+      --ink-secondary: #5E5C56;
+      --ink-muted: #8C8981;
+      --border-hairline: #E5E2DC;
+      --border-strong: #D4D0C8;
+      --accent: #2C3E35;
+      --accent-hover: #1F2E27;
+      --accent-soft: #EBF0ED;
+      --loan-ink: #9E3B33;
+      --loan-soft: #F9ECEA;
+      --loan-border: #EAC9C5;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100%;
+    }
+
+    body {
+      padding-top: var(--safe-top);
+      padding-bottom: calc(32px + var(--safe-bottom));
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      background: var(--bg-hover);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Editorial Summary Header */
+    .summary-section {
+      padding: 26px 0 22px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 6px;
+    }
+
+    .hero-balance {
+      font-family: var(--font-serif);
+      font-size: 44px;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .hero-balance.is-negative {
+      color: var(--loan-ink);
+    }
+
+    .summary-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .summary-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .meta-dot.loan {
+      background: var(--loan-ink);
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 12px;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .btn-primary-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary-sm:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary-sm svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    /* Single-Column Architectural Ledger for Children */
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .child-row {
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 0.15s ease;
+    }
+
+    .child-row:last-child {
+      border-bottom: none;
+    }
+
+    .child-select-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 18px 18px 14px;
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .child-select-area:hover {
+      background: var(--bg-canvas);
+    }
+
+    .child-select-area:active {
+      background: var(--bg-subtle);
+    }
+
+    .child-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .child-name-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .child-name {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .loan-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--loan-soft);
+      border: 1px solid var(--loan-border);
+      color: var(--loan-ink);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .child-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .child-balance-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .child-balance {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .child-balance.is-negative {
+      color: var(--loan-ink);
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-muted);
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .child-quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 18px 16px;
+    }
+
+    .quick-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.985);
+    }
+
+    .quick-btn-deposit {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #FFFFFF;
+    }
+
+    .quick-btn-deposit:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .quick-btn-withdraw {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .quick-btn-withdraw:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .quick-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    /* Empty State */
+    .empty-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+    }
+
+    .empty-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0 0 8px;
+      color: var(--ink-primary);
+    }
+
+    .empty-copy {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin: 0 auto 22px;
+      max-width: 310px;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+
+    .btn-full {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--loan-ink);
+      border: 1px solid var(--loan-ink);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover {
+      background: #842E27;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .text-link-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Child Detail View */
+    .detail-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 12px 0 6px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .back-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .detail-hero {
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .detail-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .detail-name {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .detail-balance {
+      font-family: var(--font-serif);
+      font-size: 42px;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      margin: 8px 0 0;
+    }
+
+    .detail-balance.is-negative {
+      color: var(--loan-ink);
+    }
+
+    .loan-note {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--loan-ink);
+    }
+
+    .detail-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Single-row Ledger Metrics Strip */
+    .stats-strip {
+      display: flex;
+      align-items: stretch;
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 14px 0;
+    }
+
+    .stat-col {
+      flex: 1;
+      padding-right: 12px;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .stat-col:not(:first-child) {
+      padding-left: 12px;
+    }
+
+    .stat-col:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .filter-pill {
+      min-height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(22, 22, 20, 0.08);
+    }
+
+    /* Transaction Ledger List */
+    .tx-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .tx-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 15px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-row:hover {
+      background: var(--bg-canvas);
+    }
+
+    .tx-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-memo {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .tx-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .tx-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .tx-tag.deposit {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tx-tag.withdraw {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .tx-tag.loan {
+      background: var(--loan-soft);
+      color: var(--loan-ink);
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .tx-amount.deposit {
+      color: var(--accent);
+    }
+
+    .tx-amount.withdraw {
+      color: var(--loan-ink);
+    }
+
+    .tx-running {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .tx-empty {
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 22, 20, 0.42);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px 0 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: 20px 20px 0 0;
+      padding: 20px 20px calc(24px + var(--safe-bottom));
+      box-shadow: 0 -8px 32px rgba(22, 22, 20, 0.14);
+      animation: sheetIn 0.18s ease-out;
+    }
+
+    @media (min-width: 520px) {
+      .sheet {
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 18px 48px rgba(22, 22, 20, 0.16);
+      }
+    }
+
+    @keyframes sheetIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 18px;
+    }
+
+    .sheet-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .close-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    /* Form Controls (16px font-size prevents iOS Safari zoom) */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 7px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .form-textarea {
+      min-height: 110px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .amount-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 14px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      color: var(--ink-secondary);
+      pointer-events: none;
+    }
+
+    .amount-input {
+      padding-left: 32px;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      min-height: 52px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .mode-btn.active-deposit {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .mode-btn.active-withdraw {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .preview-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-banner.is-loan {
+      background: var(--loan-soft);
+      border-color: var(--loan-border);
+      color: var(--loan-ink);
+    }
+
+    .preview-amount {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .preview-banner.is-loan .preview-amount {
+      color: var(--loan-ink);
+    }
+
+    .form-error {
+      color: var(--loan-ink);
+      font-size: 13px;
+      margin: -8px 0 14px;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .sheet-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .divider-block {
+      border-top: 1px solid var(--border-hairline);
+      margin: 20px 0;
+      padding-top: 18px;
+    }
+
+    .backup-info {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+
+    .backup-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .backup-meta-bar strong {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .import-preview {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid #CFDCD4;
+      color: var(--accent);
+      font-size: 13.5px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .import-preview.visible {
+      display: block;
+    }
+
+    .danger-zone {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .confirm-box {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--loan-soft);
+      border: 1px solid var(--loan-border);
+      margin-top: 10px;
+      display: none;
+    }
+
+    .confirm-box.visible {
+      display: block;
+    }
+
+    .confirm-box p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--loan-ink);
+    }
+
+    .confirm-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(22, 22, 20, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MAIN ACCOUNTS VIEW -->
+    <div id="view-home">
+      <header class="top-bar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="#2C3E35">
+              <circle cx="56" cy="32" r="3"/>
+              <circle cx="52.78" cy="44" r="3"/>
+              <circle cx="44" cy="52.78" r="3"/>
+              <circle cx="32" cy="56" r="3"/>
+              <circle cx="20" cy="52.78" r="3"/>
+              <circle cx="11.22" cy="44" r="3"/>
+              <circle cx="8" cy="32" r="3"/>
+              <circle cx="11.22" cy="20" r="3"/>
+              <circle cx="20" cy="11.22" r="3"/>
+              <circle cx="32" cy="8" r="3"/>
+              <circle cx="44" cy="11.22" r="3"/>
+              <circle cx="52.78" cy="20" r="3"/>
+            </g>
+            <text x="32" y="42.5" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="30" font-weight="600" fill="#161614">$</text>
+          </svg>
+          <div class="brand-text">
+            <h1 class="brand-title">Bank of Mom and Dad</h1>
+            <span class="brand-sub">Family Cash Ledger</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btn-open-backup" aria-label="Backup and Restore">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Backup</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="summary-section" aria-label="Household Summary">
+        <p class="eyebrow">Total Held on Behalf</p>
+        <p class="hero-balance tabular" id="home-total-balance">$0.00</p>
+        <div class="summary-meta" id="home-summary-meta"></div>
+      </section>
+
+      <section aria-label="Children Accounts">
+        <div class="section-header">
+          <h2 class="section-title">Accounts</h2>
+          <button type="button" class="btn-primary-sm" id="btn-add-child">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Child</span>
+          </button>
+        </div>
+
+        <div id="children-container"></div>
+      </section>
+
+      <footer class="app-footer">
+        <span id="last-backup-status">Last backed up: Never</span>
+        <span id="storage-status">Saved locally</span>
+      </footer>
+    </div>
+
+    <!-- CHILD TRANSACTION LEDGER VIEW -->
+    <div id="view-child" class="hidden">
+      <nav class="detail-nav" aria-label="Account navigation">
+        <button type="button" class="back-btn" id="btn-back-home">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Accounts</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-edit-child">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Manage</span>
+        </button>
+      </nav>
+
+      <section class="detail-hero">
+        <p class="eyebrow">Account Balance</p>
+        <div class="detail-name-row">
+          <h1 class="detail-name" id="detail-child-name"></h1>
+          <span class="loan-pill hidden" id="detail-loan-pill">Loan</span>
+        </div>
+        <p class="detail-balance tabular" id="detail-child-balance">$0.00</p>
+        <p class="loan-note hidden" id="detail-loan-note"></p>
+        <div class="detail-actions">
+          <button type="button" class="quick-btn quick-btn-deposit" id="btn-detail-deposit">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Deposit</span>
+          </button>
+          <button type="button" class="quick-btn quick-btn-withdraw" id="btn-detail-withdraw">
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Withdraw</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Account Totals">
+        <div class="stat-col">
+          <div class="stat-label">Deposited</div>
+          <div class="stat-value tabular" id="detail-total-in">$0.00</div>
+        </div>
+        <div class="stat-col">
+          <div class="stat-label">Withdrawn</div>
+          <div class="stat-value tabular" id="detail-total-out">$0.00</div>
+        </div>
+        <div class="stat-col">
+          <div class="stat-label">Entries</div>
+          <div class="stat-value tabular" id="detail-tx-count">0</div>
+        </div>
+      </section>
+
+      <section aria-label="Transactions">
+        <div class="filter-bar">
+          <h2 class="section-title">Transactions</h2>
+          <div class="filter-pills" role="tablist" aria-label="Filter transactions">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="deposit">Deposits</button>
+            <button type="button" class="filter-pill" data-filter="withdraw">Withdrawals</button>
+          </div>
+        </div>
+
+        <div class="tx-list" id="detail-tx-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CHILD -->
+  <div class="modal-backdrop" id="modal-child" role="dialog" aria-modal="true" aria-labelledby="modal-child-title">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="modal-child-title">Add Child</h3>
+        <button type="button" class="close-btn" data-close-modal="modal-child" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="form-child" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="input-child-name">Child's Name</label>
+          <input type="text" id="input-child-name" class="form-input" placeholder="e.g., Leo" maxlength="60" autocomplete="off" required>
+        </div>
+        <div class="form-group" id="group-opening-balance">
+          <label class="form-label" for="input-opening-balance">Opening Cash Balance (Optional)</label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="text" inputmode="decimal" id="input-opening-balance" class="form-input amount-input tabular" placeholder="0.00" autocomplete="off">
+          </div>
+        </div>
+        <p class="form-error" id="error-child"></p>
+        <div class="sheet-actions">
+          <button type="submit" class="btn-full btn-primary" id="btn-submit-child">Create Account</button>
+        </div>
+      </form>
+
+      <div class="danger-zone hidden" id="child-danger-zone">
+        <button type="button" class="btn-full btn-secondary" id="btn-ask-delete-child" style="color: var(--loan-ink); border-color: var(--loan-border);">Delete Account</button>
+        <div class="confirm-box" id="confirm-delete-child">
+          <p id="confirm-delete-child-text">Delete this account and all of its transactions? This cannot be undone.</p>
+          <div class="confirm-row">
+            <button type="button" class="btn-full btn-secondary" id="btn-cancel-delete-child">Cancel</button>
+            <button type="button" class="btn-full btn-danger" id="btn-confirm-delete-child">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEPOSIT / WITHDRAW / EDIT TRANSACTION -->
+  <div class="modal-backdrop" id="modal-tx" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div>
+          <h3 class="sheet-title" id="modal-tx-title">Deposit Cash</h3>
+          <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;" id="modal-tx-subtitle"></div>
+        </div>
+        <button type="button" class="close-btn" data-close-modal="modal-tx" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="form-tx" novalidate>
+        <div class="mode-switch" role="group" aria-label="Transaction type">
+          <button type="button" class="mode-btn active-deposit" id="btn-mode-deposit">Deposit (+)</button>
+          <button type="button" class="mode-btn" id="btn-mode-withdraw">Withdraw (−)</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-tx-amount">Amount</label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="text" inputmode="decimal" id="input-tx-amount" class="form-input amount-input tabular" placeholder="0.00" autocomplete="off" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-tx-date">Date</label>
+          <input type="date" id="input-tx-date" class="form-input tabular" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-tx-memo" id="label-tx-memo">Where did it come from?</label>
+          <input type="text" id="input-tx-memo" class="form-input" placeholder="e.g., Birthday cash from Grandma" maxlength="140" autocomplete="off" required>
+        </div>
+
+        <div class="preview-banner" id="tx-preview-banner">
+          <span id="tx-preview-label">Projected balance</span>
+          <span class="preview-amount tabular" id="tx-preview-value">$0.00</span>
+        </div>
+
+        <p class="form-error" id="error-tx"></p>
+
+        <div class="sheet-actions">
+          <button type="submit" class="btn-full btn-primary" id="btn-submit-tx">Record Deposit</button>
+        </div>
+      </form>
+
+      <div class="danger-zone hidden" id="tx-danger-zone">
+        <button type="button" class="btn-full btn-secondary" id="btn-ask-delete-tx" style="color: var(--loan-ink); border-color: var(--loan-border);">Delete Transaction</button>
+        <div class="confirm-box" id="confirm-delete-tx">
+          <p>Remove this transaction from the ledger? The child's balance will recalculate automatically.</p>
+          <div class="confirm-row">
+            <button type="button" class="btn-full btn-secondary" id="btn-cancel-delete-tx">Cancel</button>
+            <button type="button" class="btn-full btn-danger" id="btn-confirm-delete-tx">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: JSON BACKUP / IMPORT -->
+  <div class="modal-backdrop" id="modal-backup" role="dialog" aria-modal="true" aria-labelledby="modal-backup-title">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="modal-backup-title">Backup &amp; Restore</h3>
+        <button type="button" class="close-btn" data-close-modal="modal-backup" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div>
+        <p class="eyebrow">Export Durable Backup</p>
+        <div class="backup-meta-bar">
+          <span>Last backed up</span>
+          <strong class="tabular" id="modal-last-backup">Never</strong>
+        </div>
+        <p class="backup-info" id="backup-summary-text">Download a JSON file of all children and transactions to save in iCloud Drive, Files, or Notes.</p>
+        <div class="sheet-actions">
+          <button type="button" class="btn-full btn-primary" id="btn-export-json">Download JSON Backup</button>
+          <button type="button" class="btn-full btn-secondary" id="btn-copy-json">Copy JSON to Clipboard</button>
+        </div>
+      </div>
+
+      <div class="divider-block">
+        <p class="eyebrow">Import Backup</p>
+        <p class="backup-info">Restore a previously exported BOMAD JSON file. Importing replaces the ledger currently stored in this browser.</p>
+        <input type="file" id="input-import-file" accept=".json,application/json" class="hidden">
+        <div class="sheet-actions">
+          <button type="button" class="btn-full btn-secondary" id="btn-choose-file">Choose JSON File</button>
+          <button type="button" class="text-link-btn" id="btn-toggle-paste">Or paste JSON text manually</button>
+        </div>
+
+        <div id="paste-import-wrap" class="hidden" style="margin-top: 12px;">
+          <textarea id="textarea-import-json" class="form-textarea" placeholder='Paste exported BOMAD JSON here...'></textarea>
+          <button type="button" class="btn-full btn-secondary" id="btn-validate-paste" style="margin-top: 8px;">Validate Pasted JSON</button>
+        </div>
+
+        <p class="form-error" id="error-import" style="margin-top: 12px;"></p>
+
+        <div class="import-preview" id="import-preview-box">
+          <div id="import-preview-text" style="margin-bottom: 10px;"></div>
+          <div class="confirm-row">
+            <button type="button" class="btn-full btn-secondary" id="btn-cancel-import">Cancel</button>
+            <button type="button" class="btn-full btn-primary" id="btn-confirm-import">Restore Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'bomad_ledger_v1';
+      var SCHEMA_VERSION = 1;
+
+      var state = {
+        children: [],
+        selectedChildId: null,
+        txFilter: 'all',
+        storageAvailable: true,
+        lastBackedUpAt: null
+      };
+
+      var modalState = {
+        editingChildId: null,
+        txChildId: null,
+        txMode: 'deposit',
+        editingTxId: null,
+        pendingImportData: null,
+        pendingImportBackupAt: null
+      };
+
+      var toastTimer = null;
+
+      /* ---------- Utility Functions ---------- */
+      function generateId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function getTodayLocalISO() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatCurrency(cents, showPlus) {
+        var safeCents = Number.isFinite(cents) ? Math.round(cents) : 0;
+        var isNeg = safeCents < 0;
+        var absVal = Math.abs(safeCents) / 100;
+        var formatted = '$' + absVal.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        if (isNeg) return '-' + formatted;
+        if (showPlus && safeCents > 0) return '+' + formatted;
+        return formatted;
+      }
+
+      function parseDollarInput(raw) {
+        if (typeof raw !== 'string') return NaN;
+        var cleaned = raw.replace(/[$,\s]/g, '');
+        if (!cleaned || !/^\d+(\.\d{0,2})?$/.test(cleaned)) return NaN;
+        var val = Number(cleaned);
+        if (!Number.isFinite(val)) return NaN;
+        return Math.round(val * 100);
+      }
+
+      function formatDisplayDate(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string') return '';
+        var parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10) - 1;
+        var d = parseInt(parts[2], 10);
+        var dt = new Date(y, m, d);
+        if (isNaN(dt.getTime())) return isoDate;
+        return dt.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      function parseValidIsoDate(value) {
+        if (typeof value !== 'string' || !value.trim()) return null;
+        var dt = new Date(value);
+        if (isNaN(dt.getTime())) return null;
+        return dt.toISOString();
+      }
+
+      function formatBackupDate(isoStr, includeTime) {
+        if (!isoStr) return 'Never';
+        var dt = new Date(isoStr);
+        if (isNaN(dt.getTime())) return 'Never';
+        if (includeTime) {
+          return dt.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          }) + ' · ' + dt.toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit'
+          });
+        }
+        return dt.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        var el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2600);
+      }
+
+      /* ---------- Storage ---------- */
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var validated = validatePayload(parsed);
+          if (validated.ok) {
+            state.children = validated.children;
+            state.lastBackedUpAt = validated.lastBackedUpAt;
+          }
+        } catch (err) {
+          state.storageAvailable = false;
+        }
+      }
+
+      function saveState() {
+        try {
+          var payload = {
+            app: 'BOMAD - Bank of Mom and Dad',
+            schemaVersion: SCHEMA_VERSION,
+            lastBackedUpAt: state.lastBackedUpAt,
+            children: state.children
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          state.storageAvailable = true;
+        } catch (err) {
+          state.storageAvailable = false;
+        }
+        updateStorageStatus();
+      }
+
+      function updateStorageStatus() {
+        var el = document.getElementById('storage-status');
+        if (el) {
+          el.textContent = state.storageAvailable ? 'Saved locally' : 'Local storage unavailable';
+        }
+        var backupEl = document.getElementById('last-backup-status');
+        if (backupEl) {
+          backupEl.textContent = 'Last backed up: ' + formatBackupDate(state.lastBackedUpAt, false);
+        }
+        var modalBackupEl = document.getElementById('modal-last-backup');
+        if (modalBackupEl) {
+          modalBackupEl.textContent = formatBackupDate(state.lastBackedUpAt, true);
+        }
+      }
+
+      function buildExportPayload(exportedAtIso) {
+        var ts = exportedAtIso || new Date().toISOString();
+        return {
+          app: 'BOMAD - Bank of Mom and Dad',
+          schemaVersion: SCHEMA_VERSION,
+          exportedAt: ts,
+          lastBackedUpAt: ts,
+          children: state.children
+        };
+      }
+
+      function validatePayload(data) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.children)) {
+          return { ok: false, error: 'Invalid backup format: missing children list.' };
+        }
+        var cleanChildren = [];
+        for (var i = 0; i < data.children.length; i++) {
+          var c = data.children[i];
+          if (!c || typeof c !== 'object' || typeof c.name !== 'string' || !c.name.trim()) {
+            return { ok: false, error: 'Invalid child record found in JSON.' };
+          }
+          var txs = Array.isArray(c.transactions) ? c.transactions : [];
+          var cleanTxs = [];
+          for (var j = 0; j < txs.length; j++) {
+            var t = txs[j];
+            if (!t || typeof t !== 'object') {
+              return { ok: false, error: 'Invalid transaction entry found in JSON.' };
+            }
+            var type = t.type === 'withdraw' ? 'withdraw' : (t.type === 'deposit' ? 'deposit' : null);
+            var amountCents = Math.round(Number(t.amountCents));
+            if (!type || !Number.isFinite(amountCents) || amountCents <= 0) {
+              return { ok: false, error: 'Transaction has an invalid type or amount.' };
+            }
+            cleanTxs.push({
+              id: typeof t.id === 'string' && t.id ? t.id : generateId('tx'),
+              type: type,
+              amountCents: amountCents,
+              date: typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : getTodayLocalISO(),
+              memo: typeof t.memo === 'string' ? t.memo.trim() : '',
+              createdAt: Number.isFinite(Number(t.createdAt)) ? Number(t.createdAt) : Date.now()
+            });
+          }
+          cleanChildren.push({
+            id: typeof c.id === 'string' && c.id ? c.id : generateId('child'),
+            name: c.name.trim(),
+            createdAt: Number.isFinite(Number(c.createdAt)) ? Number(c.createdAt) : Date.now(),
+            transactions: cleanTxs
+          });
+        }
+        return {
+          ok: true,
+          children: cleanChildren,
+          exportedAt: parseValidIsoDate(data.exportedAt),
+          lastBackedUpAt: parseValidIsoDate(data.lastBackedUpAt)
+        };
+      }
+
+      /* ---------- Ledger Calculations ---------- */
+      function getChildById(id) {
+        for (var i = 0; i < state.children.length; i++) {
+          if (state.children[i].id === id) return state.children[i];
+        }
+        return null;
+      }
+
+      function computeChildStats(child) {
+        var deposited = 0;
+        var withdrawn = 0;
+        for (var i = 0; i < child.transactions.length; i++) {
+          var tx = child.transactions[i];
+          if (tx.type === 'deposit') {
+            deposited += tx.amountCents;
+          } else {
+            withdrawn += tx.amountCents;
+          }
+        }
+        return {
+          balance: deposited - withdrawn,
+          deposited: deposited,
+          withdrawn: withdrawn,
+          count: child.transactions.length
+        };
+      }
+
+      function getEnrichedTransactions(child) {
+        var asc = child.transactions.slice().sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
+        var running = 0;
+        var enriched = asc.map(function (tx) {
+          running += (tx.type === 'deposit' ? tx.amountCents : -tx.amountCents);
+          return {
+            id: tx.id,
+            type: tx.type,
+            amountCents: tx.amountCents,
+            date: tx.date,
+            memo: tx.memo,
+            createdAt: tx.createdAt,
+            runningBalance: running,
+            isLoanTx: tx.type === 'withdraw' && running < 0
+          };
+        });
+        return enriched.reverse();
+      }
+
+      /* ---------- Rendering ---------- */
+      function render() {
+        var viewHome = document.getElementById('view-home');
+        var viewChild = document.getElementById('view-child');
+        var selected = state.selectedChildId ? getChildById(state.selectedChildId) : null;
+
+        if (selected) {
+          viewHome.classList.add('hidden');
+          viewChild.classList.remove('hidden');
+          renderChildDetail(selected);
+        } else {
+          state.selectedChildId = null;
+          viewChild.classList.add('hidden');
+          viewHome.classList.remove('hidden');
+          renderHome();
+        }
+        updateStorageStatus();
+      }
+
+      function renderHome() {
+        var totalBalance = 0;
+        var totalLoans = 0;
+        var loanAccounts = 0;
+        var totalTxCount = 0;
+
+        for (var i = 0; i < state.children.length; i++) {
+          var stats = computeChildStats(state.children[i]);
+          totalBalance += stats.balance;
+          totalTxCount += stats.count;
+          if (stats.balance < 0) {
+            totalLoans += Math.abs(stats.balance);
+            loanAccounts += 1;
+          }
+        }
+
+        var totalEl = document.getElementById('home-total-balance');
+        totalEl.textContent = formatCurrency(totalBalance);
+        totalEl.classList.toggle('is-negative', totalBalance < 0);
+
+        var metaEl = document.getElementById('home-summary-meta');
+        var metaParts = [];
+        var accLabel = state.children.length === 1 ? '1 account' : state.children.length + ' accounts';
+        metaParts.push('<span class="summary-meta-item"><span class="meta-dot"></span>' + accLabel + '</span>');
+        if (loanAccounts > 0) {
+          metaParts.push('<span class="summary-meta-item" style="color: var(--loan-ink);"><span class="meta-dot loan"></span>' + formatCurrency(totalLoans) + ' on loan</span>');
+        } else if (totalTxCount > 0) {
+          var txLabel = totalTxCount === 1 ? '1 entry recorded' : totalTxCount + ' entries recorded';
+          metaParts.push('<span class="summary-meta-item">' + txLabel + '</span>');
+        }
+        metaEl.innerHTML = metaParts.join('');
+
+        var container = document.getElementById('children-container');
+        if (state.children.length === 0) {
+          container.innerHTML =
+            '<div class="empty-card">' +
+              '<svg class="empty-icon" viewBox="0 0 64 64" aria-hidden="true">' +
+                '<g fill="#2C3E35">' +
+                  '<circle cx="56" cy="32" r="2.6"/><circle cx="52.78" cy="44" r="2.6"/><circle cx="44" cy="52.78" r="2.6"/>' +
+                  '<circle cx="32" cy="56" r="2.6"/><circle cx="20" cy="52.78" r="2.6"/><circle cx="11.22" cy="44" r="2.6"/>' +
+                  '<circle cx="8" cy="32" r="2.6"/><circle cx="11.22" cy="20" r="2.6"/><circle cx="20" cy="11.22" r="2.6"/>' +
+                  '<circle cx="32" cy="8" r="2.6"/><circle cx="44" cy="11.22" r="2.6"/><circle cx="52.78" cy="20" r="2.6"/>' +
+                '</g>' +
+                '<text x="32" y="42" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="28" font-weight="500" fill="#161614">$</text>' +
+              '</svg>' +
+              '<h3 class="empty-title">Start Your Family Ledger</h3>' +
+              '<p class="empty-copy">Add a child to track cash gifts, allowance, spending, and parent loans in one calm place.</p>' +
+              '<div class="empty-actions">' +
+                '<button type="button" class="btn-full btn-primary" data-action="empty-add-child">Add First Child</button>' +
+                '<button type="button" class="btn-full btn-secondary" data-action="empty-import">Restore JSON Backup</button>' +
+                '<button type="button" class="text-link-btn" data-action="load-sample">Preview with sample accounts</button>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        var rowsHtml = state.children.map(function (child) {
+          var stats = computeChildStats(child);
+          var isLoan = stats.balance < 0;
+          var subText = stats.count === 0
+            ? 'Tap to view ledger · No entries yet'
+            : (stats.count === 1 ? '1 transaction · Tap to review' : stats.count + ' transactions · Tap to review');
+
+          return (
+            '<article class="child-row">' +
+              '<button type="button" class="child-select-area" data-action="select-child" data-child-id="' + escapeHtml(child.id) + '">' +
+                '<div class="child-info">' +
+                  '<div class="child-name-line">' +
+                    '<span class="child-name">' + escapeHtml(child.name) + '</span>' +
+                    (isLoan ? '<span class="loan-pill">Loan</span>' : '') +
+                  '</div>' +
+                  '<div class="child-sub">' + subText + '</div>' +
+                '</div>' +
+                '<div class="child-balance-wrap">' +
+                  '<span class="child-balance tabular' + (isLoan ? ' is-negative' : '') + '">' + formatCurrency(stats.balance) + '</span>' +
+                  '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>' +
+                '</div>' +
+              '</button>' +
+              '<div class="child-quick-actions">' +
+                '<button type="button" class="quick-btn quick-btn-deposit" data-action="quick-deposit" data-child-id="' + escapeHtml(child.id) + '">' +
+                  '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+                  '<span>Deposit</span>' +
+                '</button>' +
+                '<button type="button" class="quick-btn quick-btn-withdraw" data-action="quick-withdraw" data-child-id="' + escapeHtml(child.id) + '">' +
+                  '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+                  '<span>Withdraw</span>' +
+                '</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        container.innerHTML = '<div class="ledger-list">' + rowsHtml + '</div>';
+      }
+
+      function renderChildDetail(child) {
+        var stats = computeChildStats(child);
+        var isLoan = stats.balance < 0;
+
+        document.getElementById('detail-child-name').textContent = child.name;
+        var balEl = document.getElementById('detail-child-balance');
+        balEl.textContent = formatCurrency(stats.balance);
+        balEl.classList.toggle('is-negative', isLoan);
+
+        var pillEl = document.getElementById('detail-loan-pill');
+        var noteEl = document.getElementById('detail-loan-note');
+        if (isLoan) {
+          pillEl.classList.remove('hidden');
+          noteEl.classList.remove('hidden');
+          noteEl.textContent = child.name + ' currently owes Mom & Dad ' + formatCurrency(Math.abs(stats.balance)) + '.';
+        } else {
+          pillEl.classList.add('hidden');
+          noteEl.classList.add('hidden');
+        }
+
+        document.getElementById('detail-total-in').textContent = formatCurrency(stats.deposited);
+        document.getElementById('detail-total-out').textContent = formatCurrency(stats.withdrawn);
+        document.getElementById('detail-tx-count').textContent = String(stats.count);
+
+        var pills = document.querySelectorAll('.filter-pill');
+        for (var i = 0; i < pills.length; i++) {
+          pills[i].classList.toggle('active', pills[i].getAttribute('data-filter') === state.txFilter);
+        }
+
+        var enriched = getEnrichedTransactions(child);
+        var filtered = enriched.filter(function (tx) {
+          if (state.txFilter === 'all') return true;
+          return tx.type === state.txFilter;
+        });
+
+        var listEl = document.getElementById('detail-tx-list');
+        if (filtered.length === 0) {
+          var emptyMsg = state.txFilter === 'all'
+            ? 'No transactions yet. Record a deposit or withdrawal above.'
+            : 'No ' + (state.txFilter === 'deposit' ? 'deposits' : 'withdrawals') + ' recorded yet.';
+          listEl.innerHTML = '<div class="tx-empty">' + emptyMsg + '</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (tx) {
+          var isDep = tx.type === 'deposit';
+          var signedAmt = isDep
+            ? formatCurrency(tx.amountCents, true)
+            : formatCurrency(-tx.amountCents, false);
+          var memoText = tx.memo || (isDep ? 'Cash deposit' : 'Cash withdrawal');
+          var typeBadge = isDep
+            ? '<span class="tx-tag deposit">Deposit</span>'
+            : (tx.isLoanTx
+                ? '<span class="tx-tag loan">Loan</span>'
+                : '<span class="tx-tag withdraw">Withdraw</span>');
+
+          return (
+            '<button type="button" class="tx-row" data-action="edit-tx" data-tx-id="' + escapeHtml(tx.id) + '">' +
+              '<div class="tx-left">' +
+                '<div class="tx-memo">' + escapeHtml(memoText) + '</div>' +
+                '<div class="tx-meta">' +
+                  '<span>' + escapeHtml(formatDisplayDate(tx.date)) + '</span>' +
+                  typeBadge +
+                '</div>' +
+              '</div>' +
+              '<div class="tx-right">' +
+                '<div class="tx-amount tabular ' + (isDep ? 'deposit' : 'withdraw') + '">' + signedAmt + '</div>' +
+                '<div class="tx-running tabular">Bal ' + formatCurrency(tx.runningBalance) + '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      /* ---------- Modals ---------- */
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function openAddChildModal() {
+        modalState.editingChildId = null;
+        document.getElementById('modal-child-title').textContent = 'Add Child';
+        document.getElementById('btn-submit-child').textContent = 'Create Account';
+        document.getElementById('input-child-name').value = '';
+        document.getElementById('input-opening-balance').value = '';
+        document.getElementById('group-opening-balance').classList.remove('hidden');
+        document.getElementById('child-danger-zone').classList.add('hidden');
+        document.getElementById('confirm-delete-child').classList.remove('visible');
+        setError('error-child', '');
+        openModal('modal-child');
+        setTimeout(function () {
+          document.getElementById('input-child-name').focus();
+        }, 50);
+      }
+
+      function openEditChildModal(childId) {
+        var child = getChildById(childId);
+        if (!child) return;
+        modalState.editingChildId = child.id;
+        document.getElementById('modal-child-title').textContent = 'Manage Account';
+        document.getElementById('btn-submit-child').textContent = 'Save Name';
+        document.getElementById('input-child-name').value = child.name;
+        document.getElementById('group-opening-balance').classList.add('hidden');
+        document.getElementById('child-danger-zone').classList.remove('hidden');
+        document.getElementById('confirm-delete-child').classList.remove('visible');
+        document.getElementById('confirm-delete-child-text').textContent =
+          'Delete ' + child.name + '\'s account and all ' + child.transactions.length + ' transaction(s)? This cannot be undone.';
+        setError('error-child', '');
+        openModal('modal-child');
+      }
+
+      function openTxModal(childId, mode, editTxId) {
+        var child = getChildById(childId);
+        if (!child) return;
+        modalState.txChildId = child.id;
+        modalState.editingTxId = editTxId || null;
+
+        var existingTx = null;
+        if (editTxId) {
+          for (var i = 0; i < child.transactions.length; i++) {
+            if (child.transactions[i].id === editTxId) {
+              existingTx = child.transactions[i];
+              break;
+            }
+          }
+        }
+
+        modalState.txMode = existingTx ? existingTx.type : (mode === 'withdraw' ? 'withdraw' : 'deposit');
+        var stats = computeChildStats(child);
+
+        document.getElementById('modal-tx-subtitle').textContent =
+          child.name + ' · Current balance ' + formatCurrency(stats.balance);
+        document.getElementById('input-tx-amount').value = existingTx ? (existingTx.amountCents / 100).toFixed(2) : '';
+        document.getElementById('input-tx-date').value = existingTx ? existingTx.date : getTodayLocalISO();
+        document.getElementById('input-tx-memo').value = existingTx ? existingTx.memo : '';
+
+        var dangerZone = document.getElementById('tx-danger-zone');
+        dangerZone.classList.toggle('hidden', !existingTx);
+        document.getElementById('confirm-delete-tx').classList.remove('visible');
+
+        setError('error-tx', '');
+        syncTxModalUI();
+        openModal('modal-tx');
+        if (!existingTx) {
+          setTimeout(function () {
+            document.getElementById('input-tx-amount').focus();
+          }, 50);
+        }
+      }
+
+      function syncTxModalUI() {
+        var isDep = modalState.txMode === 'deposit';
+        var isEdit = Boolean(modalState.editingTxId);
+        var titleEl = document.getElementById('modal-tx-title');
+        var labelMemo = document.getElementById('label-tx-memo');
+        var inputMemo = document.getElementById('input-tx-memo');
+        var btnDep = document.getElementById('btn-mode-deposit');
+        var btnWith = document.getElementById('btn-mode-withdraw');
+
+        titleEl.textContent = isEdit
+          ? (isDep ? 'Edit Deposit' : 'Edit Withdrawal')
+          : (isDep ? 'Deposit Cash' : 'Withdraw Cash');
+
+        labelMemo.textContent = isDep ? 'Where did it come from?' : 'What is it being used for?';
+        inputMemo.placeholder = isDep ? 'e.g., Birthday gift from Grandma' : 'e.g., LEGO set at Target';
+
+        btnDep.className = 'mode-btn' + (isDep ? ' active-deposit' : '');
+        btnWith.className = 'mode-btn' + (!isDep ? ' active-withdraw' : '');
+
+        updateTxPreview();
+      }
+
+      function updateTxPreview() {
+        var child = getChildById(modalState.txChildId);
+        if (!child) return;
+        var baseBalance = computeChildStats(child).balance;
+
+        if (modalState.editingTxId) {
+          for (var i = 0; i < child.transactions.length; i++) {
+            var oldTx = child.transactions[i];
+            if (oldTx.id === modalState.editingTxId) {
+              baseBalance -= (oldTx.type === 'deposit' ? oldTx.amountCents : -oldTx.amountCents);
+              break;
+            }
+          }
+        }
+
+        var rawAmt = document.getElementById('input-tx-amount').value.trim();
+        var cents = rawAmt ? parseDollarInput(rawAmt) : 0;
+        var validDelta = Number.isFinite(cents) && cents > 0 ? cents : 0;
+        var projected = baseBalance + (modalState.txMode === 'deposit' ? validDelta : -validDelta);
+
+        var banner = document.getElementById('tx-preview-banner');
+        var labelEl = document.getElementById('tx-preview-label');
+        var valEl = document.getElementById('tx-preview-value');
+        var submitBtn = document.getElementById('btn-submit-tx');
+        var isEdit = Boolean(modalState.editingTxId);
+        var isLoan = projected < 0;
+
+        banner.classList.toggle('is-loan', isLoan);
+        valEl.textContent = formatCurrency(projected);
+
+        if (isLoan) {
+          labelEl.textContent = modalState.txMode === 'withdraw'
+            ? 'Creates a Mom & Dad loan'
+            : 'Remaining loan balance';
+        } else {
+          labelEl.textContent = 'Projected balance';
+        }
+
+        if (isEdit) {
+          submitBtn.textContent = 'Save Changes';
+          submitBtn.className = 'btn-full btn-primary';
+        } else if (modalState.txMode === 'deposit') {
+          submitBtn.textContent = 'Record Deposit';
+          submitBtn.className = 'btn-full btn-primary';
+        } else if (isLoan && validDelta > 0) {
+          submitBtn.textContent = 'Record Withdrawal (Loan)';
+          submitBtn.className = 'btn-full btn-danger';
+        } else {
+          submitBtn.textContent = 'Record Withdrawal';
+          submitBtn.className = 'btn-full btn-primary';
+        }
+      }
+
+      function openBackupModal() {
+        var totalTx = state.children.reduce(function (sum, c) { return sum + c.transactions.length; }, 0);
+        document.getElementById('modal-last-backup').textContent = formatBackupDate(state.lastBackedUpAt, true);
+        document.getElementById('backup-summary-text').textContent =
+          'Currently tracking ' + state.children.length + ' account' + (state.children.length === 1 ? '' : 's') +
+          ' and ' + totalTx + ' transaction' + (totalTx === 1 ? '' : 's') +
+          '. Download a JSON file to store safely in iCloud Drive or Files.';
+        modalState.pendingImportData = null;
+        modalState.pendingImportBackupAt = null;
+        document.getElementById('import-preview-box').classList.remove('visible');
+        document.getElementById('paste-import-wrap').classList.add('hidden');
+        document.getElementById('textarea-import-json').value = '';
+        document.getElementById('input-import-file').value = '';
+        setError('error-import', '');
+        openModal('modal-backup');
+      }
+
+      function setError(id, msg) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg || '';
+        el.classList.toggle('visible', Boolean(msg));
+      }
+
+      /* ---------- Sample Data Preview ---------- */
+      function loadSampleData() {
+        var today = getTodayLocalISO();
+        state.children = [
+          {
+            id: generateId('child'),
+            name: 'Maya',
+            createdAt: Date.now() - 400000,
+            transactions: [
+              { id: generateId('tx'), type: 'deposit', amountCents: 5000, date: '2026-12-25', memo: 'Holiday cash from Grandma & Grandpa', createdAt: Date.now() - 300000 },
+              { id: generateId('tx'), type: 'deposit', amountCents: 1000, date: '2026-12-28', memo: 'Weekly allowance', createdAt: Date.now() - 200000 },
+              { id: generateId('tx'), type: 'withdraw', amountCents: 1850, date: today, memo: 'Art supplies & sketchbook', createdAt: Date.now() - 100000 }
+            ]
+          },
+          {
+            id: generateId('child'),
+            name: 'Leo',
+            createdAt: Date.now() - 350000,
+            transactions: [
+              { id: generateId('tx'), type: 'deposit', amountCents: 2500, date: '2026-12-25', memo: 'Christmas gift from Uncle Sam', createdAt: Date.now() - 250000 },
+              { id: generateId('tx'), type: 'withdraw', amountCents: 3499, date: today, memo: 'LEGO Technic set (borrowed rest from parents)', createdAt: Date.now() - 50000 }
+            ]
+          }
+        ];
+        saveState();
+        render();
+        showToast('Sample accounts loaded');
+      }
+
+      /* ---------- Event Handlers ---------- */
+      document.getElementById('btn-add-child').addEventListener('click', openAddChildModal);
+      document.getElementById('btn-open-backup').addEventListener('click', openBackupModal);
+
+      document.getElementById('btn-back-home').addEventListener('click', function () {
+        state.selectedChildId = null;
+        state.txFilter = 'all';
+        render();
+      });
+
+      document.getElementById('btn-edit-child').addEventListener('click', function () {
+        if (state.selectedChildId) openEditChildModal(state.selectedChildId);
+      });
+
+      document.getElementById('btn-detail-deposit').addEventListener('click', function () {
+        if (state.selectedChildId) openTxModal(state.selectedChildId, 'deposit');
+      });
+
+      document.getElementById('btn-detail-withdraw').addEventListener('click', function () {
+        if (state.selectedChildId) openTxModal(state.selectedChildId, 'withdraw');
+      });
+
+      /* Delegated clicks on Home children list */
+      document.getElementById('children-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+        var childId = btn.getAttribute('data-child-id');
+
+        if (action === 'select-child' && childId) {
+          state.selectedChildId = childId;
+          state.txFilter = 'all';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } else if (action === 'quick-deposit' && childId) {
+          openTxModal(childId, 'deposit');
+        } else if (action === 'quick-withdraw' && childId) {
+          openTxModal(childId, 'withdraw');
+        } else if (action === 'empty-add-child') {
+          openAddChildModal();
+        } else if (action === 'empty-import') {
+          openBackupModal();
+        } else if (action === 'load-sample') {
+          loadSampleData();
+        }
+      });
+
+      /* Filter pills */
+      document.querySelector('.filter-pills').addEventListener('click', function (e) {
+        var pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        state.txFilter = pill.getAttribute('data-filter') || 'all';
+        render();
+      });
+
+      /* Delegated click on transaction row to edit */
+      document.getElementById('detail-tx-list').addEventListener('click', function (e) {
+        var row = e.target.closest('[data-action="edit-tx"]');
+        if (!row || !state.selectedChildId) return;
+        var txId = row.getAttribute('data-tx-id');
+        if (txId) openTxModal(state.selectedChildId, 'deposit', txId);
+      });
+
+      /* Close modal buttons & backdrop click */
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.getAttribute('data-close-modal'));
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach(function (m) {
+            m.classList.remove('open');
+          });
+        }
+      });
+
+      /* Form: Add / Edit Child */
+      document.getElementById('form-child').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nameInput = document.getElementById('input-child-name').value.trim();
+        if (!nameInput) {
+          setError('error-child', 'Please enter a name for the child.');
+          return;
+        }
+
+        if (modalState.editingChildId) {
+          var child = getChildById(modalState.editingChildId);
+          if (child) {
+            child.name = nameInput;
+            saveState();
+            closeModal('modal-child');
+            render();
+            showToast('Account name updated');
+          }
+          return;
+        }
+
+        var openingRaw = document.getElementById('input-opening-balance').value.trim();
+        var openingCents = 0;
+        if (openingRaw) {
+          openingCents = parseDollarInput(openingRaw);
+          if (!Number.isFinite(openingCents) || openingCents < 0) {
+            setError('error-child', 'Enter a valid opening amount (e.g., 25.00) or leave blank.');
+            return;
+          }
+        }
+
+        var newChild = {
+          id: generateId('child'),
+          name: nameInput,
+          createdAt: Date.now(),
+          transactions: []
+        };
+
+        if (openingCents > 0) {
+          newChild.transactions.push({
+            id: generateId('tx'),
+            type: 'deposit',
+            amountCents: openingCents,
+            date: getTodayLocalISO(),
+            memo: 'Opening balance',
+            createdAt: Date.now()
+          });
+        }
+
+        state.children.push(newChild);
+        saveState();
+        closeModal('modal-child');
+        render();
+        showToast(nameInput + '\'s account created');
+      });
+
+      /* Delete Child Flow */
+      document.getElementById('btn-ask-delete-child').addEventListener('click', function () {
+        document.getElementById('confirm-delete-child').classList.add('visible');
+      });
+      document.getElementById('btn-cancel-delete-child').addEventListener('click', function () {
+        document.getElementById('confirm-delete-child').classList.remove('visible');
+      });
+      document.getElementById('btn-confirm-delete-child').addEventListener('click', function () {
+        if (!modalState.editingChildId) return;
+        state.children = state.children.filter(function (c) { return c.id !== modalState.editingChildId; });
+        if (state.selectedChildId === modalState.editingChildId) {
+          state.selectedChildId = null;
+        }
+        saveState();
+        closeModal('modal-child');
+        render();
+        showToast('Account deleted');
+      });
+
+      /* Transaction Modal Controls */
+      document.getElementById('btn-mode-deposit').addEventListener('click', function () {
+        modalState.txMode = 'deposit';
+        syncTxModalUI();
+      });
+      document.getElementById('btn-mode-withdraw').addEventListener('click', function () {
+        modalState.txMode = 'withdraw';
+        syncTxModalUI();
+      });
+      document.getElementById('input-tx-amount').addEventListener('input', updateTxPreview);
+
+      document.getElementById('form-tx').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var child = getChildById(modalState.txChildId);
+        if (!child) return;
+
+        var rawAmt = document.getElementById('input-tx-amount').value.trim();
+        var cents = parseDollarInput(rawAmt);
+        if (!Number.isFinite(cents) || cents <= 0) {
+          setError('error-tx', 'Please enter a valid dollar amount greater than $0.00.');
+          return;
+        }
+
+        var dateVal = document.getElementById('input-tx-date').value || getTodayLocalISO();
+        var memoVal = document.getElementById('input-tx-memo').value.trim();
+        if (!memoVal) {
+          setError('error-tx', modalState.txMode === 'deposit'
+            ? 'Please enter a brief memo of where the cash came from.'
+            : 'Please enter a brief memo of what the cash is being used for.');
+          return;
+        }
+
+        if (modalState.editingTxId) {
+          for (var i = 0; i < child.transactions.length; i++) {
+            if (child.transactions[i].id === modalState.editingTxId) {
+              child.transactions[i].type = modalState.txMode;
+              child.transactions[i].amountCents = cents;
+              child.transactions[i].date = dateVal;
+              child.transactions[i].memo = memoVal;
+              break;
+            }
+          }
+          saveState();
+          closeModal('modal-tx');
+          render();
+          showToast('Transaction updated');
+          return;
+        }
+
+        child.transactions.push({
+          id: generateId('tx'),
+          type: modalState.txMode,
+          amountCents: cents,
+          date: dateVal,
+          memo: memoVal,
+          createdAt: Date.now()
+        });
+
+        var newBal = computeChildStats(child).balance;
+        saveState();
+        closeModal('modal-tx');
+        render();
+
+        if (modalState.txMode === 'withdraw' && newBal < 0) {
+          showToast('Withdrawal recorded · Loan balance ' + formatCurrency(newBal));
+        } else {
+          showToast(modalState.txMode === 'deposit' ? 'Deposit recorded' : 'Withdrawal recorded');
+        }
+      });
+
+      /* Delete Transaction Flow */
+      document.getElementById('btn-ask-delete-tx').addEventListener('click', function () {
+        document.getElementById('confirm-delete-tx').classList.add('visible');
+      });
+      document.getElementById('btn-cancel-delete-tx').addEventListener('click', function () {
+        document.getElementById('confirm-delete-tx').classList.remove('visible');
+      });
+      document.getElementById('btn-confirm-delete-tx').addEventListener('click', function () {
+        var child = getChildById(modalState.txChildId);
+        if (!child || !modalState.editingTxId) return;
+        child.transactions = child.transactions.filter(function (t) { return t.id !== modalState.editingTxId; });
+        saveState();
+        closeModal('modal-tx');
+        render();
+        showToast('Transaction deleted');
+      });
+
+      /* Backup Export & Import */
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        var nowIso = new Date().toISOString();
+        var json = JSON.stringify(buildExportPayload(nowIso), null, 2);
+        var blob = new Blob([json], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'bomad-backup-' + getTodayLocalISO() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        state.lastBackedUpAt = nowIso;
+        saveState();
+        showToast('JSON backup downloaded');
+      });
+
+      document.getElementById('btn-copy-json').addEventListener('click', function () {
+        var nowIso = new Date().toISOString();
+        var json = JSON.stringify(buildExportPayload(nowIso), null, 2);
+        var recordCopyBackup = function () {
+          state.lastBackedUpAt = nowIso;
+          saveState();
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(json).then(function () {
+            recordCopyBackup();
+            showToast('Backup JSON copied to clipboard');
+          }).catch(function () {
+            if (fallbackCopy(json)) recordCopyBackup();
+          });
+        } else {
+          if (fallbackCopy(json)) recordCopyBackup();
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var copied = false;
+        try {
+          copied = document.execCommand('copy');
+          showToast(copied ? 'Backup JSON copied to clipboard' : 'Could not copy automatically — use Download');
+        } catch (err) {
+          showToast('Could not copy automatically — use Download');
+        }
+        document.body.removeChild(ta);
+        return copied;
+      }
+
+      document.getElementById('btn-choose-file').addEventListener('click', function () {
+        document.getElementById('input-import-file').click();
+      });
+
+      document.getElementById('btn-toggle-paste').addEventListener('click', function () {
+        var wrap = document.getElementById('paste-import-wrap');
+        wrap.classList.toggle('hidden');
+      });
+
+      document.getElementById('input-import-file').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          handleImportText(String(ev.target.result || ''));
+        };
+        reader.onerror = function () {
+          setError('error-import', 'Could not read the selected file.');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-validate-paste').addEventListener('click', function () {
+        var raw = document.getElementById('textarea-import-json').value.trim();
+        handleImportText(raw);
+      });
+
+      function handleImportText(raw) {
+        setError('error-import', '');
+        document.getElementById('import-preview-box').classList.remove('visible');
+        modalState.pendingImportData = null;
+        modalState.pendingImportBackupAt = null;
+
+        if (!raw) {
+          setError('error-import', 'Please provide a JSON backup to import.');
+          return;
+        }
+        try {
+          var parsed = JSON.parse(raw);
+          var result = validatePayload(parsed);
+          if (!result.ok) {
+            setError('error-import', result.error);
+            return;
+          }
+          modalState.pendingImportData = result.children;
+          modalState.pendingImportBackupAt = result.exportedAt || result.lastBackedUpAt || null;
+          var txTotal = result.children.reduce(function (s, c) { return s + c.transactions.length; }, 0);
+          var dateNote = modalState.pendingImportBackupAt
+            ? ' (exported ' + formatBackupDate(modalState.pendingImportBackupAt, true) + ')'
+            : '';
+          document.getElementById('import-preview-text').textContent =
+            'Ready to restore ' + result.children.length + ' account' + (result.children.length === 1 ? '' : 's') +
+            ' and ' + txTotal + ' transaction' + (txTotal === 1 ? '' : 's') + dateNote + '.';
+          document.getElementById('import-preview-box').classList.add('visible');
+        } catch (err) {
+          setError('error-import', 'Invalid JSON syntax. Please check the backup file and try again.');
+        }
+      }
+
+      document.getElementById('btn-cancel-import').addEventListener('click', function () {
+        modalState.pendingImportData = null;
+        modalState.pendingImportBackupAt = null;
+        document.getElementById('import-preview-box').classList.remove('visible');
+      });
+
+      document.getElementById('btn-confirm-import').addEventListener('click', function () {
+        if (!modalState.pendingImportData) return;
+        state.children = modalState.pendingImportData;
+        state.lastBackedUpAt = modalState.pendingImportBackupAt;
+        state.selectedChildId = null;
+        state.txFilter = 'all';
+        modalState.pendingImportData = null;
+        modalState.pendingImportBackupAt = null;
+        saveState();
+        closeModal('modal-backup');
+        render();
+        showToast('Backup restored');
+      });
+
+      /* ---------- Init ---------- */
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
